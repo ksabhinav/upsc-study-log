@@ -2,7 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c1830">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Study Log">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>UPSC 2028 Study Log</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -38,6 +45,39 @@ input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px}
 @media (max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{padding-top:max(18px,env(safe-area-inset-top));padding-bottom:max(64px,calc(40px + env(safe-area-inset-bottom)))}
+@media (max-width:760px){input,select,textarea{font-size:16px}.btn{min-height:42px}}
+.hgo{margin-top:18px}
+.fgo{border:0;border-radius:14px;background:var(--glow);color:#081120;font:700 18px/1.2 var(--disp);padding:15px 22px;min-height:56px;font-variant-numeric:tabular-nums;transition:transform .15s,filter .15s}
+.fgo:hover{filter:brightness(1.08)}.fgo:active{transform:translateY(1px)}.fgo:disabled{opacity:.4;cursor:default}
+.fgo.live{background:none;box-shadow:inset 0 0 0 2px var(--glow);color:var(--hero-ink)}
+#focus{position:fixed;inset:0;z-index:50;overflow:auto;color:var(--hero-ink);display:flex;justify-content:center;
+ padding:max(18px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));
+ background:radial-gradient(700px 420px at 85% -10%,var(--hero2) 0%,transparent 62%),var(--hero)}
+.fbox{width:100%;max-width:440px;display:flex;flex-direction:column;gap:22px;margin:auto 0}
+.fbox>div{display:flex;flex-direction:column;gap:14px}
+.fbox>.ftop{flex-direction:row;justify-content:space-between;align-items:center}
+.fchips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--hero-line);background:rgba(255,255,255,.06);color:var(--hero-ink);border-radius:999px;padding:10px 16px;font-weight:500;min-height:44px;transition:background .15s,border-color .15s}
+.chip.on{background:var(--glow);border-color:var(--glow);color:#081120}
+.fbtn{border:1px solid var(--hero-line);background:none;color:var(--hero-ink);border-radius:14px;padding:13px 18px;font-weight:500;min-height:52px}
+.fbtn.sm{min-height:40px;padding:7px 14px;border-radius:999px}
+.frow{display:flex;gap:10px;flex-wrap:wrap}.frow>*{flex:1 1 120px}
+.fring{position:relative;width:min(78vw,320px);aspect-ratio:1;align-self:center}
+.fring svg{width:100%;height:100%;transform:rotate(-90deg);display:block}
+.fring circle{fill:none;stroke-width:9}
+.fring .b{stroke:rgba(255,255,255,.13)}
+.fring .p{stroke:var(--glow);stroke-linecap:round;transition:stroke-dasharray 1s linear;filter:drop-shadow(0 0 7px rgba(109,179,255,.5))}
+.fring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+#fo-clock{font:800 clamp(52px,17vw,76px)/1 var(--disp);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#fo-what{font:700 24px/1.2 var(--disp);text-align:center}
+.fmut{color:var(--hero-mut);font-size:14px}
+#focus label{display:flex;flex-direction:column;gap:5px;font:400 10.5px/1.4 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--hero-mut)}
+#focus input,#focus select{background:rgba(255,255,255,.08);border-color:var(--hero-line);color:var(--hero-ink);font:400 16px/1.4 var(--ui);letter-spacing:0;text-transform:none;min-height:46px}
+#focus select option,#focus select optgroup{color:#0f1728;background:#fff}
+#focus :focus-visible{outline-color:var(--glow)}
+#fo-away{border:1px solid var(--hero-line);border-radius:14px;padding:12px 14px}
+#fo-sum{font:700 22px/1.25 var(--disp)}
 .acct{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .acct.card{flex-direction:row}
 </style>
@@ -83,6 +123,7 @@ input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px}
     <h1 hidden>UPSC 2028 Study Log</h1>
     <div class="readout"><span class="num" id="heronum">0:00</span><span class="unit">of exam prep today</span></div>
     <p id="phaseline"></p>
+    <div class="hgo"><button class="fgo" id="fo-open">Start a focus session</button></div>
   </div>
   <div class="hr">
     <svg class="track" viewBox="0 0 320 190" role="img" aria-labelledby="trkttl"><title id="trkttl">Hours this week, with the ring filling for each day studied</title>
@@ -121,8 +162,6 @@ details.more>div{display:flex;flex-direction:column;gap:10px;padding-top:10px}
 .mins input{width:84px}
 .q{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;font:500 12px var(--mono);transition:background .15s,border-color .15s}
 .q:hover{background:var(--soft);border-color:var(--accent)}
-.timer{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:12px;flex-wrap:wrap}
-#tclock{font:700 30px/1 var(--disp);min-width:96px;letter-spacing:-.01em}
 .dayhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .dayhead h2{margin-right:auto}
 .nav{padding:4px 10px}
@@ -168,12 +207,6 @@ details.more>div{display:flex;flex-direction:column;gap:10px;padding-top:10px}
       </div></details>
       <div class="full"><button class="btn pri" id="f-save" disabled>Log session</button> <span class="muted" id="f-msg"></span></div>
     </form>
-    <div class="timer">
-      <span class="num" id="tclock">0:00</span>
-      <button class="btn" id="tstart">Start stopwatch</button>
-      <button class="btn" id="tstop" hidden>Stop and fill minutes</button>
-      <button class="btn" id="tcancel" hidden>Discard</button>
-    </div>
   </section>
 
   <section class="card">
@@ -288,6 +321,35 @@ details.sub[open] summary b::before{content:"\2212"}
 <div class="acct muted" id="acct" hidden><span id="who"></span><button class="btn" id="signout">Sign out</button></div>
 </div>
 <div id="tip" hidden></div>
+<div id="focus" hidden role="dialog" aria-modal="true" aria-label="Focus session">
+  <div class="fbox">
+    <div class="ftop"><span class="eyebrow">Focus session</span><button class="fbtn sm" id="fo-close">Close</button></div>
+    <div id="fo-setup">
+      <span class="eyebrow">Subject</span>
+      <div class="fchips" id="fo-subj"></div>
+      <select id="fo-more" aria-label="Choose another subject" hidden></select>
+      <span class="eyebrow">Length</span>
+      <div class="fchips" id="fo-len"><button type="button" class="chip" data-m="0">Open-ended</button><button type="button" class="chip" data-m="25">25 min</button><button type="button" class="chip" data-m="45">45 min</button><button type="button" class="chip" data-m="60">60 min</button><button type="button" class="chip" data-m="90">90 min</button><button type="button" class="chip" data-m="120">2 hours</button></div>
+      <button class="fgo" id="fo-start" disabled>Start</button>
+    </div>
+    <div id="fo-run" hidden>
+      <div id="fo-what"></div>
+      <div class="fring"><svg viewBox="0 0 260 260" aria-hidden="true"><circle class="b" cx="130" cy="130" r="120"></circle><circle class="p" id="fo-ring" cx="130" cy="130" r="120" pathLength="100" stroke-dasharray="100 100"></circle></svg>
+        <div class="c"><div id="fo-clock" role="timer">0:00</div><div class="fmut" id="fo-sub"></div></div></div>
+      <div id="fo-away" hidden><span id="fo-awaytxt"></span><div class="frow"><button class="fbtn sm" id="fo-awaysub">Subtract it</button><button class="fbtn sm" id="fo-awaykeep">Keep it</button></div></div>
+      <div class="frow"><button class="fbtn" id="fo-pause">Pause</button><button class="fgo" id="fo-fin">Finish</button></div>
+    </div>
+    <div id="fo-rev" hidden>
+      <div id="fo-sum"></div>
+      <label>Minutes to log<input id="fo-min" type="number" min="1" max="600" inputmode="numeric"></label>
+      <label>Topic or chapter<input id="fo-topic" list="fo-topics" autocomplete="off" maxlength="200" placeholder="What exactly did you study?"><datalist id="fo-topics"></datalist></label>
+      <label>Note<input id="fo-note" autocomplete="off" maxlength="400" placeholder="Pages covered, what to revise"></label>
+      <button class="fgo" id="fo-save">Save session</button>
+      <div class="frow"><button class="fbtn" id="fo-back">Keep going</button><button class="fbtn" id="fo-drop">Discard</button></div>
+      <div class="fmut" id="fo-msg" role="status"></div>
+    </div>
+  </div>
+</div>
 <div id="share" hidden role="dialog" aria-modal="true" aria-labelledby="sharettl">
   <div class="box">
     <h2 id="sharettl">Share this day</h2>
@@ -336,19 +398,31 @@ function isNews(g,s){return !!(s&&s.news)}
 function rangeMin(a,b,f){var t=0;Object.keys(days).forEach(function(d){if(d>=a&&d<=b)t+=mins(d,f)});return t}
 function isExam(g,s){return g!=="PGP"&&!(s&&s.news)}
 function fail(e){var b=$("banner");b.dataset.f="g";b.hidden=false;b.textContent="That change could not be saved"+(e&&e.code?" ("+e.code+")":"")+". Check your connection and try again."}
-/* local holds the newest unsaved copy of a day. While a write is in flight or has failed, snapshots must not replace it. */
-var local={},busy={},failed={};
+/* local holds the newest unsaved copy of a day. While a write is in flight or has failed, snapshots must not replace it.
+   pend remembers which server version each unsaved day was edited from, and is kept in this browser so it survives a reload. */
+var local={},busy={},failed={},baseU={},pend={},flushing=false;
+function pkey(){return "upsc-pending-"+(user?user.id:"")}
+function pstore(){try{var o={};Object.keys(pend).forEach(function(d){if(local[d])o[d]={data:local[d],base:pend[d].base}});Object.keys(o).length?localStorage.setItem(pkey(),JSON.stringify(o)):localStorage.removeItem(pkey())}catch(e){}}
 function failNote(){
   var ks=Object.keys(failed).sort(),b=$("banner");
   if(!ks.length){if(b.dataset.f==="d"){b.hidden=true;b.dataset.f=""}return}
-  b.dataset.f="d";b.hidden=false;b.textContent="Not saved yet: "+ks.map(function(d){return nice(d)}).join(", ")+". Check your connection. ";
-  var r=document.createElement("button");r.className="btn";r.textContent="Try again";r.onclick=function(){Object.keys(failed).forEach(function(d){saveDay(d,function(){})})};b.appendChild(r);
+  b.dataset.f="d";b.hidden=false;b.textContent="Saved on this device, not synced yet: "+ks.map(function(d){return nice(d)}).join(", ")+". It syncs when you are back online. ";
+  var r=document.createElement("button");r.className="btn";r.textContent="Sync now";r.onclick=flush;b.appendChild(r);
 }
 function saveDay(d,fn){
-  var cur=JSON.parse(JSON.stringify(day(d)));fn(cur);days[d]=local[d]=cur;busy[d]=(busy[d]||0)+1;renderAll();
+  var cur=JSON.parse(JSON.stringify(day(d)));fn(cur);days[d]=local[d]=cur;busy[d]=(busy[d]||0)+1;if(!pend[d])pend[d]={base:baseU[d]||null};pstore();renderAll();
   chain[d]=(chain[d]||Promise.resolve()).then(function(){return db.doc("days/"+d).set(cur)}).then(
-    function(){busy[d]--;delete failed[d];if(!busy[d])delete local[d];failNote()},
+    function(){busy[d]--;delete failed[d];if(!busy[d]){delete local[d];delete pend[d]}else if(pend[d])pend[d].base=baseU[d]||null;pstore();failNote()},
     function(){busy[d]--;failed[d]=1;failNote()});
+}
+/* if the day changed on the server while this device was offline, keep both sides' sessions and to-dos */
+function mergeDay(r,l){var o=JSON.parse(JSON.stringify(l));["sessions","todos"].forEach(function(k){var have={};(o[k]||[]).forEach(function(x){have[x.id]=1});o[k]=(o[k]||[]).concat(((r&&r[k])||[]).filter(function(x){return x&&x.id&&!have[x.id]}))});return o}
+function flush(){
+  if(flushing||!db)return;var ks=Object.keys(failed).filter(function(d){return !busy[d]&&local[d]});if(!ks.length)return;flushing=true;var from=db;
+  Promise.all(ks.map(function(d){return from.remote(d).then(function(r){
+    if(db!==from||!local[d])return;var want=local[d],b=pend[d]&&pend[d].base;
+    if(r&&(!b||Date.parse(r.u)!==Date.parse(b)))want=mergeDay(r.data,want);
+    want=JSON.parse(JSON.stringify(want));saveDay(d,function(c){Object.keys(c).forEach(function(k){delete c[k]});Object.assign(c,want)})},function(){})})).then(function(){flushing=false});
 }
 
 /* ---------- header ---------- */
@@ -521,16 +595,105 @@ $("addt").onsubmit=function(e){e.preventDefault();var n=$("at-name").value.trim(
   var s=$("at-subj").value,mx=0;Object.keys(topics).forEach(function(id){if(topics[id].subject===s)mx=Math.max(mx,topics[id].order||0)});
   openSub[s]=true;db.collection("topics").add({subject:s,name:n,order:mx+1,read:false,pyq:false,rev1:false,rev2:false}).catch(fail);$("at-name").value=""};
 
-/* stopwatch, kept in this browser only */
-var TK="upsc-log-timer";
-function tget(){try{return +localStorage.getItem(TK)||0}catch(e){return window.__t||0}}
-function tset(v){window.__t=v;try{v?localStorage.setItem(TK,v):localStorage.removeItem(TK)}catch(e){}}
-function tdraw(){var t0=tget(),on=!!t0;$("tstart").hidden=on;$("tstop").hidden=!on;$("tcancel").hidden=!on;
-  var s=on?Math.floor((Date.now()-t0)/1000):0;$("tclock").textContent=(s>=3600?Math.floor(s/3600)+":"+("0"+Math.floor(s%3600/60)).slice(-2):Math.floor(s/60))+":"+("0"+s%60).slice(-2)}
-$("tstart").onclick=function(){tset(Date.now());tdraw()};
-$("tstop").onclick=function(){var m=Math.max(1,Math.round((Date.now()-tget())/60000));$("f-min").value=Math.min(600,m);tset(0);tdraw();$("f-topic").focus()};
-$("tcancel").onclick=function(){tset(0);tdraw()};
-setInterval(tdraw,1000);tdraw();
+/* ---------- focus timer: runs from timestamps, kept in this browser and mirrored to Supabase ---------- */
+var TK="upsc-focus",TD="upsc-focus-done",tm=null,wl=null,wlReq=false,actx=null,fsub="",flen=0,fopen=false;
+function tread(){try{return JSON.parse(localStorage.getItem(TK)||"null")}catch(e){return null}}
+function tkeep(){try{tm?localStorage.setItem(TK,JSON.stringify(tm)):localStorage.removeItem(TK)}catch(e){}}
+function tdone(v){try{if(v===undefined)return +localStorage.getItem(TD)||0;localStorage.setItem(TD,v)}catch(e){return 0}}
+function tdel(){if(sb&&user)sb.from("upsc_timer").delete().eq("user_id",user.id).then(function(){},function(){})}
+function tpush(){
+  if(!sb||!user)return;if(!tm){tdel();return}
+  var st=tm.start,copy=JSON.parse(JSON.stringify(tm));delete copy.synced;delete copy.hid;
+  sb.from("upsc_timer").upsert({user_id:user.id,data:copy,updated_at:new Date().toISOString()}).then(function(r){if(!r.error&&tm&&tm.start===st){tm.synced=true;tkeep()}},function(){});
+}
+function tchange(){tm.rev=(tm.rev||0)+1;tkeep();tpush();tdraw()}
+function tpull(){
+  if(!sb||!user)return;
+  sb.from("upsc_timer").select("data").maybeSingle().then(function(r){
+    if(r.error)return;var rem=r.data&&r.data.data;
+    if(rem&&rem.start===tdone()){tdel();rem=null}
+    if(!tm){if(rem){rem.synced=true;tm=rem;tkeep()}}
+    else if(!rem){if(tm.synced){tm=null;tkeep()}else tpush()}
+    else if(rem.start!==tm.start){if(tm.synced){rem.synced=true;tm=rem;tkeep()}else tpush()}
+    else if((rem.rev||0)>(tm.rev||0)){rem.synced=true;tm=rem;tkeep()}
+    else if((rem.rev||0)<(tm.rev||0))tpush();
+    tdraw();
+  },function(){});
+}
+function tel(){if(!tm)return 0;var end=tm.pausedAt||Date.now();return Math.max(0,end-tm.start-(tm.pausedMs||0)-(tm.awayMs||0))}
+function clk(ms){var s=Math.floor(ms/1000),hh=Math.floor(s/3600);return (hh?hh+":"+("0"+Math.floor(s%3600/60)).slice(-2):Math.floor(s/60))+":"+("0"+s%60).slice(-2)}
+function wake(){
+  var want=!!tm&&!tm.pausedAt&&document.visibilityState==="visible";
+  try{if(want&&!wl&&!wlReq&&navigator.wakeLock){wlReq=true;navigator.wakeLock.request("screen").then(function(l){wlReq=false;wl=l;l.addEventListener("release",function(){if(wl===l)wl=null})},function(){wlReq=false})}
+    else if(!want&&wl){wl.release();wl=null}}catch(e){wlReq=false}
+}
+function beep(){
+  try{if(actx)[0,.35,.7].forEach(function(t){var o=actx.createOscillator(),g=actx.createGain(),a=actx.currentTime+t;o.frequency.value=880;o.connect(g);g.connect(actx.destination);
+    g.gain.setValueAtTime(.0001,a);g.gain.exponentialRampToValueAtTime(.3,a+.02);g.gain.exponentialRampToValueAtTime(.0001,a+.28);o.start(a);o.stop(a+.3)})}catch(e){}
+  try{if(navigator.vibrate)navigator.vibrate([300,150,300])}catch(e){}
+}
+function drawSetup(){
+  var rec=recentSubj();if(!fsub&&rec.length)fsub=rec[0];
+  var list=rec.slice();if(fsub&&list.indexOf(fsub)<0)list.unshift(fsub);
+  $("fo-subj").innerHTML=list.map(function(s){return '<button type="button" class="chip'+(s===fsub?" on":"")+'" data-s="'+esc(s)+'" aria-pressed="'+(s===fsub)+'">'+esc(s)+"</button>"}).join("")+'<button type="button" class="chip" data-more="1">'+(list.length?"Other subject":"Choose a subject")+"</button>";
+  [].forEach.call($("fo-len").children,function(b){var on=+b.dataset.m===flen;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
+  $("fo-start").disabled=!fsub;
+}
+function tdraw(){
+  var b=$("fo-open"),run=!!tm;
+  b.textContent=run?(tm.pausedAt?"Paused  ":"")+clk(tel())+"  ·  "+tm.subject:"Start a focus session";b.classList.toggle("live",run);
+  if(run&&tm.target&&!tm.rang&&!tm.pausedAt&&tel()>=tm.target*60000){tm.rang=true;tkeep();beep()}
+  wake();
+  if(!fopen)return;
+  var rev=run&&!!tm.fin;$("fo-setup").hidden=run;$("fo-run").hidden=!run||rev;$("fo-rev").hidden=!rev;
+  if(!run||rev)return;
+  var e=tel(),T=(tm.target||0)*60000,left=T-e;
+  $("fo-what").textContent=tm.subject;
+  $("fo-clock").textContent=T?(left>0?clk(left+999):"+"+clk(-left)):clk(e);
+  $("fo-sub").textContent=tm.pausedAt?"Paused":T?(left>0?"left of "+tm.target+" min":"Time is up. "+clk(e)+" done"):"Open-ended";
+  $("fo-ring").style.strokeDasharray=(T?Math.min(100,e/T*100):100)+" 100";
+  $("fo-pause").textContent=tm.pausedAt?"Resume":"Pause";
+  var aw=tm.awayOffer||0;$("fo-away").hidden=!aw;if(aw)$("fo-awaytxt").textContent="You were away from the app for "+clk(aw)+".";
+}
+function openFocus(){fopen=true;$("focus").hidden=false;if(!tm)drawSetup();else if(tm.fin)fillReview();tdraw();$("fo-close").focus()}
+function closeFocus(){fopen=false;$("focus").hidden=true;$("fo-open").focus()}
+function fillReview(){
+  var e=tel();$("fo-sum").textContent=clk(e)+" of "+tm.subject;$("fo-min").value=Math.max(1,Math.min(600,Math.round(e/60000)));$("fo-msg").textContent="";
+  var dr=$("fo-drop");dr.dataset.sure="";dr.textContent="Discard";
+  $("fo-topics").innerHTML=Object.keys(topics).filter(function(id){return topics[id].subject===tm.subject}).map(function(id){return '<option value="'+esc(topics[id].name)+'"></option>'}).join("");
+}
+function tclear(){tdone(tm.start);tm=null;tkeep();tpush();$("fo-topic").value="";$("fo-note").value="";tdraw()}
+$("fo-open").onclick=openFocus;$("fo-close").onclick=closeFocus;
+$("focus").addEventListener("keydown",function(e){if(e.key==="Escape")closeFocus()});
+(function(){var h='<option value="">Choose a subject</option>',g0="";SUBJ.forEach(function(s){if(s[0]==="Newspaper")return;if(s[1]!==g0){if(g0)h+="</optgroup>";h+='<optgroup label="'+GROUPS[s[1]]+'">';g0=s[1]}h+="<option>"+s[0]+"</option>"});$("fo-more").innerHTML=h+"</optgroup>"})();
+$("fo-subj").onclick=function(e){var b=e.target.closest(".chip");if(!b)return;if(b.dataset.more){var m=$("fo-more");m.hidden=false;m.value="";m.focus();return}fsub=b.dataset.s;drawSetup()};
+$("fo-more").onchange=function(){if(!this.value)return;fsub=this.value;this.hidden=true;drawSetup()};
+$("fo-len").onclick=function(e){var b=e.target.closest(".chip");if(!b)return;flen=+b.dataset.m;drawSetup()};
+$("fo-start").onclick=function(){
+  if(!fsub||tm)return;
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
+  tm={start:Date.now(),subject:fsub,target:flen,pausedAt:null,pausedMs:0,awayMs:0,rev:0};tchange();
+};
+$("fo-pause").onclick=function(){if(!tm)return;if(tm.pausedAt){tm.pausedMs=(tm.pausedMs||0)+Date.now()-tm.pausedAt;tm.pausedAt=null}else tm.pausedAt=Date.now();tchange()};
+$("fo-fin").onclick=function(){if(!tm)return;tm.fin=true;if(!tm.pausedAt){tm.pausedAt=Date.now();tm.finPause=true}fillReview();tchange()};
+$("fo-back").onclick=function(){if(!tm)return;tm.fin=false;if(tm.finPause){tm.pausedMs=(tm.pausedMs||0)+Date.now()-tm.pausedAt;tm.pausedAt=null;tm.finPause=false}tchange()};
+$("fo-awaysub").onclick=function(){if(!tm)return;tm.awayMs=(tm.awayMs||0)+(tm.awayOffer||0);tm.awayOffer=0;tchange()};
+$("fo-awaykeep").onclick=function(){if(!tm)return;tm.awayOffer=0;tchange()};
+$("fo-save").onclick=function(){
+  if(!tm)return;var m=Math.round(+$("fo-min").value);
+  if(!(m>0)){$("fo-msg").textContent="Enter the minutes to log.";return}
+  if(!ok()){$("fo-msg").textContent="Sign in and let your log load, then save. The timer is kept until you do.";return}
+  var d=ds(new Date(tm.start)),s={id:uid(),subject:tm.subject,topic:$("fo-topic").value.trim().slice(0,200),kind:"Reading",min:Math.min(m,600),note:$("fo-note").value.trim().slice(0,400),at:new Date(tm.start).toISOString(),focus:1};
+  saveDay(d,function(x){x.sessions.push(s);x.rest=false});
+  tclear();closeFocus();$("f-msg").textContent="Logged "+hm(s.min)+" of "+s.subject+".";allSubj=false;fillSubj(true);
+};
+$("fo-drop").onclick=function(){if(!tm)return;if(!this.dataset.sure){this.dataset.sure="1";this.textContent="Tap again to discard";return}tclear();if(fopen)drawSetup()};
+function tback(){if(tm&&tm.hid){var g=Date.now()-tm.hid;delete tm.hid;if(g>=30000&&!tm.pausedAt)tm.awayOffer=(tm.awayOffer||0)+g;tkeep()}tdraw()}
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="hidden"){if(tm&&!tm.pausedAt){tm.hid=Date.now();tkeep()}}
+  else{tback();tpull()}
+});
+tm=tread();tback();setInterval(tdraw,1000);
 
 /* newspaper and to-dos */
 $("np-done").onchange=function(){var v=this.checked;if(!ok()){this.checked=!v;return}saveDay(sel,function(d){d.news={done:v,min:(d.news&&d.news.min)||0}})};
@@ -630,22 +793,27 @@ var CFG={url:"https://hjpqbfzhjsxdxxbrvkvi.supabase.co",key:"sb_publishable_4Vns
 var SEED=[["anc","Ancient and medieval history",["Prehistory and the Harappan civilisation","Vedic age to the Mahajanapadas","Mauryas to Guptas","Early medieval India and South Indian kingdoms","Delhi Sultanate","Mughals and regional powers"]],["art","Art and culture",["Architecture and temple styles","Sculpture and painting","Music, dance and theatre","Religion and philosophy","Literature and languages"]],["csat","CSAT",["Comprehension","Logical reasoning","Quantitative aptitude"]],["eco","Economy",["Growth, planning and inclusive growth","Budgeting and fiscal policy","Money, banking and financial markets","External sector","Agriculture and food security","Industry and infrastructure","Investment models"]],["env","Environment",["NCERT ecology unit (Class 12 Biology)","Ecosystems and biodiversity","Protected areas and species","Climate change and India's commitments","International conventions and bodies","Pollution and waste","Environmental laws and institutions in India","Environmental impact assessment"]],["eth","Ethics",["Ethics and human interface","Attitude and aptitude","Emotional intelligence","Moral thinkers","Public service values and probity","Case studies"]],["geo","Geography",["NCERT 11: Fundamentals of Physical Geography","NCERT 11: India, Physical Environment","NCERT 12: India, People and Economy","NCERT 12: Fundamentals of Human Geography","Atlas and map work: India","Atlas and map work: world","Mains level: physical geography","Mains level: Indian geography","Mains level: human and economic geography"]],["gov","Governance",["Government policies and interventions","Welfare schemes and vulnerable sections","Health, education and human resources","Transparency, accountability and e-governance","Civil services and civil society"]],["ir","International relations",["India and its neighbourhood","India and the major powers","Regional and global groupings","International institutions","Indian diaspora"]],["mod","Modern history",["1757 to 1857: expansion and the revolt","Socio-religious reform movements","Early nationalism, 1885 to 1915","Gandhian phase, 1915 to 1947","Peasant, tribal and labour movements","Constitutional developments and Acts","Economic impact of British rule"]],["p1a","PSIR 1A",["Political theory: meaning and approaches","Theories of the state","Justice","Equality","Rights","Democracy","Power, hegemony, ideology and legitimacy","Political ideologies","Indian political thought","Western political thought"]],["p1b","PSIR 1B",["Indian nationalism","Making of the Indian Constitution","Salient features of the Constitution","Principal organs of the Union government","Principal organs of the State government","Grassroots democracy","Statutory institutions and commissions","Federalism","Planning and economic development","Caste, religion and ethnicity in Indian politics","Party system","Social movements"]],["p2a","PSIR 2A",["Comparative politics: nature and approaches","State in comparative perspective","Politics of representation and participation","Globalisation","Approaches to the study of international relations","Key concepts in international relations","Changing international political order","Evolution of the international economic system","United Nations","Regionalisation of world politics","Contemporary global concerns"]],["p2b","PSIR 2B",["Indian foreign policy: determinants and institutions","India and the Non-Aligned Movement","India and South Asia","India and the Global South","India and the global centres of power","India and the UN system","India and the nuclear question","Recent developments in Indian foreign policy"]],["pol","Polity",["Making and features of the Constitution","Fundamental Rights, Directive Principles and Duties","Union executive and Parliament","Judiciary","State government and local bodies","Federalism and Centre-state relations","Constitutional and statutory bodies","Elections and the Representation of the People Act"]],["sci","Science and technology",["Space","Biotechnology and health","IT, computing and AI","Defence technology","Energy and materials"]],["sec","Security and disaster management",["Internal security challenges","Border management and organised crime","Cyber security","Security forces and agencies","Disaster management"]],["soc","Society",["Salient features and diversity of Indian society","Women, population and poverty","Urbanisation","Globalisation, communalism, regionalism and secularism"]],["wld","World and post-independence history",["Post-independence consolidation and reorganisation","Post-independence politics and economy","World history: revolutions and the world wars","World history: decolonisation and the Cold War"]]];
 var sb=null,user=null,subs={},seeded=false;
 function chk(r){if(r.error)throw r.error;return r}
-function snapOf(rows,idf,df){return {metadata:{fromCache:false},docs:rows.map(function(r){return {id:idf(r),data:function(){return df(r)}}})}}
+function snapOf(rows,idf,df){return {metadata:{fromCache:false},docs:rows.map(function(r){return {id:idf(r),u:r.updated_at,data:function(){return df(r)}}})}}
 function makeDb(){
   var me=user.id;
+  function cput(k,v){try{localStorage.setItem("upsc-cache-"+k+"-"+me,JSON.stringify(v))}catch(e){}}
+  function cget(k){try{return JSON.parse(localStorage.getItem("upsc-cache-"+k+"-"+me)||"null")}catch(e){return null}}
+  /* offline: fall back to the last copy this browser saw */
+  function cached(k){return function(e){var c=cget(k);if(c)return {data:c};throw e}}
   function topicRows(){return sb.from("upsc_topics").select("id,subject,name,ord,read,pyq,rev1,rev2").then(chk)}
   function seed(){var rows=[];SEED.forEach(function(s){s[2].forEach(function(n,i){rows.push({user_id:me,id:s[0]+"-"+("0"+(i+1)).slice(-2),subject:s[1],name:n,ord:i+1})})});
     return sb.from("upsc_topics").upsert(rows,{onConflict:"user_id,id",ignoreDuplicates:true}).then(chk).then(topicRows)}
   var load={
-    days:function(){return sb.from("upsc_days").select("day,data").then(chk).then(function(r){return snapOf(r.data,function(x){return x.day},function(x){return x.data})})},
-    topics:function(){return topicRows().then(function(r){if(!r.data.length&&!seeded){seeded=true;return seed()}return r}).then(function(r){
+    days:function(){return sb.from("upsc_days").select("day,data,updated_at").then(chk).then(function(r){cput("days",r.data);return r},cached("days")).then(function(r){return snapOf(r.data,function(x){return x.day},function(x){return x.data})})},
+    topics:function(){return topicRows().then(function(r){if(!r.data.length&&!seeded){seeded=true;return seed()}return r}).then(function(r){cput("topics",r.data);return r},cached("topics")).then(function(r){
       return snapOf(r.data,function(x){return x.id},function(x){return {subject:x.subject,name:x.name,order:x.ord,read:x.read,pyq:x.pyq,rev1:x.rev1,rev2:x.rev2}})})}
   };
   function refresh(c){var s=subs[c];if(!s||!user||user.id!==me)return Promise.resolve();return load[c]().then(function(x){if(user&&user.id===me)s.cb(x)},function(e){if(user&&user.id===me)s.err(e)})}
   return {
     refresh:refresh,
+    remote:function(d){return sb.from("upsc_days").select("data,updated_at").eq("user_id",me).eq("day",d).maybeSingle().then(chk).then(function(r){return r.data?{data:r.data.data,u:r.data.updated_at}:null})},
     doc:function(p){var id=p.split("/")[1];return {
-      set:function(v){return sb.from("upsc_days").upsert({user_id:me,day:id,data:v,updated_at:new Date().toISOString()}).then(chk)},
+      set:function(v){var ts=new Date().toISOString();return sb.from("upsc_days").upsert({user_id:me,day:id,data:v,updated_at:ts}).then(chk).then(function(){baseU[id]=ts})},
       update:function(u){return sb.from("upsc_topics").update(u).eq("user_id",me).eq("id",id).then(chk)}}},
     collection:function(c){return {
       limit:function(){return this},
@@ -654,11 +822,14 @@ function makeDb(){
   };
 }
 function start(){
+  try{var o=JSON.parse(localStorage.getItem(pkey())||"{}");Object.keys(o).forEach(function(d){local[d]=o[d].data;pend[d]={base:o[d].base||null};failed[d]=1})}catch(e){}
+  failNote();
   db.collection("days").limit(1000).onSnapshot(function(snap){
-    var n={};snap.docs.forEach(function(x){var v=x.data();if(v){n[x.id]={date:x.id,sessions:Array.isArray(v.sessions)?v.sessions.slice():[],rest:!!v.rest,note:v.note||"",news:{done:!!(v.news&&v.news.done),min:+(v.news&&v.news.min)||0},todos:Array.isArray(v.todos)?v.todos.slice():[]}}});
+    var n={},bu={};snap.docs.forEach(function(x){bu[x.id]=x.u;var v=x.data();if(v){n[x.id]={date:x.id,sessions:Array.isArray(v.sessions)?v.sessions.slice():[],rest:!!v.rest,note:v.note||"",news:{done:!!(v.news&&v.news.done),min:+(v.news&&v.news.min)||0},todos:Array.isArray(v.todos)?v.todos.slice():[]}}});
     Object.keys(local).forEach(function(d){if(busy[d]>0||failed[d])n[d]=local[d]});
+    Object.keys(baseU).forEach(function(d){if(busy[d]>0&&!(d in bu))bu[d]=baseU[d]});baseU=bu;
     days=n;if(!daysReady&&!Object.keys(failed).length)note("");daysReady=true;
-    enable();renderAll();
+    enable();renderAll();flush();
   },function(e){if(!daysReady)note("The log could not be loaded"+(e&&e.code?" ("+e.code+")":"")+". Check your connection and reopen the page.")});
   db.collection("topics").limit(1000).onSnapshot(function(snap){
     var n={};snap.docs.forEach(function(x){var v=x.data();if(v&&v.name)n[x.id]=v});
@@ -669,13 +840,15 @@ function start(){
 function drawAuth(){$("signin").hidden=!sb||!!user;$("acct").hidden=!user;$("who").textContent=user?"Signed in as "+(user.email||"your account"):""}
 function onSession(s){
   var u=(s&&s.user)||null;if(u&&user&&u.id===user.id)return;
-  user=u;db=null;daysReady=topicsReady=false;days={};topics={};local={};busy={};failed={};chain={};subs={};seeded=false;note("");
+  user=u;db=null;daysReady=topicsReady=false;days={};topics={};local={};busy={};failed={};baseU={};pend={};chain={};subs={};seeded=false;note("");
   drawAuth();enable();renderAll();renderCov();
-  if(user){db=makeDb();start()}
+  if(user){db=makeDb();start();tpull()}
 }
 $("gsign").onclick=function(){if(!sb)return;sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}}).then(function(r){if(r.error)note("Sign-in could not start: "+r.error.message)})};
 $("signout").onclick=function(){if(sb)sb.auth.signOut()};
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&db){db.refresh("days");db.refresh("topics")}});
+window.addEventListener("online",function(){if(db)db.refresh("days");tpull()});
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});
 try{sb=window.supabase.createClient(CFG.url,CFG.key)}catch(e){sb=null}
 if(!sb)note("Sync could not start, so nothing can be saved. Check your connection and reload.");
 else{drawAuth();sb.auth.onAuthStateChange(function(ev,s){setTimeout(function(){onSession(s)},0)})}
