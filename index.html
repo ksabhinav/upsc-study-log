@@ -290,7 +290,7 @@ details.more>div{display:flex;flex-direction:column;gap:10px;padding-top:10px}
   <div class="mhead" id="mhead"></div>
   <div class="mgrid" id="mgrid" role="img" aria-label="One square for each of the 100 days, shaded by hours studied"></div>
   <div id="mrows"></div>
-  <p class="muted" style="margin:0;max-width:70ch">Geography and environment to Mains and Prelims level, with PSIR 2A and 1B. Answers and Prelims questions count from Practice entries that have a subject. A mock counts when you log a session with the activity Test.</p>
+  <p class="muted" style="margin:0;max-width:70ch">Geography and environment to Mains and Prelims level, with PSIR 2A and 1B. Answers and Prelims questions count from Practice entries that have a subject. The geography PYQ target is the full set of 546 questions from 1995 to 2026. A Prelims mock counts when you log a session with the activity Test.</p>
 </section>
 
 <section class="strip" id="tiles" data-view="progress" hidden aria-label="Running totals"></section>
@@ -598,14 +598,15 @@ function renderPrac(){
     "<tr><td>Prelims accuracy <span class='muted'>where you entered the correct count</span></td>"+cols.map(function(c){return "<td class='r num'>"+acc(c[1])+"</td>"}).join("")+"</tr></tbody>";
 }
 /* ---------- the 100-day mission ---------- */
-var MISSION={from:"2026-12-10",to:"2027-03-19",pass:430,stretch:500,psir:100,geo:100,env:50,mocks:5};
+/* pyqGeo is the size of the geography PYQ set in use: 546 questions, 1995 to 2026. Set pyqEnv once the environment set is fixed. */
+var MISSION={from:"2026-12-10",to:"2027-03-19",pass:430,stretch:500,psir:100,geo:100,env:50,mocks:5,pyqGeo:546,pyqEnv:0};
 function paceAns(d){var P=[[0,0],[25,25],[50,100],[75,180],[100,250]];for(var i=1;i<P.length;i++)if(d<=P[i][0])return P[i-1][1]+(P[i][1]-P[i-1][1])*(d-P[i-1][0])/(P[i][0]-P[i-1][0]);return 250}
 function missionDay(){var n=diff(MISSION.from,today())+1,N=diff(MISSION.from,MISSION.to)+1;return {n:n,N:N,dn:Math.max(0,Math.min(N,n))}}
 function renderMission(){
-  var M=MISSION,t=today(),md=missionDay(),h=rangeMin(M.from,M.to,isExam)/60,a={psir:0,geo:0,env:0,none:0},q={n:0,att:0,ok:0},mk=0;
+  var M=MISSION,t=today(),md=missionDay(),h=rangeMin(M.from,M.to,isExam)/60,a={psir:0,geo:0,env:0,none:0},q={Geography:{n:0,att:0,ok:0},Environment:{n:0,att:0,ok:0}},mk=0;
   Object.keys(days).forEach(function(d){if(d<M.from||d>M.to)return;var x=day(d);
     (x.practice||[]).forEach(function(p){var c=+p.n||0,sj=p.subject||"";
-      if(p.type==="mcq"){if(sj==="Geography"||sj==="Environment"){q.n+=c;if(p.ok!=null){q.att+=c;q.ok+=+p.ok||0}}}
+      if(p.type==="mcq"){var qq=q[sj];if(qq){qq.n+=c;if(p.ok!=null){qq.att+=c;qq.ok+=+p.ok||0}}}
       else if(GOF[sj]==="PSIR")a.psir+=c;else if(sj==="Geography")a.geo+=c;else if(sj==="Environment")a.env+=c;else if(!sj)a.none+=c});
     (x.sessions||[]).forEach(function(s){if(s.kind==="Test")mk++})});
   var hd=$("mhead");
@@ -619,14 +620,17 @@ function renderMission(){
   function pill(v,e,u){if(!on)return "";return v>=e-0.05?'<span class="pill ok">On pace</span>':'<span class="pill low">Behind pace by '+(u?(e-v).toFixed(1)+" h":Math.ceil(e-v))+"</span>"}
   function row(name,val,target,scale,extra,mark){var w=Math.min(100,val/scale*100);
     return '<div class="mrow"><span>'+name+'</span><span class="bar" role="img" aria-label="'+esc(name+": "+val+" of "+target)+'"><i style="width:'+w+'%"></i>'+(mark?'<u style="left:'+mark+'%"></u>':"")+'</span><span class="v num"><b>'+val+"</b> of "+target+"</span>"+(extra?'<span class="sub">'+extra+"</span>":"")+"</div>"}
+  function pyq(name,x,target){var acc=x.att?'<span class="muted">'+Math.round(x.ok/x.att*100)+"% correct where you entered the count</span>":"";
+    if(target)return row(name,x.n,target,target,pill(x.n,target*md.dn/md.N,0)+acc);
+    return '<div class="mrow"><span>'+name+'</span><span class="muted">'+(acc||"target to be set from your question set")+'</span><span class="v num"><b>'+x.n+"</b> solved</span></div>"}
   $("mrows").innerHTML=
     row("Hours",Math.round(h*10)/10,M.pass,M.stretch,pill(h,expH,1)+'<span class="muted">the line marks '+M.pass+" to pass, the bar ends at the "+M.stretch+" stretch</span>",M.pass/M.stretch*100)+
     row("PSIR answers",a.psir,M.psir,M.psir)+
     row("Geography answers",a.geo,M.geo,M.geo)+
     row("Environment answers",a.env,M.env,M.env)+
     row("All answers",tot,M.psir+M.geo+M.env,M.psir+M.geo+M.env,pill(tot,expA,0)+(a.none?'<span class="muted">'+a.none+" more have no subject and are not counted</span>":""))+
-    row("Mocks",mk,M.mocks,M.mocks)+
-    '<div class="mrow"><span>Prelims PYQs, geography and environment</span><span class="muted">'+(q.att?Math.round(q.ok/q.att*100)+"% correct where you entered the count":"target: all from 2011 onwards")+'</span><span class="v num"><b>'+q.n+"</b> solved</span></div>";
+    row("Prelims mocks",mk,M.mocks,M.mocks)+
+    pyq("Geography Prelims PYQs",q.Geography,M.pyqGeo)+pyq("Environment Prelims PYQs",q.Environment,M.pyqEnv);
 }
 function renderAll(){fillSubj();renderPrac();renderHead();renderDay();renderWeek();renderHeat();renderBars();renderSubj();renderMission()}
 
