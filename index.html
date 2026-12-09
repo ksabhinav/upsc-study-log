@@ -73,7 +73,7 @@ input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px}
 #fo-what{font:700 24px/1.2 var(--disp);text-align:center}
 .fmut{color:var(--hero-mut);font-size:14px}
 #focus label{display:flex;flex-direction:column;gap:5px;font:400 10.5px/1.4 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--hero-mut)}
-#focus input,#focus select{background:rgba(255,255,255,.08);border-color:var(--hero-line);color:var(--hero-ink);font:400 16px/1.4 var(--ui);letter-spacing:0;text-transform:none;min-height:46px}
+#focus input,#focus select,#focus textarea{background:rgba(255,255,255,.08);border-color:var(--hero-line);color:var(--hero-ink);font:400 16px/1.4 var(--ui);letter-spacing:0;text-transform:none;min-height:46px}
 #focus select option,#focus select optgroup{color:#0f1728;background:#fff}
 #focus :focus-visible{outline-color:var(--glow)}
 #fo-away{border:1px solid var(--hero-line);border-radius:14px;padding:12px 14px}
@@ -171,7 +171,7 @@ details.more>div{display:flex;flex-direction:column;gap:10px;padding-top:10px}
 .sess li{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line)}
 .sess li:first-child{border-top:0}
 .sess .t{min-width:0;overflow-wrap:anywhere}
-.sess .t span{color:var(--muted);font-size:13px}
+.sess .t span{color:var(--muted);font-size:13px;white-space:pre-line}
 .x{border:0;background:none;color:var(--muted);padding:2px 6px;border-radius:4px}
 .x:hover{color:var(--crit)}
 .rest{display:flex;gap:8px;align-items:center;font-size:14px}
@@ -201,9 +201,9 @@ details.more>div{display:flex;flex-direction:column;gap:10px;padding-top:10px}
       <label class="full">Minutes
         <span class="mins"><input id="f-min" type="number" min="1" max="600" inputmode="numeric" required>
           <button type="button" class="q" data-m="30">30</button><button type="button" class="q" data-m="45">45</button><button type="button" class="q" data-m="60">60</button><button type="button" class="q" data-m="90">90</button><button type="button" class="q" data-m="120">120</button></span></label>
+      <label class="full">What did you do?<textarea id="f-note" rows="2" maxlength="1000" placeholder="Optional. What you covered, what was hard, what to revise"></textarea></label>
       <details class="more full"><summary>More detail</summary><div>
         <label>Activity<select id="f-kind"><option>Reading</option><option>Notes</option><option>Previous-year questions</option><option>Answer writing</option><option>Revision</option><option>Test</option><option>Other</option></select></label>
-        <label>Note<input id="f-note" autocomplete="off" placeholder="Pages covered, what was hard, what to revise"></label>
       </div></details>
       <div class="full"><button class="btn pri" id="f-save" disabled>Log session</button> <span class="muted" id="f-msg"></span></div>
     </form>
@@ -343,7 +343,7 @@ details.sub[open] summary b::before{content:"\2212"}
       <div id="fo-sum"></div>
       <label>Minutes to log<input id="fo-min" type="number" min="1" max="600" inputmode="numeric"></label>
       <label>Topic or chapter<input id="fo-topic" list="fo-topics" autocomplete="off" maxlength="200" placeholder="What exactly did you study?"><datalist id="fo-topics"></datalist></label>
-      <label>Note<input id="fo-note" autocomplete="off" maxlength="400" placeholder="Pages covered, what to revise"></label>
+      <label>What did you do? <textarea id="fo-note" rows="3" maxlength="1000" placeholder="Optional. What you covered, what was hard, what to revise"></textarea></label>
       <button class="fgo" id="fo-save">Save session</button>
       <div class="frow"><button class="fbtn" id="fo-back">Keep going</button><button class="fbtn" id="fo-drop">Discard</button></div>
       <div class="fmut" id="fo-msg" role="status"></div>
@@ -568,7 +568,7 @@ $("f-subj").onchange=function(){if(this.value!=="__more"){fillTopicList();return
 document.querySelector(".mins").onclick=function(e){var b=e.target.closest(".q");if(b)$("f-min").value=b.dataset.m};
 $("logform").onsubmit=function(e){
   e.preventDefault();var m=Math.round(+$("f-min").value);if(!db||!daysReady||!(m>0)||$("f-subj").value==="__more")return;
-  var s={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),subject:$("f-subj").value,topic:$("f-topic").value.trim().slice(0,200),kind:$("f-kind").value,min:Math.min(m,600),note:$("f-note").value.trim().slice(0,400),at:new Date().toISOString()};
+  var s={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),subject:$("f-subj").value,topic:$("f-topic").value.trim().slice(0,200),kind:$("f-kind").value,min:Math.min(m,600),note:$("f-note").value.trim().slice(0,1000),at:new Date().toISOString()};
   saveDay(sel,function(d){d.sessions.push(s);d.rest=false});
   $("f-min").value="";$("f-topic").value="";$("f-note").value="";$("f-kind").value="Reading";$("f-msg").textContent="Logged "+hm(s.min)+" of "+s.subject+".";allSubj=false;fillSubj(true);
 };
@@ -683,7 +683,7 @@ $("fo-save").onclick=function(){
   if(!tm)return;var m=Math.round(+$("fo-min").value);
   if(!(m>0)){$("fo-msg").textContent="Enter the minutes to log.";return}
   if(!ok()){$("fo-msg").textContent="Sign in and let your log load, then save. The timer is kept until you do.";return}
-  var d=ds(new Date(tm.start)),s={id:uid(),subject:tm.subject,topic:$("fo-topic").value.trim().slice(0,200),kind:"Reading",min:Math.min(m,600),note:$("fo-note").value.trim().slice(0,400),at:new Date(tm.start).toISOString(),focus:1};
+  var d=ds(new Date(tm.start)),s={id:uid(),subject:tm.subject,topic:$("fo-topic").value.trim().slice(0,200),kind:"Reading",min:Math.min(m,600),note:$("fo-note").value.trim().slice(0,1000),at:new Date(tm.start).toISOString(),focus:1};
   saveDay(d,function(x){x.sessions.push(s);x.rest=false});
   tclear();closeFocus();$("f-msg").textContent="Logged "+hm(s.min)+" of "+s.subject+".";allSubj=false;fillSubj(true);
 };
@@ -714,7 +714,7 @@ function weekNow(){var ws=monday(sel),we=add(ws,6);return {h:rangeMin(ws,we,isEx
 function dayText(){
   var d=day(sel),w=weekNow(),L=["UPSC prep, "+nice(sel,true),"Exam prep: "+hm(exam(sel))+(news(sel)?" + "+hm(news(sel))+" newspaper":"")];
   var nw=d.news||{};L.push("Newspaper: "+(nw.done?"read"+(nw.min?", "+nw.min+" min":""):"not read"));
-  if(d.sessions.length){L.push("Sessions:");d.sessions.forEach(function(s){L.push("- "+s.subject+(s.topic?": "+s.topic:"")+" ("+hm(+s.min||0)+")")})}
+  if(d.sessions.length){L.push("Sessions:");d.sessions.forEach(function(s){L.push("- "+s.subject+(s.topic?": "+s.topic:"")+" ("+hm(+s.min||0)+")");if(s.note)L.push("  "+s.note.replace(/\s+/g," "))})}
   var td=d.todos||[];if(td.length){L.push("To-dos: "+td.filter(function(x){return x.done}).length+" of "+td.length+" done");td.forEach(function(x){L.push((x.done?"[x] ":"[ ] ")+x.text)})}
   if(d.note)L.push("Note: "+d.note);
   L.push("Week: "+w.h.toFixed(1)+" h. Streak: "+streak(sel)+(streak(sel)===1?" day.":" days."));return L.join("\n");
