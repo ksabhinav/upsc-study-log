@@ -76,7 +76,6 @@ input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px}
 #focus input,#focus select,#focus textarea{background:rgba(255,255,255,.08);border-color:var(--hero-line);color:var(--hero-ink);font:400 16px/1.4 var(--ui);letter-spacing:0;text-transform:none;min-height:46px}
 #focus select option,#focus select optgroup{color:#0f1728;background:#fff}
 #focus :focus-visible{outline-color:var(--glow)}
-#fo-away{border:1px solid var(--hero-line);border-radius:14px;padding:12px 14px}
 #fo-sum{font:700 22px/1.25 var(--disp)}
 .acct{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .acct.card{flex-direction:row}
@@ -336,7 +335,6 @@ details.sub[open] summary b::before{content:"\2212"}
       <div id="fo-what"></div>
       <div class="fring"><svg viewBox="0 0 260 260" aria-hidden="true"><circle class="b" cx="130" cy="130" r="120"></circle><circle class="p" id="fo-ring" cx="130" cy="130" r="120" pathLength="100" stroke-dasharray="100 100"></circle></svg>
         <div class="c"><div id="fo-clock" role="timer">0:00</div><div class="fmut" id="fo-sub"></div></div></div>
-      <div id="fo-away" hidden><span id="fo-awaytxt"></span><div class="frow"><button class="fbtn sm" id="fo-awaysub">Subtract it</button><button class="fbtn sm" id="fo-awaykeep">Keep it</button></div></div>
       <div class="frow"><button class="fbtn" id="fo-pause">Pause</button><button class="fgo" id="fo-fin">Finish</button></div>
     </div>
     <div id="fo-rev" hidden>
@@ -603,7 +601,7 @@ function tdone(v){try{if(v===undefined)return +localStorage.getItem(TD)||0;local
 function tdel(){if(sb&&user)sb.from("upsc_timer").delete().eq("user_id",user.id).then(function(){},function(){})}
 function tpush(){
   if(!sb||!user)return;if(!tm){tdel();return}
-  var st=tm.start,copy=JSON.parse(JSON.stringify(tm));delete copy.synced;delete copy.hid;
+  var st=tm.start,copy=JSON.parse(JSON.stringify(tm));delete copy.synced;
   sb.from("upsc_timer").upsert({user_id:user.id,data:copy,updated_at:new Date().toISOString()}).then(function(r){if(!r.error&&tm&&tm.start===st){tm.synced=true;tkeep()}},function(){});
 }
 function tchange(){tm.rev=(tm.rev||0)+1;tkeep();tpush();tdraw()}
@@ -653,7 +651,6 @@ function tdraw(){
   $("fo-sub").textContent=tm.pausedAt?"Paused":T?(left>0?"left of "+tm.target+" min":"Time is up. "+clk(e)+" done"):"Open-ended";
   $("fo-ring").style.strokeDasharray=(T?Math.min(100,e/T*100):100)+" 100";
   $("fo-pause").textContent=tm.pausedAt?"Resume":"Pause";
-  var aw=tm.awayOffer||0;$("fo-away").hidden=!aw;if(aw)$("fo-awaytxt").textContent="You were away from the app for "+clk(aw)+".";
 }
 function openFocus(){fopen=true;$("focus").hidden=false;if(!tm)drawSetup();else if(tm.fin)fillReview();tdraw();$("fo-close").focus()}
 function closeFocus(){fopen=false;$("focus").hidden=true;$("fo-open").focus()}
@@ -677,8 +674,6 @@ $("fo-start").onclick=function(){
 $("fo-pause").onclick=function(){if(!tm)return;if(tm.pausedAt){tm.pausedMs=(tm.pausedMs||0)+Date.now()-tm.pausedAt;tm.pausedAt=null}else tm.pausedAt=Date.now();tchange()};
 $("fo-fin").onclick=function(){if(!tm)return;tm.fin=true;if(!tm.pausedAt){tm.pausedAt=Date.now();tm.finPause=true}fillReview();tchange()};
 $("fo-back").onclick=function(){if(!tm)return;tm.fin=false;if(tm.finPause){tm.pausedMs=(tm.pausedMs||0)+Date.now()-tm.pausedAt;tm.pausedAt=null;tm.finPause=false}tchange()};
-$("fo-awaysub").onclick=function(){if(!tm)return;tm.awayMs=(tm.awayMs||0)+(tm.awayOffer||0);tm.awayOffer=0;tchange()};
-$("fo-awaykeep").onclick=function(){if(!tm)return;tm.awayOffer=0;tchange()};
 $("fo-save").onclick=function(){
   if(!tm)return;var m=Math.round(+$("fo-min").value);
   if(!(m>0)){$("fo-msg").textContent="Enter the minutes to log.";return}
@@ -688,12 +683,10 @@ $("fo-save").onclick=function(){
   tclear();closeFocus();$("f-msg").textContent="Logged "+hm(s.min)+" of "+s.subject+".";allSubj=false;fillSubj(true);
 };
 $("fo-drop").onclick=function(){if(!tm)return;if(!this.dataset.sure){this.dataset.sure="1";this.textContent="Tap again to discard";return}tclear();if(fopen)drawSetup()};
-function tback(){if(tm&&tm.hid){var g=Date.now()-tm.hid;delete tm.hid;if(g>=30000&&!tm.pausedAt)tm.awayOffer=(tm.awayOffer||0)+g;tkeep()}tdraw()}
 document.addEventListener("visibilitychange",function(){
-  if(document.visibilityState==="hidden"){if(tm&&!tm.pausedAt){tm.hid=Date.now();tkeep()}}
-  else{tback();tpull()}
+  if(document.visibilityState==="visible"){tdraw();tpull()}
 });
-tm=tread();tback();setInterval(tdraw,1000);
+tm=tread();if(tm){delete tm.hid;delete tm.awayOffer}tdraw();setInterval(tdraw,1000);
 
 /* newspaper and to-dos */
 $("np-done").onchange=function(){var v=this.checked;if(!ok()){this.checked=!v;return}saveDay(sel,function(d){d.news={done:v,min:(d.news&&d.news.min)||0}})};
