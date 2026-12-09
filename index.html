@@ -152,7 +152,7 @@ details.more summary::before{content:"+ ";font-family:var(--mono)}
 details.more[open] summary::before{content:"\2212 "}
 details.more>div{display:flex;flex-direction:column;gap:10px;padding-top:10px}
 </style>
-<nav class="tabs" id="tabs" aria-label="Sections"><button data-go="today" class="on" aria-current="page">Today</button><button data-go="progress">Progress</button><button data-go="syllabus">Syllabus</button></nav>
+<nav class="tabs" id="tabs" aria-label="Sections"><button data-go="today" class="on" aria-current="page">Today</button><button data-go="mission">Mission</button><button data-go="progress">Progress</button><button data-go="syllabus">Syllabus</button></nav>
 
 <style>
 .form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -267,6 +267,32 @@ details.more>div{display:flex;flex-direction:column;gap:10px;padding-top:10px}
 .pill.ok{color:var(--good)}.pill.low{color:var(--crit)}
 @media (max-width:760px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.strip>div:nth-child(3){border-left:0;padding-left:2px}.strip>div:nth-child(n+3){border-top:1px solid var(--line)}}
 </style>
+<style>
+.mhead{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
+.mhead b{font:800 46px/1 var(--disp);font-stretch:80%;font-variation-settings:"wdth" 80;letter-spacing:-.02em}
+.mgrid{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px;max-width:620px}
+.mgrid i{aspect-ratio:1;border-radius:3px;background:var(--h0);cursor:pointer}
+.mgrid i.l1{background:var(--h1)}.mgrid i.l2{background:var(--h2)}.mgrid i.l3{background:var(--h3)}.mgrid i.l4{background:var(--h4)}
+.mgrid i.rs{background:none;box-shadow:inset 0 0 0 1.5px var(--muted)}
+.mgrid i.fu{opacity:.45;cursor:default}
+.mgrid i.cur{outline:2px solid var(--ink);outline-offset:1px}
+.mrow{display:grid;grid-template-columns:minmax(120px,28%) minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.mrow .v{text-align:right;white-space:nowrap}
+.mrow .v b{font:700 18px/1 var(--disp)}
+.mrow .bar{height:9px;position:relative;overflow:visible}
+.mrow .bar i{max-width:100%}
+.mrow .bar u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);border-radius:1px}
+.mrow .sub{grid-column:2/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@media (max-width:560px){.mrow{grid-template-columns:minmax(0,1fr) auto}.mrow .bar{grid-column:1/-1;grid-row:2}.mrow .sub{grid-column:1/-1}}
+</style>
+<section class="plain" data-view="mission" hidden>
+  <h2>100-day mission <small>10 Dec 2026 to 19 Mar 2027</small></h2>
+  <div class="mhead" id="mhead"></div>
+  <div class="mgrid" id="mgrid" role="img" aria-label="One square for each of the 100 days, shaded by hours studied"></div>
+  <div id="mrows"></div>
+  <p class="muted" style="margin:0;max-width:70ch">Geography and environment to Mains and Prelims level, with PSIR 2A and 1B. Answers and Prelims questions count from Practice entries that have a subject. A mock counts when you log a session with the activity Test.</p>
+</section>
+
 <section class="strip" id="tiles" data-view="progress" hidden aria-label="Running totals"></section>
 
 <style>
@@ -442,7 +468,7 @@ function flush(){
 /* ---------- header ---------- */
 function renderHead(){
   var t=today(),ws=monday(t),we=add(ws,6),h=rangeMin(ws,we,isExam)/60,nd=0;
-  $("eyebrow").textContent=pd(t).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+  var md=missionDay();$("eyebrow").textContent=pd(t).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"})+(md.n>=1&&md.n<=md.N?"  /  Mission day "+md.n+" of "+md.N:"");
   $("heronum").textContent=hm(exam(t));
   var st=streak();$("phaseline").innerHTML="<b>"+st+(st===1?" day":" days")+" streak</b>";
   var L=["M","T","W","T","F","S","S"],w="";
@@ -571,7 +597,38 @@ function renderPrac(){
     "<tr><td>Prelims questions solved</td>"+cols.map(function(c){return "<td class='r num'>"+c[1].mcq+"</td>"}).join("")+"</tr>"+
     "<tr><td>Prelims accuracy <span class='muted'>where you entered the correct count</span></td>"+cols.map(function(c){return "<td class='r num'>"+acc(c[1])+"</td>"}).join("")+"</tr></tbody>";
 }
-function renderAll(){fillSubj();renderPrac();renderHead();renderDay();renderWeek();renderHeat();renderBars();renderSubj()}
+/* ---------- the 100-day mission ---------- */
+var MISSION={from:"2026-12-10",to:"2027-03-19",pass:430,stretch:500,psir:100,geo:100,env:50,mocks:5};
+function paceAns(d){var P=[[0,0],[25,25],[50,100],[75,180],[100,250]];for(var i=1;i<P.length;i++)if(d<=P[i][0])return P[i-1][1]+(P[i][1]-P[i-1][1])*(d-P[i-1][0])/(P[i][0]-P[i-1][0]);return 250}
+function missionDay(){var n=diff(MISSION.from,today())+1,N=diff(MISSION.from,MISSION.to)+1;return {n:n,N:N,dn:Math.max(0,Math.min(N,n))}}
+function renderMission(){
+  var M=MISSION,t=today(),md=missionDay(),h=rangeMin(M.from,M.to,isExam)/60,a={psir:0,geo:0,env:0,none:0},q={n:0,att:0,ok:0},mk=0;
+  Object.keys(days).forEach(function(d){if(d<M.from||d>M.to)return;var x=day(d);
+    (x.practice||[]).forEach(function(p){var c=+p.n||0,sj=p.subject||"";
+      if(p.type==="mcq"){if(sj==="Geography"||sj==="Environment"){q.n+=c;if(p.ok!=null){q.att+=c;q.ok+=+p.ok||0}}}
+      else if(GOF[sj]==="PSIR")a.psir+=c;else if(sj==="Geography")a.geo+=c;else if(sj==="Environment")a.env+=c;else if(!sj)a.none+=c});
+    (x.sessions||[]).forEach(function(s){if(s.kind==="Test")mk++})});
+  var hd=$("mhead");
+  if(md.n<1)hd.innerHTML="<b>Starts "+(md.n===0?"tomorrow":"on "+nice(M.from))+"</b><span class='muted'>"+nice(M.from,true)+"</span>";
+  else if(md.n>md.N)hd.innerHTML="<b>Mission complete</b><span class='muted'>100 days, ended "+nice(M.to,true)+"</span>";
+  else hd.innerHTML="<b class='num'>Day "+md.n+"</b><span class='muted'>of "+md.N+", "+(md.N-md.n)+(md.N-md.n===1?" day":" days")+" left after today</span>";
+  var g="";for(var i=0;i<md.N;i++){var d=add(M.from,i),fu=d>t,m=fu?0:exam(d),lv=m<=0?0:m<60?1:m<120?2:m<180?3:4;
+    g+='<i class="l'+lv+(fu?" fu":"")+(!fu&&day(d).rest&&!m?" rs":"")+(d===t?" cur":"")+'"'+(fu?"":' data-d="'+d+'"')+' data-tip="'+esc("Day "+(i+1)+"\n"+(fu?nice(d,true):tipFor(d)))+'"></i>'}
+  $("mgrid").innerHTML=g;
+  var on=md.dn>0&&md.n<=md.N,expH=M.pass*md.dn/md.N,tot=a.psir+a.geo+a.env,expA=paceAns(md.dn*100/md.N);
+  function pill(v,e,u){if(!on)return "";return v>=e-0.05?'<span class="pill ok">On pace</span>':'<span class="pill low">Behind pace by '+(u?(e-v).toFixed(1)+" h":Math.ceil(e-v))+"</span>"}
+  function row(name,val,target,scale,extra,mark){var w=Math.min(100,val/scale*100);
+    return '<div class="mrow"><span>'+name+'</span><span class="bar" role="img" aria-label="'+esc(name+": "+val+" of "+target)+'"><i style="width:'+w+'%"></i>'+(mark?'<u style="left:'+mark+'%"></u>':"")+'</span><span class="v num"><b>'+val+"</b> of "+target+"</span>"+(extra?'<span class="sub">'+extra+"</span>":"")+"</div>"}
+  $("mrows").innerHTML=
+    row("Hours",Math.round(h*10)/10,M.pass,M.stretch,pill(h,expH,1)+'<span class="muted">the line marks '+M.pass+" to pass, the bar ends at the "+M.stretch+" stretch</span>",M.pass/M.stretch*100)+
+    row("PSIR answers",a.psir,M.psir,M.psir)+
+    row("Geography answers",a.geo,M.geo,M.geo)+
+    row("Environment answers",a.env,M.env,M.env)+
+    row("All answers",tot,M.psir+M.geo+M.env,M.psir+M.geo+M.env,pill(tot,expA,0)+(a.none?'<span class="muted">'+a.none+" more have no subject and are not counted</span>":""))+
+    row("Mocks",mk,M.mocks,M.mocks)+
+    '<div class="mrow"><span>Prelims PYQs, geography and environment</span><span class="muted">'+(q.att?Math.round(q.ok/q.att*100)+"% correct where you entered the count":"target: all from 2011 onwards")+'</span><span class="v num"><b>'+q.n+"</b> solved</span></div>";
+}
+function renderAll(){fillSubj();renderPrac();renderHead();renderDay();renderWeek();renderHeat();renderBars();renderSubj();renderMission()}
 
 /* ---------- coverage ---------- */
 var FLAGS=[["read","Read"],["pyq","PYQ"],["rev1","Rev 1"],["rev2","Rev 2"]];
@@ -608,7 +665,7 @@ $("sess").onclick=function(e){var b=e.target.closest(".x");if(!b||!db)return;var
 $("restday").onchange=function(){var v=this.checked;if(!db||!daysReady){this.checked=!v;return}saveDay(sel,function(d){d.rest=v})};
 $("daynote").onchange=function(){var v=this.value.trim().slice(0,600);if(!db||!daysReady){note("The log has not loaded yet, so that note was not saved. Enter it again once the log loads.");return}saveDay(sel,function(d){d.note=v})};
 function go(d,keep){if(!/^\d{4}-\d\d-\d\d$/.test(d)||d>add(today(),1)||d===sel)return;sel=d;renderDay();renderHeat();if(!keep){try{location.hash="day-"+d}catch(e){}}}
-var VIEWS=["today","progress","syllabus"];
+var VIEWS=["today","mission","progress","syllabus"];
 function view(v){if(VIEWS.indexOf(v)<0)v="today";[].forEach.call(document.querySelectorAll("[data-view]"),function(e){e.hidden=e.getAttribute("data-view")!==v});
   [].forEach.call($("tabs").children,function(b){var on=b.dataset.go===v;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})}
 $("tabs").onclick=function(e){var b=e.target.closest("button");if(!b)return;view(b.dataset.go);try{location.hash=b.dataset.go}catch(x){}};
@@ -616,6 +673,7 @@ function fromHash(){var h=location.hash||"",m=/^#day-(\d{4}-\d\d-\d\d)$/.exec(h)
 window.addEventListener("hashchange",fromHash);
 $("dprev").onclick=function(){go(add(sel,-1))};$("dnext").onclick=function(){go(add(sel,1))};$("dtoday").onclick=function(){go(today())};
 $("heat").onclick=function(e){var r=e.target.closest("rect[data-d]");if(r){view("today");go(r.dataset.d)}};
+$("mgrid").onclick=function(e){var c=e.target.closest("i[data-d]");if(c){view("today");go(c.dataset.d)}};
 $("cov").addEventListener("toggle",function(e){var d=e.target;if(d.dataset&&d.dataset.s)openSub[d.dataset.s]=d.open},true);
 $("cov").onclick=function(e){var b=e.target.closest(".tk");if(!b||!db||!topicsReady)return;var id=b.dataset.id,f=b.dataset.f,t=topics[id];if(!t)return;
   var u={};u[f]=!t[f];topics[id]=Object.assign({},t,u);renderCov();
