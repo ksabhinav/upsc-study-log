@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UPSC 2028 Study Log</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a training log. A dark readout panel with today's time and the week drawn as a running track, then the working cards, then quiet reference sections on the page itself. */
+:root{--bg:#eff1f5;--surface:#fff;--ink:#0f1728;--muted:#5b6678;--line:#dadfe7;--accent:#1f5fbf;--accent-ink:#fff;--soft:#e8eef8;--good:#0a7f1c;--crit:#c23334;--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--h0:#e4e8ee;--h1:#b6d5f8;--h2:#6aabf1;--h3:#257de0;--h4:#0f4a96;
+ --hero:#0c1830;--hero2:#1a3a72;--hero-ink:#eef3ff;--hero-mut:#9fb2d4;--hero-line:rgba(255,255,255,.14);--glow:#6db3ff;
+ --ui:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--disp:"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#090d15;--surface:#121926;--ink:#e8edf6;--muted:#93a0b5;--line:#263042;--accent:#7db6f5;--accent-ink:#081120;--soft:#1a2740;--good:#3fc458;--crit:#eb6263;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--h0:#1c2535;--h1:#0e3d7e;--h2:#1b64be;--h3:#338ced;--h4:#9dc8f7;--hero:#0e1c38}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#090d15;--surface:#121926;--ink:#e8edf6;--muted:#93a0b5;--line:#263042;--accent:#7db6f5;--accent-ink:#081120;--soft:#1a2740;--good:#3fc458;--crit:#eb6263;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--h0:#1c2535;--h1:#0e3d7e;--h2:#1b64be;--h3:#338ced;--h4:#9dc8f7;--hero:#0e1c38}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--ui)}
+h1,h2,h3{margin:0;font-weight:600;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.num{font-variant-numeric:tabular-nums}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:8px 14px;font-weight:500;transition:border-color .15s,transform .15s,background .15s}
+.btn:hover{border-color:var(--ink)}.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}.btn.pri:hover{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.45;cursor:default}
+input,select,textarea{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--surface);width:100%;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
+input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:18px 16px 64px;display:flex;flex-direction:column;gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px 22px;display:flex;flex-direction:column;gap:14px;min-width:0;box-shadow:0 14px 30px -26px rgba(12,24,48,.45)}
+.card h2,.plain h2{font:700 19px/1.2 var(--disp);letter-spacing:-.01em}
+.card h2 small,.plain h2 small{font:400 11px/1 var(--mono);color:var(--muted);margin-left:8px;letter-spacing:.02em;text-transform:uppercase}
+.plain{display:flex;flex-direction:column;gap:12px;min-width:0}
+.muted{color:var(--muted);font-size:13px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.acct{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.acct.card{flex-direction:row}
+</style>
+<script src="vendor/supabase.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.hero{position:relative;overflow:hidden;border-radius:24px;color:var(--hero-ink);padding:24px 32px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:26px 34px;align-items:center;
+ background:radial-gradient(900px 420px at 92% -20%,var(--hero2) 0%,transparent 62%),repeating-linear-gradient(115deg,transparent 0 46px,rgba(255,255,255,.028) 46px 48px),var(--hero)}
+.eyebrow{font:500 11.5px/1.4 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--hero-mut)}
+.hero h1{font:600 15px/1.2 var(--ui);color:var(--hero-mut);margin-top:2px}
+.readout{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:14px 0 12px}
+#heronum{font:800 clamp(72px,11vw,120px)/.82 var(--disp);font-stretch:78%;font-variation-settings:"wdth" 78;letter-spacing:-.035em;animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+.readout .unit{font:500 15px/1.3 var(--ui);color:var(--hero-mut);padding-bottom:10px;max-width:9em}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#phaseline{margin:0;color:var(--hero-mut);font-size:14px;max-width:52ch}
+#phaseline b{color:var(--hero-ink);font-weight:600}
+.mini{display:flex;gap:10px 28px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid var(--hero-line)}
+.mini div{display:flex;flex-direction:column;gap:1px}
+.mini b{font:700 24px/1.1 var(--disp)}
+.mini span{font:400 10.5px/1.4 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--hero-mut)}
+.hr{display:flex;flex-direction:column;align-items:center;gap:12px}
+.track{width:100%;max-width:270px;height:auto;display:block}
+.track .lane{fill:none;stroke:rgba(255,255,255,.1);stroke-width:1}
+.track .base{fill:none;stroke:rgba(255,255,255,.13);stroke-width:13}
+.track .prog{fill:none;stroke:var(--glow);stroke-width:13;stroke-linecap:round;transition:stroke-dasharray 1.2s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 7px rgba(109,179,255,.55))}
+.track .big{font:800 54px/1 var(--disp);fill:var(--hero-ink);letter-spacing:-.02em}
+.track .sm{font:400 10.5px var(--mono);fill:var(--hero-mut);letter-spacing:.08em;text-transform:uppercase}
+.wdays{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;width:100%;max-width:240px}
+.wd{display:flex;flex-direction:column;align-items:center;gap:5px;font:400 10px var(--mono);color:var(--hero-mut)}
+.wd i{width:100%;height:9px;border-radius:5px;background:rgba(255,255,255,.12)}
+.wd.l1 i{background:#2c5fa8}.wd.l2 i{background:#3f84dd}.wd.l3 i{background:#6db3ff}.wd.l4 i{background:#cfe5ff}
+.wd.rs i{background:none;box-shadow:inset 0 0 0 1.5px var(--hero-mut)}
+.wd.cur{color:var(--hero-ink);font-weight:500}
+#banner{border:1px solid var(--crit);border-radius:10px;padding:9px 13px;font-size:14px;background:var(--surface)}
+@media (max-width:760px){.hero{grid-template-columns:minmax(0,1fr);padding:24px 20px}}
+</style>
+<header class="hero">
+  <div>
+    <div class="eyebrow" id="eyebrow">Study log</div>
+    <h1 hidden>UPSC 2028 Study Log</h1>
+    <div class="readout"><span class="num" id="heronum">0:00</span><span class="unit">of exam prep today</span></div>
+    <p id="phaseline"></p>
+  </div>
+  <div class="hr">
+    <svg class="track" viewBox="0 0 320 190" role="img" aria-labelledby="trkttl"><title id="trkttl">Hours this week, with the ring filling for each day studied</title>
+      <rect class="lane" x="6" y="6" width="308" height="178" rx="89"></rect>
+      <rect class="base" x="20" y="20" width="280" height="150" rx="75"></rect>
+      <rect class="prog" id="trk" x="20" y="20" width="280" height="150" rx="75" pathLength="100" stroke-dasharray="0 100"></rect>
+      <rect class="lane" x="34" y="34" width="252" height="122" rx="61"></rect>
+      <text class="big num" id="wk-h" x="160" y="108" text-anchor="middle">0.0</text>
+      <text class="sm" id="wk-t" x="160" y="132" text-anchor="middle">this week</text>
+    </svg>
+    <div class="wdays" id="wdays"></div>
+  </div>
+</header>
+<div id="banner" hidden></div>
+<section class="card acct" id="signin" hidden><span>Sign in to load and save your log. It syncs across your devices and only you can see it.</span><button class="btn pri" id="gsign">Sign in with Google</button></section>
+<style>
+.tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px;align-self:flex-start;max-width:100%;overflow-x:auto}
+.tabs button{border:0;background:none;border-radius:999px;padding:7px 18px;font-weight:500;color:var(--muted);white-space:nowrap;transition:background .15s,color .15s}
+.tabs button:hover{color:var(--ink)}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+details.more summary{cursor:pointer;color:var(--muted);font-size:13px;list-style:none;display:inline-block}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::before{content:"+ ";font-family:var(--mono)}
+details.more[open] summary::before{content:"\2212 "}
+details.more>div{display:flex;flex-direction:column;gap:10px;padding-top:10px}
+</style>
+<nav class="tabs" id="tabs" aria-label="Sections"><button data-go="today" class="on" aria-current="page">Today</button><button data-go="progress">Progress</button><button data-go="syllabus">Syllabus</button></nav>
+
+<style>
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form label{display:flex;flex-direction:column;gap:5px;font:400 10.5px/1.4 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.form label>*{font:400 15px/1.4 var(--ui);letter-spacing:0;text-transform:none;color:var(--ink)}
+.form .full{grid-column:1/-1}
+.mins{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.mins input{width:84px}
+.q{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;font:500 12px var(--mono);transition:background .15s,border-color .15s}
+.q:hover{background:var(--soft);border-color:var(--accent)}
+.timer{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:12px;flex-wrap:wrap}
+#tclock{font:700 30px/1 var(--disp);min-width:96px;letter-spacing:-.01em}
+.dayhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dayhead h2{margin-right:auto}
+.nav{padding:4px 10px}
+.big{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline}
+.big b{font:800 46px/1 var(--disp);font-stretch:80%;font-variation-settings:"wdth" 80;letter-spacing:-.02em}
+.sess{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.sess li{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line)}
+.sess li:first-child{border-top:0}
+.sess .t{min-width:0;overflow-wrap:anywhere}
+.sess .t span{color:var(--muted);font-size:13px}
+.x{border:0;background:none;color:var(--muted);padding:2px 6px;border-radius:4px}
+.x:hover{color:var(--crit)}
+.rest{display:flex;gap:8px;align-items:center;font-size:14px}
+.rest input{width:auto}
+.np{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding-top:10px}
+.sub3{font:500 10.5px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;gap:10px;align-items:baseline}
+.sub3 small{font:500 12px var(--ui);letter-spacing:0;text-transform:none;color:var(--ink)}
+.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tl li{display:grid;grid-template-columns:auto 1fr auto;gap:9px;align-items:start;padding:5px 0}
+.tl input{width:auto;margin-top:4px}
+.tl .tx{overflow-wrap:anywhere}
+.tl li.dn .tx{color:var(--muted);text-decoration:line-through}
+.tadd{display:grid;grid-template-columns:1fr auto;gap:8px}
+.blk{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:10px}
+#share{position:fixed;inset:0;z-index:40;background:rgba(10,15,22,.6);display:flex;align-items:flex-start;justify-content:center;padding:20px 14px;overflow:auto}
+#share .box{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;width:100%;max-width:460px;display:flex;flex-direction:column;gap:12px}
+#share img{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;display:block}
+#share .row{display:flex;gap:8px;flex-wrap:wrap}
+#sharetext{min-height:120px;font:400 12px/1.5 ui-monospace,Menlo,Consolas,monospace}
+</style>
+<div class="two" data-view="today">
+  <section class="card">
+    <h2>Log a session <small id="logdate"></small></h2>
+    <form class="form" id="logform">
+      <label class="full">Subject<select id="f-subj"></select></label>
+      <label class="full">Topic or chapter<input id="f-topic" list="topiclist" autocomplete="off" placeholder="What exactly did you study?"><datalist id="topiclist"></datalist></label>
+      <label class="full">Minutes
+        <span class="mins"><input id="f-min" type="number" min="1" max="600" inputmode="numeric" required>
+          <button type="button" class="q" data-m="30">30</button><button type="button" class="q" data-m="45">45</button><button type="button" class="q" data-m="60">60</button><button type="button" class="q" data-m="90">90</button><button type="button" class="q" data-m="120">120</button></span></label>
+      <details class="more full"><summary>More detail</summary><div>
+        <label>Activity<select id="f-kind"><option>Reading</option><option>Notes</option><option>Previous-year questions</option><option>Answer writing</option><option>Revision</option><option>Test</option><option>Other</option></select></label>
+        <label>Note<input id="f-note" autocomplete="off" placeholder="Pages covered, what was hard, what to revise"></label>
+      </div></details>
+      <div class="full"><button class="btn pri" id="f-save" disabled>Log session</button> <span class="muted" id="f-msg"></span></div>
+    </form>
+    <div class="timer">
+      <span class="num" id="tclock">0:00</span>
+      <button class="btn" id="tstart">Start stopwatch</button>
+      <button class="btn" id="tstop" hidden>Stop and fill minutes</button>
+      <button class="btn" id="tcancel" hidden>Discard</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="dayhead">
+      <h2 id="daytitle">Today</h2>
+      <button class="btn nav" id="dprev" aria-label="Previous day">‹</button>
+      <button class="btn nav" id="dnext" aria-label="Next day">›</button>
+      <button class="btn nav" id="dtoday">Today</button>
+    </div>
+    <div class="big"><span><b class="num" id="daymin">0:00</b> <span class="muted">exam prep</span></span><span class="muted num" id="daypgp"></span></div>
+    <div class="np">
+      <label class="rest"><input type="checkbox" id="np-done"> Read the newspaper</label>
+      <span class="mins" id="npmins"><input id="np-min" type="number" min="0" max="300" inputmode="numeric" placeholder="min" aria-label="Minutes spent on the newspaper">
+        <button type="button" class="q" data-n="30">30</button><button type="button" class="q" data-n="45">45</button><button type="button" class="q" data-n="60">60</button></span>
+    </div>
+    <div class="blk">
+      <h3 class="sub3">To-dos <small id="todocount"></small></h3>
+      <ul class="tl" id="todos"></ul>
+      <form class="tadd" id="todoform"><input id="todo-new" placeholder="Add a to-do for this day" aria-label="New to-do" autocomplete="off" maxlength="200"><button class="btn" id="todo-add" disabled>Add</button></form>
+      <div><button class="btn" id="carry" hidden></button></div>
+    </div>
+    <div class="blk">
+      <h3 class="sub3">Sessions</h3>
+      <ul class="sess" id="sess"></ul>
+      <div class="muted" id="sessempty">No sessions logged for this day yet.</div>
+    </div>
+    <details class="more" id="daymore"><summary>Note and rest day</summary><div>
+      <textarea id="daynote" rows="2" placeholder="One line on how the day went" aria-label="Note for the day"></textarea>
+      <label class="rest"><input type="checkbox" id="restday"> Planned rest day (does not break the streak)</label>
+    </div></details>
+    <div><button class="btn" id="sharebtn">Share this day</button></div>
+  </section>
+</div>
+
+<style>
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.strip>div{padding:14px 18px;display:flex;flex-direction:column;gap:5px;border-left:1px solid var(--line);min-width:0}
+.strip>div:first-child{border-left:0;padding-left:2px}
+.strip span{font:400 10.5px/1.4 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.strip b{font:700 26px/1.1 var(--disp);letter-spacing:-.01em}
+.strip b small{font:400 13px var(--ui);color:var(--muted);letter-spacing:0}
+.strip em{font-style:normal;font-size:12.5px;color:var(--muted)}
+.bar{height:7px;border-radius:4px;background:var(--h0);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.pill{font-size:12px;font-weight:500;border-radius:999px;padding:1px 9px;border:1px solid currentColor;white-space:nowrap}
+.pill.ok{color:var(--good)}.pill.low{color:var(--crit)}
+@media (max-width:760px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.strip>div:nth-child(3){border-left:0;padding-left:2px}.strip>div:nth-child(n+3){border-top:1px solid var(--line)}}
+</style>
+<section class="strip" id="tiles" data-view="progress" hidden aria-label="Running totals"></section>
+
+<style>
+.heat{overflow-x:auto;padding-bottom:4px}
+.heat svg{display:block}
+.heat text{font:400 10px var(--mono);fill:var(--muted)}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);align-items:center}
+.lg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.bars{overflow-x:auto}
+.bars text{font:400 10.5px var(--mono);fill:var(--muted)}
+.bars .v{fill:var(--ink);font-weight:500}
+#tip{position:fixed;z-index:30;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;line-height:1.45;padding:7px 10px;border-radius:9px;white-space:pre-line;max-width:260px}
+</style>
+<section class="card" data-view="progress" hidden>
+  <h2>Calendar <small>exam prep minutes a day, last 26 weeks</small></h2>
+  <div class="heat" id="heat"></div>
+  <div class="lg"><span><i style="background:var(--h0)"></i>None</span><span><i style="background:var(--h1)"></i>Under 1 h</span><span><i style="background:var(--h2)"></i>1 to 2 h</span><span><i style="background:var(--h3)"></i>2 to 3 h</span><span><i style="background:var(--h4)"></i>3 h or more</span><span><i style="background:none;border:1.5px solid var(--muted)"></i>Planned rest</span></div>
+</section>
+
+<div class="two" data-view="progress" hidden>
+  <section class="card">
+    <h2>Hours a week <small>last 12 weeks</small></h2>
+    <div class="bars" id="bars"></div>
+    <div class="lg"><span><i style="background:var(--s1)"></i>General Studies</span><span><i style="background:var(--s2)"></i>PSIR optional</span><span><i style="background:var(--s3)"></i>Current affairs</span><span><i style="background:var(--s4)"></i>Prelims practice</span></div>
+  </section>
+  <section class="card">
+    <h2>Hours by subject <small id="subjscope">all time</small></h2>
+    <div id="subj"></div>
+  </section>
+</div>
+
+<style>
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+table.t th,table.t td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.t th{font:400 10.5px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+table.t td.r,table.t th.r{text-align:right;white-space:nowrap}
+.sb{display:grid;grid-template-columns:minmax(120px,38%) 1fr auto;gap:10px;align-items:center;padding:4px 0;font-size:14px}
+.sb .bar i{background:var(--s1)}
+.ov{overflow-x:auto}
+details.sub{border-top:1px solid var(--line)}
+details.sub summary{display:grid;grid-template-columns:1fr auto 120px;gap:12px;align-items:center;padding:9px 0;cursor:pointer;list-style:none}
+details.sub summary::-webkit-details-marker{display:none}
+details.sub summary b{font:600 15px var(--ui)}
+details.sub summary b::before{content:"+";display:inline-block;width:18px;color:var(--muted);font-family:var(--mono)}
+details.sub[open] summary b::before{content:"\2212"}
+.trow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:5px 0 5px 12px;border-top:1px dashed var(--line);font-size:14px}
+.ticks{display:flex;gap:5px}
+.tk{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 10px;font:500 11px var(--mono);color:var(--muted);transition:background .15s,color .15s}
+.tk.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.addt{display:grid;grid-template-columns:200px 1fr auto;gap:8px}
+@media (max-width:600px){.addt{grid-template-columns:1fr}details.sub summary{grid-template-columns:1fr auto}details.sub summary .bar{display:none}}
+</style>
+<section class="plain" data-view="syllabus" hidden>
+  <h2>Syllabus coverage <small id="covsum"></small></h2>
+  <p class="muted" style="margin:0">Tick a topic when you have read it, done its previous-year questions, and revised it once and twice.</p>
+  <div id="cov"><div class="muted">Loading topics</div></div>
+  <form class="addt" id="addt">
+    <select id="at-subj" aria-label="Subject for the new topic"></select>
+    <input id="at-name" placeholder="Add a topic" aria-label="New topic name" autocomplete="off">
+    <button class="btn" disabled id="at-btn">Add topic</button>
+  </form>
+</section>
+
+<div class="acct muted" id="acct" hidden><span id="who"></span><button class="btn" id="signout">Sign out</button></div>
+</div>
+<div id="tip" hidden></div>
+<div id="share" hidden role="dialog" aria-modal="true" aria-labelledby="sharettl">
+  <div class="box">
+    <h2 id="sharettl">Share this day</h2>
+    <img id="shareimg" alt="Summary card of the day's work">
+    <div class="row">
+      <button class="btn pri" id="sh-save">Save image</button>
+      <button class="btn" id="sh-copyimg">Copy image</button>
+      <button class="btn" id="sh-copytxt">Copy as text</button>
+      <button class="btn" id="sh-close">Close</button>
+    </div>
+    <div class="muted" id="sh-msg">You can also press and hold, or right-click, the image to save it.</div>
+    <textarea id="sharetext" readonly hidden aria-label="The day as text"></textarea>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var GROUPS={GS:"General Studies",PSIR:"PSIR optional",CA:"Current affairs",PRE:"Prelims practice",PGP:"PGP (not counted as exam prep)"};
+var GCOL={GS:"var(--s1)",PSIR:"var(--s2)",CA:"var(--s3)",PRE:"var(--s4)"};
+var SUBJ=[["Geography","GS"],["Environment","GS"],["Modern history","GS"],["Ancient and medieval history","GS"],["Art and culture","GS"],["World and post-independence history","GS"],["Polity","GS"],["Governance","GS"],["Society","GS"],["International relations","GS"],["Economy","GS"],["Science and technology","GS"],["Security and disaster management","GS"],["Ethics","GS"],["Essay","GS"],["PSIR 1A","PSIR"],["PSIR 1B","PSIR"],["PSIR 2A","PSIR"],["PSIR 2B","PSIR"],["Newspaper","CA"],["Monthly magazine","CA"],["Prelims practice","PRE"],["CSAT","PRE"],["PGP capstone","PGP"],["PGP assignments and articles","PGP"]];
+var GOF={};SUBJ.forEach(function(s){GOF[s[0]]=s[1]});
+var PRELIMS="2028-05-28";
+
+/* ---------- dates ---------- */
+function ds(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function pd(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+function add(s,n){var d=pd(s);d.setDate(d.getDate()+n);return ds(d)}
+function diff(a,b){return Math.round((pd(b)-pd(a))/864e5)}
+function monday(s){var d=pd(s),w=(d.getDay()+6)%7;return add(s,-w)}
+function nice(s,long){return pd(s).toLocaleDateString("en-GB",long?{weekday:"long",day:"numeric",month:"long",year:"numeric"}:{day:"numeric",month:"short"})}
+function hm(m){m=Math.round(m);return Math.floor(m/60)+":"+("0"+m%60).slice(-2)}
+function hrs(m){return (m/60).toFixed(1)}
+function today(){return ds(new Date())}
+
+/* ---------- state ---------- */
+var db=null,days={},topics={},daysReady=false,topicsReady=false,sel=today(),chain={},openSub={};
+function day(d){return days[d]||{date:d,sessions:[],rest:false,note:"",news:{done:false,min:0},todos:[]}}
+function sessOf(d){var x=day(d),a=x.sessions;if(x.news&&x.news.done&&x.news.min>0)a=a.concat([{subject:"Newspaper",kind:"Reading",min:x.news.min,news:1}]);return a}
+function mins(d,f){return sessOf(d).reduce(function(a,s){var g=GOF[s.subject]||"GS";return a+(f(g,s)?(+s.min||0):0)},0)}
+function exam(d){return mins(d,function(g){return g!=="PGP"})}
+function rangeMin(a,b,f){var t=0;Object.keys(days).forEach(function(d){if(d>=a&&d<=b)t+=mins(d,f)});return t}
+function isExam(g){return g!=="PGP"}
+function fail(e){var b=$("banner");b.dataset.f="g";b.hidden=false;b.textContent="That change could not be saved"+(e&&e.code?" ("+e.code+")":"")+". Check your connection and try again."}
+/* local holds the newest unsaved copy of a day. While a write is in flight or has failed, snapshots must not replace it. */
+var local={},busy={},failed={};
+function failNote(){
+  var ks=Object.keys(failed).sort(),b=$("banner");
+  if(!ks.length){if(b.dataset.f==="d"){b.hidden=true;b.dataset.f=""}return}
+  b.dataset.f="d";b.hidden=false;b.textContent="Not saved yet: "+ks.map(function(d){return nice(d)}).join(", ")+". Check your connection. ";
+  var r=document.createElement("button");r.className="btn";r.textContent="Try again";r.onclick=function(){Object.keys(failed).forEach(function(d){saveDay(d,function(){})})};b.appendChild(r);
+}
+function saveDay(d,fn){
+  var cur=JSON.parse(JSON.stringify(day(d)));fn(cur);days[d]=local[d]=cur;busy[d]=(busy[d]||0)+1;renderAll();
+  chain[d]=(chain[d]||Promise.resolve()).then(function(){return db.doc("days/"+d).set(cur)}).then(
+    function(){busy[d]--;delete failed[d];if(!busy[d])delete local[d];failNote()},
+    function(){busy[d]--;failed[d]=1;failNote()});
+}
+
+/* ---------- header ---------- */
+function renderHead(){
+  var t=today(),ws=monday(t),we=add(ws,6),h=rangeMin(ws,we,isExam)/60,nd=0;
+  $("eyebrow").textContent=pd(t).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+  $("heronum").textContent=hm(exam(t));
+  var st=streak();$("phaseline").innerHTML="<b>"+st+(st===1?" day":" days")+" streak</b>";
+  var L=["M","T","W","T","F","S","S"],w="";
+  for(var i=0;i<7;i++){var d=add(ws,i),m=exam(d),lv=m<=0?0:m<60?1:m<120?2:m<180?3:4;if(m>0)nd++;
+    w+='<span class="wd l'+lv+(day(d).rest&&!m?" rs":"")+(d===t?" cur":"")+'" tabindex="0" role="img" aria-label="'+esc(tipFor(d))+'" data-tip="'+esc(tipFor(d))+'"><i></i>'+L[i]+"</span>"}
+  $("wdays").innerHTML=w;
+  /* the ring fills by days studied this week, not against any target */
+  $("trk").style.strokeDasharray=(nd/7*100)+" 100";
+  $("wk-h").textContent=h.toFixed(1);$("wk-t").textContent="hours this week";
+}
+
+/* ---------- selected day ---------- */
+function renderDay(){
+  var d=day(sel),t=today();
+  $("daytitle").textContent=sel===t?"Today, "+nice(sel):nice(sel,true);
+  $("logdate").textContent="for "+(sel===t?"today":nice(sel));
+  $("dnext").disabled=sel>=add(t,1);
+  var nw=d.news||{done:false,min:0},td=d.todos||[];
+  $("np-done").checked=!!nw.done;if(document.activeElement!==$("np-min"))$("np-min").value=nw.min||"";
+  $("todos").innerHTML=td.map(function(x){return '<li class="'+(x.done?"dn":"")+'"><input type="checkbox" data-id="'+esc(x.id)+'"'+(x.done?" checked":"")+' aria-label="Done"><span class="tx">'+esc(x.text)+'</span><button class="x" data-id="'+esc(x.id)+'" aria-label="Remove this to-do">Remove</button></li>'}).join("");
+  var dn=td.filter(function(x){return x.done}).length;$("todocount").textContent=td.length?dn+" of "+td.length+" done":"none yet";
+  var left=pending(add(sel,-1),td);$("carry").hidden=!left.length;$("carry").textContent="Bring over "+left.length+" unfinished from "+nice(add(sel,-1));
+  $("daymin").textContent=hm(exam(sel));
+  var pg=mins(sel,function(g){return g==="PGP"});$("daypgp").textContent=pg?"plus "+hm(pg)+" on the PGP":"";
+  $("sess").innerHTML=d.sessions.map(function(s){
+    return '<li><span class="t">'+esc(s.subject)+(s.topic?": "+esc(s.topic):"")+((s.kind&&s.kind!=="Reading")||s.note?"<br><span>"+esc([s.kind!=="Reading"?s.kind:"",s.note].filter(Boolean).join(" · "))+"</span>":"")+'</span><span class="num">'+hm(+s.min||0)+'</span><button class="x" data-id="'+esc(s.id)+'" aria-label="Delete this session">Delete</button></li>'}).join("");
+  $("sessempty").hidden=d.sessions.length>0;
+  $("restday").checked=!!d.rest;
+  if(document.activeElement!==$("daynote"))$("daynote").value=d.note||"";
+  if(d.note||d.rest)$("daymore").open=true;
+}
+
+function pending(from,have){var got={};(have||[]).forEach(function(x){got[x.text]=1});return (day(from).todos||[]).filter(function(x){return !x.done&&!got[x.text]})}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function ok(){return !!db&&daysReady}
+
+/* ---------- week tiles ---------- */
+function streak(from){
+  var d=from||today(),n=0;if(d>=today()&&!exam(d)&&!day(d).rest)d=add(d,-1);
+  for(var i=0;i<800;i++){if(exam(d)>0)n++;else if(!day(d).rest)break;d=add(d,-1)}
+  return n;
+}
+function renderWeek(){
+  var t=today(),ws=monday(t),we=add(ws,6),ms=t.slice(0,8)+"01",mm=rangeMin(ms,t,isExam);
+  var four=add(ws,-21),tot=rangeMin(four,we,isExam),ps=rangeMin(four,we,function(g){return g==="PSIR"});
+  var cap=rangeMin("2026-01-01","2099-01-01",function(g,s){return s.subject==="PGP capstone"}),q=diff(t,PRELIMS);
+  $("tiles").innerHTML=
+   '<div><span>This month</span><b class="num">'+hrs(mm)+' <small>hours</small></b><em>exam prep since '+nice(ms)+"</em></div>"+
+   '<div><span>PSIR share, 4 weeks</span><b class="num">'+(tot?Math.round(ps/tot*100):0)+'<small>%</small></b><em>of exam prep hours</em></div>'+
+   '<div><span>PGP capstone</span><b class="num">'+hrs(cap)+' <small>hours</small></b><em>logged in total</em></div>'+
+   '<div><span>Prelims 2028</span><b class="num">'+(q>0?q:0)+' <small>days</small></b><em>counted to 28 May 2028, date not announced</em></div>';
+}
+
+/* ---------- heatmap ---------- */
+function tipFor(d){
+  var x=day(d),by={};sessOf(d).forEach(function(s){by[s.subject]=(by[s.subject]||0)+(+s.min||0)});
+  var l=[nice(d,true),hm(exam(d))+" exam prep"+(x.rest?" · planned rest":"")];
+  Object.keys(by).forEach(function(k){l.push(k+" "+hm(by[k]))});return l.join("\n");
+}
+function renderHeat(){
+  var t=today(),end=add(monday(t),6),W=26,c=13,g=3,L=28,T=16,h="",lastM=-1;
+  for(var w=0;w<W;w++){
+    var ws=add(end,-7*(W-w)+1);var mo=pd(ws).getMonth();
+    if(mo!==lastM){h+='<text x="'+(L+w*(c+g))+'" y="10">'+pd(ws).toLocaleDateString("en-GB",{month:"short"})+"</text>";lastM=mo}
+    for(var i=0;i<7;i++){var d=add(ws,i);if(d>t)continue;var m=exam(d),lv=m<=0?0:m<60?1:m<120?2:m<180?3:4,r=day(d).rest&&!m;
+      h+='<rect x="'+(L+w*(c+g))+'" y="'+(T+i*(c+g))+'" width="'+c+'" height="'+c+'" rx="3" fill="var(--h'+lv+')"'+(d===sel?' stroke="var(--ink)" stroke-width="2"':r?' stroke="var(--muted)" stroke-width="1.5"':"")+' data-d="'+d+'" data-tip="'+esc(tipFor(d))+'" style="cursor:pointer"></rect>'}
+  }
+  ["Mon","Wed","Fri","Sun"].forEach(function(n,k){h+='<text x="0" y="'+(T+k*2*(c+g)+10)+'">'+n+"</text>"});
+  $("heat").innerHTML='<svg width="'+(L+W*(c+g)+22)+'" height="'+(T+7*(c+g))+'" role="img" aria-label="Calendar of daily study minutes">'+h+"</svg>";
+}
+
+/* ---------- weekly bars ---------- */
+function renderBars(){
+  var t=today(),N=12,ws0=add(monday(t),-7*(N-1)),rows=[],max=5;
+  for(var k=0;k<N;k++){var ws=add(ws0,7*k),we=add(ws,6),r={ws:ws,g:{}};var tot=0;
+    ["GS","PSIR","CA","PRE"].forEach(function(g){var m=rangeMin(ws,we,function(x){return x===g})/60;r.g[g]=m;tot+=m});
+    r.tot=tot;rows.push(r);max=Math.max(max,tot)}
+  max=Math.ceil(max/5)*5;
+  var bw=22,gap=18,L=30,H=170,T=16,B=22,W=L+N*(bw+gap),y=function(v){return T+H-(v/max)*H},s="";
+  for(var v=0;v<=max;v+=max/5>=10?10:5)s+='<line x1="'+L+'" x2="'+W+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)" stroke-width="1"></line><text x="'+(L-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+v+"</text>";
+  rows.forEach(function(r,k){
+    var x=L+k*(bw+gap)+gap/2,base=0,tip="Week of "+nice(r.ws)+"\nTotal "+r.tot.toFixed(1)+" h";
+    ["GS","PSIR","CA","PRE"].forEach(function(g){var v=r.g[g];if(v<=0)return;tip+="\n"+GROUPS[g]+" "+v.toFixed(1)+" h";
+      var y1=y(base+v),hh=Math.max(1,y(base)-y1-(base>0?2:0));
+      s+='<rect x="'+x+'" y="'+y1+'" width="'+bw+'" height="'+hh+'" rx="3" fill="'+GCOL[g]+'"></rect>';base+=v});
+    if(r.tot>0)s+='<text class="v" x="'+(x+bw/2)+'" y="'+(y(r.tot)-5)+'" text-anchor="middle">'+r.tot.toFixed(1)+"</text>";
+    if(k%2===(N-1)%2)s+='<text x="'+(x+bw/2)+'" y="'+(T+H+15)+'" text-anchor="middle">'+nice(r.ws)+"</text>";
+    s+='<rect x="'+(x-gap/2)+'" y="'+T+'" width="'+(bw+gap)+'" height="'+H+'" fill="transparent" tabindex="0" role="img" aria-label="'+esc(tip)+'" data-tip="'+esc(tip)+'"></rect>';
+  });
+  W+=16;$("bars").innerHTML='<svg viewBox="0 0 '+W+" "+(T+H+B)+'" style="width:100%;min-width:420px;max-width:620px;height:auto" role="group" aria-label="Hours of exam prep per week">'+s+"</svg>";
+}
+
+/* ---------- by subject ---------- */
+function renderSubj(){
+  var by={},max=0;Object.keys(days).forEach(function(d){sessOf(d).forEach(function(s){by[s.subject]=(by[s.subject]||0)+(+s.min||0)})});
+  var ks=Object.keys(by).sort(function(a,b){return by[b]-by[a]});ks.forEach(function(k){max=Math.max(max,by[k])});
+  $("subj").innerHTML=ks.length?ks.map(function(k){return '<div class="sb"><span>'+esc(k)+'</span><span class="bar"><i style="width:'+(by[k]/max*100)+'%"></i></span><span class="num">'+hrs(by[k])+" h</span></div>"}).join(""):'<div class="muted">Hours appear here once you log a session.</div>';
+}
+
+function renderAll(){renderHead();renderDay();renderWeek();renderHeat();renderBars();renderSubj()}
+
+/* ---------- coverage ---------- */
+var FLAGS=[["read","Read"],["pyq","PYQ"],["rev1","Rev 1"],["rev2","Rev 2"]];
+function renderCov(){
+  var by={},ids=Object.keys(topics);
+  ids.forEach(function(id){var t=topics[id];(by[t.subject]=by[t.subject]||[]).push(id)});
+  var order=SUBJ.map(function(s){return s[0]}).filter(function(s){return by[s]});
+  Object.keys(by).forEach(function(s){if(order.indexOf(s)<0)order.push(s)});
+  var allR=0;ids.forEach(function(id){if(topics[id].read)allR++});
+  $("covsum").textContent=ids.length?allR+" of "+ids.length+" topics read":"";
+  if(!ids.length){$("cov").innerHTML='<div class="muted">'+(topicsReady?"No topics yet. Add one below.":"Loading topics")+"</div>";return}
+  $("cov").innerHTML=order.map(function(s){
+    var l=by[s].sort(function(a,b){return (topics[a].order||0)-(topics[b].order||0)}),r=0,v=0;
+    l.forEach(function(id){if(topics[id].read)r++;if(topics[id].rev1)v++});
+    return '<details class="sub" data-s="'+esc(s)+'"'+(openSub[s]?" open":"")+"><summary><b>"+esc(s)+'</b><span class="muted num">'+r+" of "+l.length+" read, "+v+' revised</span><span class="bar"><i style="width:'+(r/l.length*100)+'%"></i></span></summary>'+
+      l.map(function(id){var t=topics[id];return '<div class="trow"><span>'+esc(t.name)+'</span><span class="ticks">'+FLAGS.map(function(f){return '<button class="tk'+(t[f[0]]?" on":"")+'" data-id="'+esc(id)+'" data-f="'+f[0]+'" aria-pressed="'+!!t[f[0]]+'">'+f[1]+"</button>"}).join("")+"</span></div>"}).join("")+"</details>"}).join("");
+}
+function fillTopicList(){var s=$("f-subj").value;$("topiclist").innerHTML=Object.keys(topics).filter(function(id){return topics[id].subject===s}).map(function(id){return '<option value="'+esc(topics[id].name)+'"></option>'}).join("")}
+
+/* ---------- controls ---------- */
+(function(){var h="",g0="";SUBJ.forEach(function(s){if(s[0]==="Newspaper")return;if(s[1]!==g0){if(g0)h+="</optgroup>";h+='<optgroup label="'+GROUPS[s[1]]+'">';g0=s[1]}h+="<option>"+s[0]+"</option>"});$("f-subj").innerHTML=h+"</optgroup>";
+  $("at-subj").innerHTML=SUBJ.filter(function(s){return s[1]!=="CA"&&s[1]!=="PGP"}).map(function(s){return "<option>"+s[0]+"</option>"}).join("")})();
+$("f-subj").onchange=fillTopicList;
+document.querySelector(".mins").onclick=function(e){var b=e.target.closest(".q");if(b)$("f-min").value=b.dataset.m};
+$("logform").onsubmit=function(e){
+  e.preventDefault();var m=Math.round(+$("f-min").value);if(!db||!daysReady||!(m>0))return;
+  var s={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),subject:$("f-subj").value,topic:$("f-topic").value.trim().slice(0,200),kind:$("f-kind").value,min:Math.min(m,600),note:$("f-note").value.trim().slice(0,400),at:new Date().toISOString()};
+  saveDay(sel,function(d){d.sessions.push(s);d.rest=false});
+  $("f-min").value="";$("f-topic").value="";$("f-note").value="";$("f-kind").value="Reading";$("f-msg").textContent="Logged "+hm(s.min)+" of "+s.subject+".";
+};
+$("sess").onclick=function(e){var b=e.target.closest(".x");if(!b||!db)return;var id=b.dataset.id;
+  if(b.dataset.sure){saveDay(sel,function(d){d.sessions=d.sessions.filter(function(s){return s.id!==id})})}
+  else{b.dataset.sure="1";b.textContent="Confirm delete"}};
+$("restday").onchange=function(){var v=this.checked;if(!db||!daysReady){this.checked=!v;return}saveDay(sel,function(d){d.rest=v})};
+$("daynote").onchange=function(){var v=this.value.trim().slice(0,600);if(!db||!daysReady){note("The log has not loaded yet, so that note was not saved. Enter it again once the log loads.");return}saveDay(sel,function(d){d.note=v})};
+function go(d,keep){if(!/^\d{4}-\d\d-\d\d$/.test(d)||d>add(today(),1)||d===sel)return;sel=d;renderDay();renderHeat();if(!keep){try{location.hash="day-"+d}catch(e){}}}
+var VIEWS=["today","progress","syllabus"];
+function view(v){if(VIEWS.indexOf(v)<0)v="today";[].forEach.call(document.querySelectorAll("[data-view]"),function(e){e.hidden=e.getAttribute("data-view")!==v});
+  [].forEach.call($("tabs").children,function(b){var on=b.dataset.go===v;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})}
+$("tabs").onclick=function(e){var b=e.target.closest("button");if(!b)return;view(b.dataset.go);try{location.hash=b.dataset.go}catch(x){}};
+function fromHash(){var h=location.hash||"",m=/^#day-(\d{4}-\d\d-\d\d)$/.exec(h);if(m){view("today");go(m[1],true)}else if(VIEWS.indexOf(h.slice(1))>=0)view(h.slice(1))}
+window.addEventListener("hashchange",fromHash);
+$("dprev").onclick=function(){go(add(sel,-1))};$("dnext").onclick=function(){go(add(sel,1))};$("dtoday").onclick=function(){go(today())};
+$("heat").onclick=function(e){var r=e.target.closest("rect[data-d]");if(r){view("today");go(r.dataset.d)}};
+$("cov").addEventListener("toggle",function(e){var d=e.target;if(d.dataset&&d.dataset.s)openSub[d.dataset.s]=d.open},true);
+$("cov").onclick=function(e){var b=e.target.closest(".tk");if(!b||!db||!topicsReady)return;var id=b.dataset.id,f=b.dataset.f,t=topics[id];if(!t)return;
+  var u={};u[f]=!t[f];topics[id]=Object.assign({},t,u);renderCov();
+  chain["t"+id]=(chain["t"+id]||Promise.resolve()).then(function(){return db.doc("topics/"+id).update(u)}).then(function(){var b=$("banner");if(b.dataset.f==="g"){b.hidden=true;b.dataset.f=""}},
+    function(e){var c=topics[id];if(c){var back={};back[f]=!u[f];topics[id]=Object.assign({},c,back);renderCov()}fail(e)})};
+$("addt").onsubmit=function(e){e.preventDefault();var n=$("at-name").value.trim().slice(0,160);if(!n||!db||!topicsReady)return;
+  var s=$("at-subj").value,mx=0;Object.keys(topics).forEach(function(id){if(topics[id].subject===s)mx=Math.max(mx,topics[id].order||0)});
+  openSub[s]=true;db.collection("topics").add({subject:s,name:n,order:mx+1,read:false,pyq:false,rev1:false,rev2:false}).catch(fail);$("at-name").value=""};
+
+/* stopwatch, kept in this browser only */
+var TK="upsc-log-timer";
+function tget(){try{return +localStorage.getItem(TK)||0}catch(e){return window.__t||0}}
+function tset(v){window.__t=v;try{v?localStorage.setItem(TK,v):localStorage.removeItem(TK)}catch(e){}}
+function tdraw(){var t0=tget(),on=!!t0;$("tstart").hidden=on;$("tstop").hidden=!on;$("tcancel").hidden=!on;
+  var s=on?Math.floor((Date.now()-t0)/1000):0;$("tclock").textContent=(s>=3600?Math.floor(s/3600)+":"+("0"+Math.floor(s%3600/60)).slice(-2):Math.floor(s/60))+":"+("0"+s%60).slice(-2)}
+$("tstart").onclick=function(){tset(Date.now());tdraw()};
+$("tstop").onclick=function(){var m=Math.max(1,Math.round((Date.now()-tget())/60000));$("f-min").value=Math.min(600,m);tset(0);tdraw();$("f-topic").focus()};
+$("tcancel").onclick=function(){tset(0);tdraw()};
+setInterval(tdraw,1000);tdraw();
+
+/* newspaper and to-dos */
+$("np-done").onchange=function(){var v=this.checked;if(!ok()){this.checked=!v;return}saveDay(sel,function(d){d.news={done:v,min:(d.news&&d.news.min)||0}})};
+function setNews(m){if(!ok())return;m=Math.max(0,Math.min(300,Math.round(+m||0)));saveDay(sel,function(d){d.news={done:m>0?true:!!(d.news&&d.news.done),min:m}})}
+$("np-min").onchange=function(){setNews(this.value)};
+$("npmins").onclick=function(e){var b=e.target.closest(".q");if(b){$("np-min").value=b.dataset.n;setNews(b.dataset.n)}};
+$("todoform").onsubmit=function(e){e.preventDefault();var t=$("todo-new").value.trim().slice(0,200);if(!t||!ok())return;
+  saveDay(sel,function(d){d.todos=(d.todos||[]).concat([{id:uid(),text:t,done:false}])});$("todo-new").value="";$("todo-new").focus()};
+$("todos").onchange=function(e){var c=e.target;if(!c.dataset||!c.dataset.id)return;var id=c.dataset.id,v=c.checked;if(!ok()){c.checked=!v;return}
+  saveDay(sel,function(d){d.todos=(d.todos||[]).map(function(x){return x.id===id?{id:x.id,text:x.text,done:v}:x})})};
+$("todos").onclick=function(e){var b=e.target.closest(".x");if(!b||!ok())return;var id=b.dataset.id;saveDay(sel,function(d){d.todos=(d.todos||[]).filter(function(x){return x.id!==id})})};
+$("carry").onclick=function(){if(!ok())return;var l=pending(add(sel,-1),day(sel).todos);if(!l.length)return;
+  saveDay(sel,function(d){d.todos=(d.todos||[]).concat(l.map(function(x){return {id:uid(),text:x.text,done:false}}))})};
+
+/* share card */
+var shareBlob=null;
+function weekNow(){var ws=monday(sel),we=add(ws,6);return {h:rangeMin(ws,we,isExam)/60}}
+function dayText(){
+  var d=day(sel),w=weekNow(),L=["UPSC prep, "+nice(sel,true),"Exam prep: "+hm(exam(sel))];
+  var nw=d.news||{};L.push("Newspaper: "+(nw.done?"read"+(nw.min?", "+nw.min+" min":""):"not read"));
+  if(d.sessions.length){L.push("Sessions:");d.sessions.forEach(function(s){L.push("- "+s.subject+(s.topic?": "+s.topic:"")+" ("+hm(+s.min||0)+")")})}
+  var td=d.todos||[];if(td.length){L.push("To-dos: "+td.filter(function(x){return x.done}).length+" of "+td.length+" done");td.forEach(function(x){L.push((x.done?"[x] ":"[ ] ")+x.text)})}
+  if(d.note)L.push("Note: "+d.note);
+  L.push("Week: "+w.h.toFixed(1)+" h. Streak: "+streak(sel)+(streak(sel)===1?" day.":" days."));return L.join("\n");
+}
+function drawCard(){
+  var W=1080,P=72,c=document.createElement("canvas");c.width=W;c.height=3200;var x=c.getContext("2d"),y=0;
+  var INK="#17212e",MUT="#5c6776",LINE="#d3d8dc",ACC="#1d4f7c",UI='"Instrument Sans",system-ui,sans-serif',SER='"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif',HERO="#0c1830",HMUT="#9fb2d4";
+  function fit(t,max){t=String(t);if(x.measureText(t).width<=max)return t;while(t.length>1&&x.measureText(t+"…").width>max)t=t.slice(0,-1);return t+"…"}
+  function text(t,px,py,font,col,al){x.font=font;x.fillStyle=col;x.textAlign=al||"left";x.fillText(t,px,py)}
+  function rule(){x.fillStyle=LINE;x.fillRect(P,y,W-2*P,2);y+=2}
+  function head(t,r){y+=46;text(t.toUpperCase(),P,y,"600 24px "+UI,MUT);if(r)text(r,W-P,y,"500 26px "+UI,MUT,"right");y+=22}
+  function box(px,py,on){x.lineWidth=3;x.strokeStyle=on?ACC:MUT;x.fillStyle=on?ACC:"#fff";x.beginPath();x.roundRect(px,py,30,30,6);x.fill();x.stroke();
+    if(on){x.strokeStyle="#fff";x.lineWidth=4;x.lineCap="round";x.lineJoin="round";x.beginPath();x.moveTo(px+7,py+16);x.lineTo(px+13,py+22);x.lineTo(px+23,py+9);x.stroke()}}
+  x.fillStyle="#ffffff";x.fillRect(0,0,W,c.height);
+  var gr=x.createLinearGradient(0,0,W,470);gr.addColorStop(0,HERO);gr.addColorStop(1,"#1a3a72");x.fillStyle=gr;x.fillRect(0,0,W,470);
+  var d=day(sel),w=weekNow(),nw=d.news||{},td=d.todos||[];
+  y=92;text("UPSC 2028 STUDY LOG",P,y,"600 24px "+UI,HMUT);
+  y+=72;text(nice(sel,true),P,y,"700 50px "+SER,"#eef3ff");
+  y+=190;text(hm(exam(sel)),P,y,"800 190px "+SER,"#ffffff");var bw=(x.font="800 190px "+SER,x.measureText(hm(exam(sel))).width);
+  text("of exam prep",P+bw+28,y-6,"500 32px "+UI,HMUT);
+  y=470;y+=70;
+  var cols=[["This week",w.h.toFixed(1)+" h"],["Streak",streak(sel)+(streak(sel)===1?" day":" days")],["Newspaper",nw.done?("Read"+(nw.min?", "+nw.min+" min":"")):"Not read"]],cw=(W-2*P)/3;
+  cols.forEach(function(k,i){text(k[0].toUpperCase(),P+i*cw,y-14,"600 20px "+UI,MUT);text(k[1],P+i*cw,y+30,"600 36px "+UI,INK)});
+  y+=62;rule();
+  if(d.sessions.length){head("Sessions");d.sessions.slice(0,10).forEach(function(s){y+=52;x.font="500 32px "+UI;var t=hm(+s.min||0),tw=x.measureText(t).width;
+      text(t,W-P,y,"500 32px "+UI,INK,"right");x.font="400 32px "+UI;text(fit(s.subject+(s.topic?": "+s.topic:""),W-2*P-tw-30),P,y,"400 32px "+UI,INK)});
+    if(d.sessions.length>10){y+=46;text("and "+(d.sessions.length-10)+" more",P,y,"400 26px "+UI,MUT)}y+=30;rule()}
+  if(td.length){head("To-dos",td.filter(function(k){return k.done}).length+" of "+td.length+" done");td.slice(0,12).forEach(function(k){y+=54;box(P,y-26,k.done);x.font="400 32px "+UI;text(fit(k.text,W-2*P-52),P+50,y,"400 32px "+UI,k.done?MUT:INK)});
+    if(td.length>12){y+=46;text("and "+(td.length-12)+" more",P,y,"400 26px "+UI,MUT)}y+=30;rule()}
+  if(d.note){y+=56;x.font="400 30px "+UI;var words=d.note.split(/\s+/),ln="",lines=[];words.forEach(function(wd){if(x.measureText(ln+" "+wd).width>W-2*P&&ln){lines.push(ln);ln=wd}else ln=ln?ln+" "+wd:wd});if(ln)lines.push(ln);
+    lines.slice(0,4).forEach(function(l,i){text(l,P,y+i*42,"400 30px "+UI,MUT)});y+=(Math.min(lines.length,4)-1)*42+24}
+  if(!d.sessions.length&&!td.length&&!d.note){y+=70;text("Nothing logged for this day.",P,y,"400 30px "+UI,MUT)}
+  y+=64;var o=document.createElement("canvas");o.width=W;o.height=Math.max(y,720);var ox=o.getContext("2d");ox.fillStyle="#fff";ox.fillRect(0,0,W,o.height);ox.drawImage(c,0,0);ox.strokeStyle=LINE;ox.lineWidth=2;ox.strokeRect(1,1,W-2,o.height-2);return o;
+}
+function smsg(t){$("sh-msg").textContent=t}
+$("sharebtn").onclick=function(){
+  $("share").hidden=false;$("sharetext").hidden=true;shareBlob=null;smsg("Preparing the image");
+  try{if(location.hash!=="#day-"+sel)location.hash="day-"+sel}catch(e){}
+  $("sh-close").focus();
+  var run=function(){try{var cv=drawCard();$("shareimg").src=cv.toDataURL("image/png");cv.toBlob(function(b){shareBlob=b;smsg("You can also press and hold, or right-click, the image to save it.")},"image/png")}catch(e){smsg("The image could not be drawn in this browser. Use Copy as text.")}};
+  (document.fonts&&document.fonts.load?Promise.all([document.fonts.load('800 190px "Bricolage Grotesque"'),document.fonts.load('400 32px "Instrument Sans"'),document.fonts.load('600 24px "Instrument Sans"'),document.fonts.load('500 32px "Instrument Sans"')]):Promise.resolve()).then(run,run);
+};
+function closeShare(){$("share").hidden=true;$("sharebtn").focus()}
+$("sh-close").onclick=closeShare;
+$("share").onclick=function(e){if(e.target===this)closeShare()};
+$("share").addEventListener("keydown",function(e){
+  if(e.key==="Escape"){closeShare();return}
+  if(e.key!=="Tab")return;
+  var f=[].filter.call(this.querySelectorAll("button,textarea"),function(n){return !n.hidden&&!n.disabled});if(!f.length)return;
+  var a=f[0],z=f[f.length-1],cur=document.activeElement;
+  if(e.shiftKey&&cur===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&cur===z){e.preventDefault();a.focus()}});
+$("sh-save").onclick=function(){if(!shareBlob)return;
+  var a=document.createElement("a"),u=URL.createObjectURL(shareBlob);a.href=u;a.download="study-log-"+sel+".png";document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(u)},4000);smsg("Image saved.")};
+$("sh-copyimg").onclick=function(){if(!shareBlob)return;
+  try{navigator.clipboard.write([new ClipboardItem({"image/png":shareBlob})]).then(function(){smsg("Image copied. Paste it into a chat.")},function(){smsg("This browser did not allow copying the image. Save it or use Copy as text.")})}catch(e){smsg("This browser did not allow copying the image. Save it or use Copy as text.")}};
+$("sh-copytxt").onclick=function(){var t=dayText(),o=$("sharetext");o.hidden=false;o.value=t;
+  try{navigator.clipboard.writeText(t).then(function(){smsg("Text copied.")},function(){o.select()})}catch(e){o.select()}};
+
+/* tooltip */
+var tip=$("tip");
+function showTip(el,x,y){
+  tip.textContent=el.getAttribute("data-tip");tip.hidden=false;
+  x=Math.max(8,Math.min(x,window.innerWidth-tip.offsetWidth-8));if(y+tip.offsetHeight>window.innerHeight-8)y=y-tip.offsetHeight-26;
+  tip.style.left=x+"px";tip.style.top=y+"px"}
+document.addEventListener("mousemove",function(e){var el=e.target.closest&&e.target.closest("[data-tip]");if(!el){tip.hidden=true;return}showTip(el,e.clientX+14,e.clientY+16)});
+document.addEventListener("focusin",function(e){var el=e.target.closest&&e.target.closest("[data-tip]");if(!el)return;var r=el.getBoundingClientRect();showTip(el,r.left,r.bottom+6)});
+document.addEventListener("focusout",function(){tip.hidden=true});
+
+/* ---------- data ---------- */
+fromHash();renderAll();renderCov();
+function note(msg){var b=$("banner");b.dataset.f="";b.hidden=!msg;b.textContent=msg||""}
+function enable(){var ok=!!db&&daysReady;$("f-save").disabled=!ok;$("todo-add").disabled=!ok;$("at-btn").disabled=!(db&&topicsReady)}
+/* Supabase: one row per day and per topic, private to the signed-in user by row level security. */
+var CFG={url:"https://hjpqbfzhjsxdxxbrvkvi.supabase.co",key:"sb_publishable_4VnssfN1prmotvDYx7qWhg_yb6KQ8oz"};
+var SEED=[["anc","Ancient and medieval history",["Prehistory and the Harappan civilisation","Vedic age to the Mahajanapadas","Mauryas to Guptas","Early medieval India and South Indian kingdoms","Delhi Sultanate","Mughals and regional powers"]],["art","Art and culture",["Architecture and temple styles","Sculpture and painting","Music, dance and theatre","Religion and philosophy","Literature and languages"]],["csat","CSAT",["Comprehension","Logical reasoning","Quantitative aptitude"]],["eco","Economy",["Growth, planning and inclusive growth","Budgeting and fiscal policy","Money, banking and financial markets","External sector","Agriculture and food security","Industry and infrastructure","Investment models"]],["env","Environment",["NCERT ecology unit (Class 12 Biology)","Ecosystems and biodiversity","Protected areas and species","Climate change and India's commitments","International conventions and bodies","Pollution and waste","Environmental laws and institutions in India","Environmental impact assessment"]],["eth","Ethics",["Ethics and human interface","Attitude and aptitude","Emotional intelligence","Moral thinkers","Public service values and probity","Case studies"]],["geo","Geography",["NCERT 11: Fundamentals of Physical Geography","NCERT 11: India, Physical Environment","NCERT 12: India, People and Economy","NCERT 12: Fundamentals of Human Geography","Atlas and map work: India","Atlas and map work: world","Mains level: physical geography","Mains level: Indian geography","Mains level: human and economic geography"]],["gov","Governance",["Government policies and interventions","Welfare schemes and vulnerable sections","Health, education and human resources","Transparency, accountability and e-governance","Civil services and civil society"]],["ir","International relations",["India and its neighbourhood","India and the major powers","Regional and global groupings","International institutions","Indian diaspora"]],["mod","Modern history",["1757 to 1857: expansion and the revolt","Socio-religious reform movements","Early nationalism, 1885 to 1915","Gandhian phase, 1915 to 1947","Peasant, tribal and labour movements","Constitutional developments and Acts","Economic impact of British rule"]],["p1a","PSIR 1A",["Political theory: meaning and approaches","Theories of the state","Justice","Equality","Rights","Democracy","Power, hegemony, ideology and legitimacy","Political ideologies","Indian political thought","Western political thought"]],["p1b","PSIR 1B",["Indian nationalism","Making of the Indian Constitution","Salient features of the Constitution","Principal organs of the Union government","Principal organs of the State government","Grassroots democracy","Statutory institutions and commissions","Federalism","Planning and economic development","Caste, religion and ethnicity in Indian politics","Party system","Social movements"]],["p2a","PSIR 2A",["Comparative politics: nature and approaches","State in comparative perspective","Politics of representation and participation","Globalisation","Approaches to the study of international relations","Key concepts in international relations","Changing international political order","Evolution of the international economic system","United Nations","Regionalisation of world politics","Contemporary global concerns"]],["p2b","PSIR 2B",["Indian foreign policy: determinants and institutions","India and the Non-Aligned Movement","India and South Asia","India and the Global South","India and the global centres of power","India and the UN system","India and the nuclear question","Recent developments in Indian foreign policy"]],["pol","Polity",["Making and features of the Constitution","Fundamental Rights, Directive Principles and Duties","Union executive and Parliament","Judiciary","State government and local bodies","Federalism and Centre-state relations","Constitutional and statutory bodies","Elections and the Representation of the People Act"]],["sci","Science and technology",["Space","Biotechnology and health","IT, computing and AI","Defence technology","Energy and materials"]],["sec","Security and disaster management",["Internal security challenges","Border management and organised crime","Cyber security","Security forces and agencies","Disaster management"]],["soc","Society",["Salient features and diversity of Indian society","Women, population and poverty","Urbanisation","Globalisation, communalism, regionalism and secularism"]],["wld","World and post-independence history",["Post-independence consolidation and reorganisation","Post-independence politics and economy","World history: revolutions and the world wars","World history: decolonisation and the Cold War"]]];
+var sb=null,user=null,subs={},seeded=false;
+function chk(r){if(r.error)throw r.error;return r}
+function snapOf(rows,idf,df){return {metadata:{fromCache:false},docs:rows.map(function(r){return {id:idf(r),data:function(){return df(r)}}})}}
+function makeDb(){
+  var me=user.id;
+  function topicRows(){return sb.from("upsc_topics").select("id,subject,name,ord,read,pyq,rev1,rev2").then(chk)}
+  function seed(){var rows=[];SEED.forEach(function(s){s[2].forEach(function(n,i){rows.push({user_id:me,id:s[0]+"-"+("0"+(i+1)).slice(-2),subject:s[1],name:n,ord:i+1})})});
+    return sb.from("upsc_topics").upsert(rows,{onConflict:"user_id,id",ignoreDuplicates:true}).then(chk).then(topicRows)}
+  var load={
+    days:function(){return sb.from("upsc_days").select("day,data").then(chk).then(function(r){return snapOf(r.data,function(x){return x.day},function(x){return x.data})})},
+    topics:function(){return topicRows().then(function(r){if(!r.data.length&&!seeded){seeded=true;return seed()}return r}).then(function(r){
+      return snapOf(r.data,function(x){return x.id},function(x){return {subject:x.subject,name:x.name,order:x.ord,read:x.read,pyq:x.pyq,rev1:x.rev1,rev2:x.rev2}})})}
+  };
+  function refresh(c){var s=subs[c];if(!s||!user||user.id!==me)return Promise.resolve();return load[c]().then(function(x){if(user&&user.id===me)s.cb(x)},function(e){if(user&&user.id===me)s.err(e)})}
+  return {
+    refresh:refresh,
+    doc:function(p){var id=p.split("/")[1];return {
+      set:function(v){return sb.from("upsc_days").upsert({user_id:me,day:id,data:v,updated_at:new Date().toISOString()}).then(chk)},
+      update:function(u){return sb.from("upsc_topics").update(u).eq("user_id",me).eq("id",id).then(chk)}}},
+    collection:function(c){return {
+      limit:function(){return this},
+      onSnapshot:function(cb,err){subs[c]={cb:cb,err:err||function(){}};refresh(c)},
+      add:function(v){return sb.from("upsc_topics").insert({user_id:me,id:uid(),subject:v.subject,name:v.name,ord:v.order||0}).then(chk).then(function(){return refresh("topics")})}}}
+  };
+}
+function start(){
+  db.collection("days").limit(1000).onSnapshot(function(snap){
+    var n={};snap.docs.forEach(function(x){var v=x.data();if(v){n[x.id]={date:x.id,sessions:Array.isArray(v.sessions)?v.sessions.slice():[],rest:!!v.rest,note:v.note||"",news:{done:!!(v.news&&v.news.done),min:+(v.news&&v.news.min)||0},todos:Array.isArray(v.todos)?v.todos.slice():[]}}});
+    Object.keys(local).forEach(function(d){if(busy[d]>0||failed[d])n[d]=local[d]});
+    days=n;if(!daysReady&&!Object.keys(failed).length)note("");daysReady=true;
+    enable();renderAll();
+  },function(e){if(!daysReady)note("The log could not be loaded"+(e&&e.code?" ("+e.code+")":"")+". Check your connection and reopen the page.")});
+  db.collection("topics").limit(1000).onSnapshot(function(snap){
+    var n={};snap.docs.forEach(function(x){var v=x.data();if(v&&v.name)n[x.id]=v});
+    topics=n;topicsReady=true;
+    enable();renderCov();fillTopicList();
+  },function(){});
+}
+function drawAuth(){$("signin").hidden=!sb||!!user;$("acct").hidden=!user;$("who").textContent=user?"Signed in as "+(user.email||"your account"):""}
+function onSession(s){
+  var u=(s&&s.user)||null;if(u&&user&&u.id===user.id)return;
+  user=u;db=null;daysReady=topicsReady=false;days={};topics={};local={};busy={};failed={};chain={};subs={};seeded=false;note("");
+  drawAuth();enable();renderAll();renderCov();
+  if(user){db=makeDb();start()}
+}
+$("gsign").onclick=function(){if(!sb)return;sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}}).then(function(r){if(r.error)note("Sign-in could not start: "+r.error.message)})};
+$("signout").onclick=function(){if(sb)sb.auth.signOut()};
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&db){db.refresh("days");db.refresh("topics")}});
+try{sb=window.supabase.createClient(CFG.url,CFG.key)}catch(e){sb=null}
+if(!sb)note("Sync could not start, so nothing can be saved. Check your connection and reload.");
+else{drawAuth();sb.auth.onAuthStateChange(function(ev,s){setTimeout(function(){onSession(s)},0)})}
+})();
+</script>
+</body>
+</html>
