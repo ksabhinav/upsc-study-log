@@ -77,6 +77,9 @@ input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px}
 #focus select option,#focus select optgroup{color:#0f1728;background:#fff}
 #focus :focus-visible{outline-color:var(--glow)}
 #fo-sum{font:700 22px/1.25 var(--disp)}
+.pform{display:flex;flex-wrap:wrap;gap:8px}
+.pform>*{flex:1 1 130px;width:auto;min-width:0}
+.pform .btn{flex:0 0 auto}
 .acct{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .acct.card{flex-direction:row}
 </style>
@@ -228,6 +231,17 @@ details.more>div{display:flex;flex-direction:column;gap:10px;padding-top:10px}
       <div><button class="btn" id="carry" hidden></button></div>
     </div>
     <div class="blk">
+      <h3 class="sub3">Practice <small id="praccount"></small></h3>
+      <ul class="sess" id="prac"></ul>
+      <form class="pform" id="pracform">
+        <select id="pr-type" aria-label="Kind of practice"><option value="ans">Answers written</option><option value="mcq">Prelims questions</option></select>
+        <select id="pr-subj" aria-label="Subject of the practice"></select>
+        <input id="pr-n" type="number" min="1" max="500" inputmode="numeric" placeholder="How many" aria-label="How many">
+        <input id="pr-ok" type="number" min="0" max="500" inputmode="numeric" placeholder="How many correct" aria-label="How many correct, optional" hidden>
+        <button class="btn" id="pr-add" disabled>Add</button>
+      </form>
+    </div>
+    <div class="blk">
       <h3 class="sub3">Sessions</h3>
       <ul class="sess" id="sess"></ul>
       <div class="muted" id="sessempty">No sessions logged for this day yet.</div>
@@ -271,6 +285,11 @@ details.more>div{display:flex;flex-direction:column;gap:10px;padding-top:10px}
   <h2>Calendar <small>exam prep minutes a day, last 26 weeks</small></h2>
   <div class="heat" id="heat"></div>
   <div class="lg"><span><i style="background:var(--h0)"></i>None</span><span><i style="background:var(--h1)"></i>Under 1 h</span><span><i style="background:var(--h2)"></i>1 to 2 h</span><span><i style="background:var(--h3)"></i>2 to 3 h</span><span><i style="background:var(--h4)"></i>3 h or more</span><span><i style="background:none;border:1.5px solid var(--muted)"></i>Planned rest</span></div>
+</section>
+
+<section class="card" data-view="progress" hidden>
+  <h2>Practice <small>answers written and prelims questions solved</small></h2>
+  <div class="ov"><table class="t" id="pracsum"></table></div>
 </section>
 
 <div class="two" data-view="progress" hidden>
@@ -387,7 +406,7 @@ function today(){return ds(new Date())}
 
 /* ---------- state ---------- */
 var db=null,days={},topics={},daysReady=false,topicsReady=false,sel=today(),chain={},openSub={};
-function day(d){return days[d]||{date:d,sessions:[],rest:false,note:"",news:{done:false,min:0},todos:[]}}
+function day(d){return days[d]||{date:d,sessions:[],rest:false,note:"",news:{done:false,min:0},todos:[],practice:[]}}
 function sessOf(d){var x=day(d),a=x.sessions;if(x.news&&x.news.done&&x.news.min>0)a=a.concat([{subject:"Newspaper",kind:"Reading",min:x.news.min,news:1}]);return a}
 function mins(d,f){return sessOf(d).reduce(function(a,s){var g=GOF[s.subject]||"GS";return a+(f(g,s)?(+s.min||0):0)},0)}
 function exam(d){return mins(d,isExam)}
@@ -414,7 +433,7 @@ function saveDay(d,fn){
     function(){busy[d]--;failed[d]=1;failNote()});
 }
 /* if the day changed on the server while this device was offline, keep both sides' sessions and to-dos */
-function mergeDay(r,l){var o=JSON.parse(JSON.stringify(l));["sessions","todos"].forEach(function(k){var have={};(o[k]||[]).forEach(function(x){have[x.id]=1});o[k]=(o[k]||[]).concat(((r&&r[k])||[]).filter(function(x){return x&&x.id&&!have[x.id]}))});return o}
+function mergeDay(r,l){var o=JSON.parse(JSON.stringify(l));["sessions","todos","practice"].forEach(function(k){var have={};(o[k]||[]).forEach(function(x){have[x.id]=1});o[k]=(o[k]||[]).concat(((r&&r[k])||[]).filter(function(x){return x&&x.id&&!have[x.id]}))});return o}
 function flush(){
   if(flushing||!db)return;var ks=Object.keys(failed).filter(function(d){return !busy[d]&&local[d]});if(!ks.length)return;flushing=true;var from=db;
   Promise.all(ks.map(function(d){return from.remote(d).then(function(r){
@@ -449,6 +468,10 @@ function renderDay(){
   $("todos").innerHTML=td.map(function(x){return '<li class="'+(x.done?"dn":"")+'"><input type="checkbox" data-id="'+esc(x.id)+'"'+(x.done?" checked":"")+' aria-label="Done"><span class="tx">'+esc(x.text)+'</span><button class="x" data-id="'+esc(x.id)+'" aria-label="Remove this to-do">Remove</button></li>'}).join("");
   var dn=td.filter(function(x){return x.done}).length;$("todocount").textContent=td.length?dn+" of "+td.length+" done":"none yet";
   var left=pending(add(sel,-1),td);$("carry").hidden=!left.length;$("carry").textContent="Bring over "+left.length+" unfinished from "+nice(add(sel,-1));
+  var pr=d.practice||[],pt=pracTot(pr);
+  $("prac").innerHTML=pr.map(function(x){var mc=x.type==="mcq";
+    return '<li><span class="t">'+(mc?"Prelims questions":"Answers written")+(x.subject?"<br><span>"+esc(x.subject)+"</span>":"")+'</span><span class="num">'+(+x.n||0)+(mc&&x.ok!=null?", "+x.ok+" correct":"")+'</span><button class="x" data-id="'+esc(x.id)+'" aria-label="Remove this practice entry">Remove</button></li>'}).join("");
+  $("praccount").textContent=pracLine(pt)||"none yet";
   $("daymin").textContent=hm(exam(sel));
   var pg=mins(sel,function(g){return g==="PGP"});var nd=news(sel),ex=[];if(nd)ex.push(hm(nd)+" on the newspaper");if(pg)ex.push(hm(pg)+" on the PGP");$("daypgp").textContent=ex.length?"plus "+ex.join(" and "):"";
   $("sess").innerHTML=d.sessions.map(function(s){
@@ -539,7 +562,19 @@ function fillSubj(force){
   el.innerHTML=h;if(cur&&cur!=="__more"&&[].some.call(el.options,function(o){return o.value===cur}))el.value=cur;
   fillTopicList();
 }
-function renderAll(){fillSubj();renderHead();renderDay();renderWeek();renderHeat();renderBars();renderSubj()}
+/* ---------- practice: answers written and prelims questions ---------- */
+function pracTot(list){var t={ans:0,mcq:0,att:0,ok:0};(list||[]).forEach(function(x){var n=+x.n||0;if(x.type==="mcq"){t.mcq+=n;if(x.ok!=null){t.att+=n;t.ok+=+x.ok||0}}else t.ans+=n});return t}
+function pracRange(a,b){var all=[];Object.keys(days).forEach(function(d){if(d>=a&&d<=b)all=all.concat(day(d).practice||[])});return pracTot(all)}
+function pracLine(t){var l=[];if(t.ans)l.push(t.ans+(t.ans===1?" answer":" answers"));if(t.mcq)l.push(t.mcq+(t.mcq===1?" prelims question":" prelims questions"));return l.join(", ")}
+function renderPrac(){
+  var t=today(),ws=monday(t),cols=[["This week",pracRange(ws,add(ws,6))],["This month",pracRange(t.slice(0,8)+"01",t)],["All time",pracRange("0000-00-00","9999-99-99")]];
+  var acc=function(x){return x.att?Math.round(x.ok/x.att*100)+"%":""};
+  $("pracsum").innerHTML="<thead><tr><th></th>"+cols.map(function(c){return "<th class='r'>"+c[0]+"</th>"}).join("")+"</tr></thead><tbody>"+
+    "<tr><td>Answers written</td>"+cols.map(function(c){return "<td class='r num'>"+c[1].ans+"</td>"}).join("")+"</tr>"+
+    "<tr><td>Prelims questions solved</td>"+cols.map(function(c){return "<td class='r num'>"+c[1].mcq+"</td>"}).join("")+"</tr>"+
+    "<tr><td>Prelims accuracy <span class='muted'>where you entered the correct count</span></td>"+cols.map(function(c){return "<td class='r num'>"+acc(c[1])+"</td>"}).join("")+"</tr></tbody>";
+}
+function renderAll(){fillSubj();renderPrac();renderHead();renderDay();renderWeek();renderHeat();renderBars();renderSubj()}
 
 /* ---------- coverage ---------- */
 var FLAGS=[["read","Read"],["pyq","PYQ"],["rev1","Rev 1"],["rev2","Rev 2"]];
@@ -688,6 +723,14 @@ document.addEventListener("visibilitychange",function(){
 });
 tm=tread();if(tm){delete tm.hid;delete tm.awayOffer}tdraw();setInterval(tdraw,1000);
 
+/* practice entries */
+$("pr-subj").innerHTML='<option value="">Any subject</option>'+SUBJ.filter(function(s){return s[1]!=="PGP"&&s[0]!=="Newspaper"}).map(function(s){return "<option>"+s[0]+"</option>"}).join("");
+$("pr-type").onchange=function(){$("pr-ok").hidden=this.value!=="mcq"};
+$("pracform").onsubmit=function(e){e.preventDefault();var n=Math.round(+$("pr-n").value);if(!ok()||!(n>0))return;n=Math.min(n,500);
+  var x={id:uid(),type:$("pr-type").value==="mcq"?"mcq":"ans",n:n,subject:$("pr-subj").value,at:new Date().toISOString()},c=$("pr-ok").value;
+  if(x.type==="mcq"&&c!=="")x.ok=Math.max(0,Math.min(n,Math.round(+c||0)));
+  saveDay(sel,function(d){d.practice=(d.practice||[]).concat([x])});$("pr-n").value="";$("pr-ok").value=""};
+$("prac").onclick=function(e){var b=e.target.closest(".x");if(!b||!ok())return;var id=b.dataset.id;saveDay(sel,function(d){d.practice=(d.practice||[]).filter(function(x){return x.id!==id})})};
 /* newspaper and to-dos */
 $("np-done").onchange=function(){var v=this.checked;if(!ok()){this.checked=!v;return}saveDay(sel,function(d){d.news={done:v,min:(d.news&&d.news.min)||0}})};
 function setNews(m){if(!ok())return;m=Math.max(0,Math.min(300,Math.round(+m||0)));saveDay(sel,function(d){d.news={done:m>0?true:!!(d.news&&d.news.done),min:m}})}
@@ -709,6 +752,7 @@ function dayText(){
   var nw=d.news||{};L.push("Newspaper: "+(nw.done?"read"+(nw.min?", "+nw.min+" min":""):"not read"));
   if(d.sessions.length){L.push("Sessions:");d.sessions.forEach(function(s){L.push("- "+s.subject+(s.topic?": "+s.topic:"")+" ("+hm(+s.min||0)+")");if(s.note)L.push("  "+s.note.replace(/\s+/g," "))})}
   var td=d.todos||[];if(td.length){L.push("To-dos: "+td.filter(function(x){return x.done}).length+" of "+td.length+" done");td.forEach(function(x){L.push((x.done?"[x] ":"[ ] ")+x.text)})}
+  var pl=pracLine(pracTot(d.practice));if(pl)L.push("Practice: "+pl);
   if(d.note)L.push("Note: "+d.note);
   L.push("Week: "+w.h.toFixed(1)+" h. Streak: "+streak(sel)+(streak(sel)===1?" day.":" days."));return L.join("\n");
 }
@@ -780,7 +824,7 @@ document.addEventListener("focusout",function(){tip.hidden=true});
 /* ---------- data ---------- */
 fromHash();renderAll();renderCov();
 function note(msg){var b=$("banner");b.dataset.f="";b.hidden=!msg;b.textContent=msg||""}
-function enable(){var ok=!!db&&daysReady;$("f-save").disabled=!ok;$("todo-add").disabled=!ok;$("at-btn").disabled=!(db&&topicsReady)}
+function enable(){var ok=!!db&&daysReady;$("f-save").disabled=!ok;$("todo-add").disabled=!ok;$("pr-add").disabled=!ok;$("at-btn").disabled=!(db&&topicsReady)}
 /* Supabase: one row per day and per topic, private to the signed-in user by row level security. */
 var CFG={url:"https://hjpqbfzhjsxdxxbrvkvi.supabase.co",key:"sb_publishable_4VnssfN1prmotvDYx7qWhg_yb6KQ8oz"};
 var SEED=[["anc","Ancient and medieval history",["Prehistory and the Harappan civilisation","Vedic age to the Mahajanapadas","Mauryas to Guptas","Early medieval India and South Indian kingdoms","Delhi Sultanate","Mughals and regional powers"]],["art","Art and culture",["Architecture and temple styles","Sculpture and painting","Music, dance and theatre","Religion and philosophy","Literature and languages"]],["csat","CSAT",["Comprehension","Logical reasoning","Quantitative aptitude"]],["eco","Economy",["Growth, planning and inclusive growth","Budgeting and fiscal policy","Money, banking and financial markets","External sector","Agriculture and food security","Industry and infrastructure","Investment models"]],["env","Environment",["NCERT ecology unit (Class 12 Biology)","Ecosystems and biodiversity","Protected areas and species","Climate change and India's commitments","International conventions and bodies","Pollution and waste","Environmental laws and institutions in India","Environmental impact assessment"]],["eth","Ethics",["Ethics and human interface","Attitude and aptitude","Emotional intelligence","Moral thinkers","Public service values and probity","Case studies"]],["geo","Geography",["NCERT 11: Fundamentals of Physical Geography","NCERT 11: India, Physical Environment","NCERT 12: India, People and Economy","NCERT 12: Fundamentals of Human Geography","Atlas and map work: India","Atlas and map work: world","Mains level: physical geography","Mains level: Indian geography","Mains level: human and economic geography"]],["gov","Governance",["Government policies and interventions","Welfare schemes and vulnerable sections","Health, education and human resources","Transparency, accountability and e-governance","Civil services and civil society"]],["ir","International relations",["India and its neighbourhood","India and the major powers","Regional and global groupings","International institutions","Indian diaspora"]],["mod","Modern history",["1757 to 1857: expansion and the revolt","Socio-religious reform movements","Early nationalism, 1885 to 1915","Gandhian phase, 1915 to 1947","Peasant, tribal and labour movements","Constitutional developments and Acts","Economic impact of British rule"]],["p1a","PSIR 1A",["Political theory: meaning and approaches","Theories of the state","Justice","Equality","Rights","Democracy","Power, hegemony, ideology and legitimacy","Political ideologies","Indian political thought","Western political thought"]],["p1b","PSIR 1B",["Indian nationalism","Making of the Indian Constitution","Salient features of the Constitution","Principal organs of the Union government","Principal organs of the State government","Grassroots democracy","Statutory institutions and commissions","Federalism","Planning and economic development","Caste, religion and ethnicity in Indian politics","Party system","Social movements"]],["p2a","PSIR 2A",["Comparative politics: nature and approaches","State in comparative perspective","Politics of representation and participation","Globalisation","Approaches to the study of international relations","Key concepts in international relations","Changing international political order","Evolution of the international economic system","United Nations","Regionalisation of world politics","Contemporary global concerns"]],["p2b","PSIR 2B",["Indian foreign policy: determinants and institutions","India and the Non-Aligned Movement","India and South Asia","India and the Global South","India and the global centres of power","India and the UN system","India and the nuclear question","Recent developments in Indian foreign policy"]],["pol","Polity",["Making and features of the Constitution","Fundamental Rights, Directive Principles and Duties","Union executive and Parliament","Judiciary","State government and local bodies","Federalism and Centre-state relations","Constitutional and statutory bodies","Elections and the Representation of the People Act"]],["sci","Science and technology",["Space","Biotechnology and health","IT, computing and AI","Defence technology","Energy and materials"]],["sec","Security and disaster management",["Internal security challenges","Border management and organised crime","Cyber security","Security forces and agencies","Disaster management"]],["soc","Society",["Salient features and diversity of Indian society","Women, population and poverty","Urbanisation","Globalisation, communalism, regionalism and secularism"]],["wld","World and post-independence history",["Post-independence consolidation and reorganisation","Post-independence politics and economy","World history: revolutions and the world wars","World history: decolonisation and the Cold War"]]];
@@ -818,7 +862,7 @@ function start(){
   try{var o=JSON.parse(localStorage.getItem(pkey())||"{}");Object.keys(o).forEach(function(d){local[d]=o[d].data;pend[d]={base:o[d].base||null};failed[d]=1})}catch(e){}
   failNote();
   db.collection("days").limit(1000).onSnapshot(function(snap){
-    var n={},bu={};snap.docs.forEach(function(x){bu[x.id]=x.u;var v=x.data();if(v){n[x.id]={date:x.id,sessions:Array.isArray(v.sessions)?v.sessions.slice():[],rest:!!v.rest,note:v.note||"",news:{done:!!(v.news&&v.news.done),min:+(v.news&&v.news.min)||0},todos:Array.isArray(v.todos)?v.todos.slice():[]}}});
+    var n={},bu={};snap.docs.forEach(function(x){bu[x.id]=x.u;var v=x.data();if(v){n[x.id]={date:x.id,sessions:Array.isArray(v.sessions)?v.sessions.slice():[],rest:!!v.rest,note:v.note||"",news:{done:!!(v.news&&v.news.done),min:+(v.news&&v.news.min)||0},todos:Array.isArray(v.todos)?v.todos.slice():[],practice:Array.isArray(v.practice)?v.practice.slice():[]}}});
     Object.keys(local).forEach(function(d){if(busy[d]>0||failed[d])n[d]=local[d]});
     Object.keys(baseU).forEach(function(d){if(busy[d]>0&&!(d in bu))bu[d]=baseU[d]});baseU=bu;
     days=n;if(!daysReady&&!Object.keys(failed).length)note("");daysReady=true;
