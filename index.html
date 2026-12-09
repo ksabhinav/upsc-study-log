@@ -290,7 +290,7 @@ details.more>div{display:flex;flex-direction:column;gap:10px;padding-top:10px}
   <div class="mhead" id="mhead"></div>
   <div class="mgrid" id="mgrid" role="img" aria-label="One square for each of the 100 days, shaded by hours studied"></div>
   <div id="mrows"></div>
-  <p class="muted" style="margin:0;max-width:70ch">Geography and environment to Mains and Prelims level, with PSIR 2A and 1B. Answers and Prelims questions count from Practice entries that have a subject. The geography PYQ target is the full set of 546 questions from 1995 to 2026. A Prelims mock counts when you log a session with the activity Test.</p>
+  <p class="muted" style="margin:0;max-width:70ch">Geography and environment to Mains and Prelims level, with PSIR 2A and 1B. Answers and Prelims questions count from Practice entries that have a subject. The PYQ targets are the full sets from 1995 to 2026: 546 in geography and 386 in environment. A Prelims mock counts when you log a session with the activity Test.</p>
 </section>
 
 <section class="strip" id="tiles" data-view="progress" hidden aria-label="Running totals"></section>
@@ -598,8 +598,8 @@ function renderPrac(){
     "<tr><td>Prelims accuracy <span class='muted'>where you entered the correct count</span></td>"+cols.map(function(c){return "<td class='r num'>"+acc(c[1])+"</td>"}).join("")+"</tr></tbody>";
 }
 /* ---------- the 100-day mission ---------- */
-/* pyqGeo is the size of the geography PYQ set in use: 546 questions, 1995 to 2026. Set pyqEnv once the environment set is fixed. */
-var MISSION={from:"2026-12-10",to:"2027-03-19",pass:430,stretch:500,psir:100,geo:100,env:50,mocks:5,pyqGeo:546,pyqEnv:0};
+/* pyqGeo and pyqEnv are the sizes of the PYQ sets in use, 1995 to 2026: 546 geography and 386 environment and ecology questions. */
+var MISSION={from:"2026-12-10",to:"2027-03-19",pass:430,stretch:500,psir:100,geo:100,env:50,mocks:5,pyqGeo:546,pyqEnv:386};
 function paceAns(d){var P=[[0,0],[25,25],[50,100],[75,180],[100,250]];for(var i=1;i<P.length;i++)if(d<=P[i][0])return P[i-1][1]+(P[i][1]-P[i-1][1])*(d-P[i-1][0])/(P[i][0]-P[i-1][0]);return 250}
 function missionDay(){var n=diff(MISSION.from,today())+1,N=diff(MISSION.from,MISSION.to)+1;return {n:n,N:N,dn:Math.max(0,Math.min(N,n))}}
 function renderMission(){
