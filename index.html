@@ -134,8 +134,7 @@ input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px}
       <rect class="prog" id="trk" x="20" y="20" width="280" height="150" rx="75" pathLength="100" stroke-dasharray="0 100"></rect>
       <rect class="lane" x="34" y="34" width="252" height="122" rx="61"></rect>
       <text class="big num" id="wk-h" x="160" y="108" text-anchor="middle">0.0</text>
-      <text class="sm" id="wk-t" x="160" y="130" text-anchor="middle">this week</text>
-      <text class="sm" id="wk-n" x="160" y="147" text-anchor="middle"></text>
+      <text class="sm" id="wk-t" x="160" y="132" text-anchor="middle">this week</text>
     </svg>
     <div class="wdays" id="wdays"></div>
   </div>
@@ -410,10 +409,8 @@ function day(d){return days[d]||{date:d,sessions:[],rest:false,note:"",news:{don
 function sessOf(d){var x=day(d),a=x.sessions;if(x.news&&x.news.done&&x.news.min>0)a=a.concat([{subject:"Newspaper",kind:"Reading",min:x.news.min,news:1}]);return a}
 function mins(d,f){return sessOf(d).reduce(function(a,s){var g=GOF[s.subject]||"GS";return a+(f(g,s)?(+s.min||0):0)},0)}
 function exam(d){return mins(d,isExam)}
-function news(d){return mins(d,isNews)}
-function isNews(g,s){return !!(s&&s.news)}
 function rangeMin(a,b,f){var t=0;Object.keys(days).forEach(function(d){if(d>=a&&d<=b)t+=mins(d,f)});return t}
-function isExam(g,s){return g!=="PGP"&&!(s&&s.news)}
+function isExam(g){return g!=="PGP"}
 function fail(e){var b=$("banner");b.dataset.f="g";b.hidden=false;b.textContent="That change could not be saved"+(e&&e.code?" ("+e.code+")":"")+". Check your connection and try again."}
 /* local holds the newest unsaved copy of a day. While a write is in flight or has failed, snapshots must not replace it.
    pend remembers which server version each unsaved day was edited from, and is kept in this browser so it survives a reload. */
@@ -447,14 +444,14 @@ function renderHead(){
   var t=today(),ws=monday(t),we=add(ws,6),h=rangeMin(ws,we,isExam)/60,nd=0;
   $("eyebrow").textContent=pd(t).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
   $("heronum").textContent=hm(exam(t));
-  var st=streak(),nt=news(t);$("phaseline").innerHTML="<b>"+st+(st===1?" day":" days")+" streak</b>"+(nt?"  ·  plus "+hm(nt)+" on the newspaper":"");
+  var st=streak();$("phaseline").innerHTML="<b>"+st+(st===1?" day":" days")+" streak</b>";
   var L=["M","T","W","T","F","S","S"],w="";
   for(var i=0;i<7;i++){var d=add(ws,i),m=exam(d),lv=m<=0?0:m<60?1:m<120?2:m<180?3:4;if(m>0)nd++;
     w+='<span class="wd l'+lv+(day(d).rest&&!m?" rs":"")+(d===t?" cur":"")+'" tabindex="0" role="img" aria-label="'+esc(tipFor(d))+'" data-tip="'+esc(tipFor(d))+'"><i></i>'+L[i]+"</span>"}
   $("wdays").innerHTML=w;
   /* the ring fills by days studied this week, not against any target */
   $("trk").style.strokeDasharray=(nd/7*100)+" 100";
-  $("wk-h").textContent=h.toFixed(1);$("wk-t").textContent="hours this week";var nw7=rangeMin(ws,we,isNews);$("wk-n").textContent=nw7?"+ "+hrs(nw7)+" h newspaper":"";
+  $("wk-h").textContent=h.toFixed(1);$("wk-t").textContent="hours this week";
 }
 
 /* ---------- selected day ---------- */
@@ -473,7 +470,7 @@ function renderDay(){
     return '<li><span class="t">'+(mc?"Prelims questions":"Answers written")+(x.subject?"<br><span>"+esc(x.subject)+"</span>":"")+'</span><span class="num">'+(+x.n||0)+(mc&&x.ok!=null?", "+x.ok+" correct":"")+'</span><button class="x" data-id="'+esc(x.id)+'" aria-label="Remove this practice entry">Remove</button></li>'}).join("");
   $("praccount").textContent=pracLine(pt)||"none yet";
   $("daymin").textContent=hm(exam(sel));
-  var pg=mins(sel,function(g){return g==="PGP"});var nd=news(sel),ex=[];if(nd)ex.push(hm(nd)+" on the newspaper");if(pg)ex.push(hm(pg)+" on the PGP");$("daypgp").textContent=ex.length?"plus "+ex.join(" and "):"";
+  var pg=mins(sel,function(g){return g==="PGP"});$("daypgp").textContent=pg?"plus "+hm(pg)+" on the PGP":"";
   $("sess").innerHTML=d.sessions.map(function(s){
     return '<li><span class="t">'+esc(s.subject)+(s.topic?": "+esc(s.topic):"")+((s.kind&&s.kind!=="Reading")||s.note?"<br><span>"+esc([s.kind!=="Reading"?s.kind:"",s.note].filter(Boolean).join(" · "))+"</span>":"")+'</span><span class="num">'+hm(+s.min||0)+'</span><button class="x" data-id="'+esc(s.id)+'" aria-label="Delete this session">Delete</button></li>'}).join("");
   $("sessempty").hidden=d.sessions.length>0;
@@ -488,16 +485,16 @@ function ok(){return !!db&&daysReady}
 
 /* ---------- week tiles ---------- */
 function streak(from){
-  var d=from||today(),n=0;if(d>=today()&&!exam(d)&&!news(d)&&!day(d).rest)d=add(d,-1);
-  for(var i=0;i<800;i++){if(exam(d)+news(d)>0)n++;else if(!day(d).rest)break;d=add(d,-1)}
+  var d=from||today(),n=0;if(d>=today()&&!exam(d)&&!day(d).rest)d=add(d,-1);
+  for(var i=0;i<800;i++){if(exam(d)>0)n++;else if(!day(d).rest)break;d=add(d,-1)}
   return n;
 }
 function renderWeek(){
-  var t=today(),ws=monday(t),we=add(ws,6),ms=t.slice(0,8)+"01",mm=rangeMin(ms,t,isExam),nm=rangeMin(ms,t,isNews);
+  var t=today(),ws=monday(t),we=add(ws,6),ms=t.slice(0,8)+"01",mm=rangeMin(ms,t,isExam);
   var four=add(ws,-21),tot=rangeMin(four,we,isExam),ps=rangeMin(four,we,function(g){return g==="PSIR"});
   var cap=rangeMin("2026-01-01","2099-01-01",function(g,s){return s.subject==="PGP capstone"}),q=diff(t,PRELIMS);
   $("tiles").innerHTML=
-   '<div><span>This month</span><b class="num">'+hrs(mm)+' <small>hours</small></b><em>exam prep since '+nice(ms)+(nm?", plus "+hrs(nm)+" h newspaper":"")+"</em></div>"+
+   '<div><span>This month</span><b class="num">'+hrs(mm)+' <small>hours</small></b><em>exam prep since '+nice(ms)+"</em></div>"+
    '<div><span>PSIR share, 4 weeks</span><b class="num">'+(tot?Math.round(ps/tot*100):0)+'<small>%</small></b><em>of exam prep hours</em></div>'+
    '<div><span>PGP capstone</span><b class="num">'+hrs(cap)+' <small>hours</small></b><em>logged in total</em></div>'+
    '<div><span>Prelims 2028</span><b class="num">'+(q>0?q:0)+' <small>days</small></b><em>counted to 28 May 2028, date not announced</em></div>';
@@ -505,8 +502,8 @@ function renderWeek(){
 
 /* ---------- heatmap ---------- */
 function tipFor(d){
-  var x=day(d),by={};x.sessions.forEach(function(s){by[s.subject]=(by[s.subject]||0)+(+s.min||0)});
-  var l=[nice(d,true),hm(exam(d))+" exam prep"+(news(d)?" + "+hm(news(d))+" newspaper":"")+(x.rest?" · planned rest":"")];
+  var x=day(d),by={};sessOf(d).forEach(function(s){by[s.subject]=(by[s.subject]||0)+(+s.min||0)});
+  var l=[nice(d,true),hm(exam(d))+" exam prep"+(x.rest?" · planned rest":"")];
   Object.keys(by).forEach(function(k){l.push(k+" "+hm(by[k]))});return l.join("\n");
 }
 function renderHeat(){
@@ -525,7 +522,7 @@ function renderHeat(){
 function renderBars(){
   var t=today(),N=12,ws0=add(monday(t),-7*(N-1)),rows=[],max=5;
   for(var k=0;k<N;k++){var ws=add(ws0,7*k),we=add(ws,6),r={ws:ws,g:{}};var tot=0;
-    ["GS","PSIR","CA","PRE"].forEach(function(g){var m=rangeMin(ws,we,function(x,s){return x===g&&!s.news})/60;r.g[g]=m;tot+=m});
+    ["GS","PSIR","CA","PRE"].forEach(function(g){var m=rangeMin(ws,we,function(x){return x===g})/60;r.g[g]=m;tot+=m});
     r.tot=tot;rows.push(r);max=Math.max(max,tot)}
   max=Math.ceil(max/5)*5;
   var bw=22,gap=18,L=30,H=170,T=16,B=22,W=L+N*(bw+gap),y=function(v){return T+H-(v/max)*H},s="";
@@ -748,7 +745,7 @@ $("carry").onclick=function(){if(!ok())return;var l=pending(add(sel,-1),day(sel)
 var shareBlob=null;
 function weekNow(){var ws=monday(sel),we=add(ws,6);return {h:rangeMin(ws,we,isExam)/60}}
 function dayText(){
-  var d=day(sel),w=weekNow(),L=["UPSC prep, "+nice(sel,true),"Exam prep: "+hm(exam(sel))+(news(sel)?" + "+hm(news(sel))+" newspaper":"")];
+  var d=day(sel),w=weekNow(),L=["UPSC prep, "+nice(sel,true),"Exam prep: "+hm(exam(sel))];
   var nw=d.news||{};L.push("Newspaper: "+(nw.done?"read"+(nw.min?", "+nw.min+" min":""):"not read"));
   if(d.sessions.length){L.push("Sessions:");d.sessions.forEach(function(s){L.push("- "+s.subject+(s.topic?": "+s.topic:"")+" ("+hm(+s.min||0)+")");if(s.note)L.push("  "+s.note.replace(/\s+/g," "))})}
   var td=d.todos||[];if(td.length){L.push("To-dos: "+td.filter(function(x){return x.done}).length+" of "+td.length+" done");td.forEach(function(x){L.push((x.done?"[x] ":"[ ] ")+x.text)})}
