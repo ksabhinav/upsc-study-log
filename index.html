@@ -280,7 +280,7 @@ details.more>div{display:flex;flex-direction:column;gap:10px;padding-top:10px}
 @media (max-width:560px){.mrow{grid-template-columns:minmax(0,1fr) auto}.mrow .bar{grid-column:1/-1;grid-row:2}.mrow .sub{grid-column:1/-1}}
 </style>
 <section class="plain" data-view="mission" hidden>
-  <h2>100-day mission <small>10 Dec 2026 to 19 Mar 2027</small></h2>
+  <h2>100-day mission <small>14 Dec 2026 to 23 Mar 2027</small></h2>
   <div class="mhead" id="mhead"></div>
   <div class="mgrid" id="mgrid" role="img" aria-label="One square for each of the 100 days, shaded by hours studied"></div>
   <div id="mrows"></div>
@@ -593,7 +593,7 @@ function renderPrac(){
 }
 /* ---------- the 100-day mission ---------- */
 /* pyqGeo and pyqEnv are the sizes of the PYQ sets in use, 1995 to 2026: 546 geography and 386 environment and ecology questions. */
-var MISSION={from:"2026-12-10",to:"2027-03-19",pass:430,stretch:500,psir:100,geo:100,env:50,mocks:5,pyqGeo:546,pyqEnv:386};
+var MISSION={from:"2026-12-14",to:"2027-03-23",pass:430,stretch:500,psir:100,geo:100,env:50,mocks:5,pyqGeo:546,pyqEnv:386};
 function paceAns(d){var P=[[0,0],[25,25],[50,100],[75,180],[100,250]];for(var i=1;i<P.length;i++)if(d<=P[i][0])return P[i-1][1]+(P[i][1]-P[i-1][1])*(d-P[i-1][0])/(P[i][0]-P[i-1][0]);return 250}
 function missionDay(){var n=diff(MISSION.from,today())+1,N=diff(MISSION.from,MISSION.to)+1;return {n:n,N:N,dn:Math.max(0,Math.min(N,n))}}
 function renderMission(){
