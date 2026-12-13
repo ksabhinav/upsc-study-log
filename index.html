@@ -82,6 +82,8 @@ input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px}
 .pform .btn{flex:0 0 auto}
 .acct{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .acct.card{flex-direction:row}
+.tchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:-2px}.tchips:empty{display:none}#f-tchips .chip{background:var(--surface);border-color:var(--line);color:var(--ink);padding:6px 12px;min-height:34px}
+.tchips .chip{font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <script src="vendor/supabase.min.js"></script>
 </head>
@@ -198,6 +200,7 @@ details.more>div{display:flex;flex-direction:column;gap:10px;padding-top:10px}
     <form class="form" id="logform">
       <label class="full">Subject<select id="f-subj"></select></label>
       <label class="full">Topic or chapter<input id="f-topic" list="topiclist" autocomplete="off" placeholder="What exactly did you study?"><datalist id="topiclist"></datalist></label>
+      <div class="fchips tchips full" id="f-tchips" aria-label="Recent topics"></div>
       <label class="full">Minutes
         <span class="mins"><input id="f-min" type="number" min="1" max="600" inputmode="numeric" required>
           <button type="button" class="q" data-m="30">30</button><button type="button" class="q" data-m="45">45</button><button type="button" class="q" data-m="60">60</button><button type="button" class="q" data-m="90">90</button><button type="button" class="q" data-m="120">120</button></span></label>
@@ -379,6 +382,7 @@ details.sub[open] summary b::before{content:"\2212"}
       <div id="fo-sum"></div>
       <label>Minutes to log<input id="fo-min" type="number" min="1" max="600" inputmode="numeric"></label>
       <label>Topic or chapter<input id="fo-topic" list="fo-topics" autocomplete="off" maxlength="200" placeholder="What exactly did you study?"><datalist id="fo-topics"></datalist></label>
+      <div class="fchips tchips" id="fo-tchips" aria-label="Recent topics"></div>
       <label>What did you do? <textarea id="fo-note" rows="3" maxlength="1000" placeholder="Optional. What you covered, what was hard, what to revise"></textarea></label>
       <button class="fgo" id="fo-save">Save session</button>
       <div class="frow"><button class="fbtn" id="fo-back">Keep going</button><button class="fbtn" id="fo-drop">Discard</button></div>
@@ -644,7 +648,14 @@ function renderCov(){
     return '<details class="sub" data-s="'+esc(s)+'"'+(openSub[s]?" open":"")+"><summary><b>"+esc(s)+'</b><span class="muted num">'+r+" of "+l.length+" read, "+v+' revised</span><span class="bar"><i style="width:'+(r/l.length*100)+'%"></i></span></summary>'+
       l.map(function(id){var t=topics[id];return '<div class="trow"><span>'+esc(t.name)+'</span><span class="ticks">'+FLAGS.map(function(f){return '<button class="tk'+(t[f[0]]?" on":"")+'" data-id="'+esc(id)+'" data-f="'+f[0]+'" aria-pressed="'+!!t[f[0]]+'">'+f[1]+"</button>"}).join("")+"</span></div>"}).join("")+"</details>"}).join("");
 }
-function fillTopicList(){var s=$("f-subj").value;$("topiclist").innerHTML=Object.keys(topics).filter(function(id){return topics[id].subject===s}).map(function(id){return '<option value="'+esc(topics[id].name)+'"></option>'}).join("")}
+function pastTopics(subj){var seen={},r=[];Object.keys(days).sort().reverse().forEach(function(d){day(d).sessions.slice().sort(function(a,b){return (a.at||"")<(b.at||"")?1:-1}).forEach(function(x){var t=(x.topic||"").trim();if(x.subject===subj&&t&&!seen[t.toLowerCase()]){seen[t.toLowerCase()]=1;r.push(t)}})});return r}
+function topicOpts(subj){var p=pastTopics(subj),seen={};p.forEach(function(t){seen[t.toLowerCase()]=1});var syl=Object.keys(topics).filter(function(id){return topics[id].subject===subj&&!seen[topics[id].name.toLowerCase()]}).map(function(id){return topics[id].name});return p.concat(syl).map(function(t){return '<option value="'+esc(t)+'"></option>'}).join("")}
+function topicChips(el,subj){el.innerHTML=pastTopics(subj).slice(0,4).map(function(t){return '<button type="button" class="chip" data-t="'+esc(t)+'">'+esc(t)+"</button>"}).join("")}
+function softFill(inp,subj){if(inp.value&&!inp.dataset.auto)return;var p=pastTopics(subj)[0]||"";inp.value=p;inp.dataset.auto=p?"1":""}
+function fillTopicList(){var s=$("f-subj").value;$("topiclist").innerHTML=topicOpts(s);topicChips($("f-tchips"),s);softFill($("f-topic"),s)}
+function chipPick(inp){return function(e){var b=e.target.closest(".chip");if(!b)return;inp.value=b.dataset.t;inp.dataset.auto=""}}
+function autoSel(){if(this.dataset.auto){var t=this;setTimeout(function(){try{t.select()}catch(e){}},0)}}
+function autoOff(){this.dataset.auto=""}
 
 /* ---------- controls ---------- */
 (function(){fillSubj(true);
@@ -655,7 +666,7 @@ $("logform").onsubmit=function(e){
   e.preventDefault();var m=Math.round(+$("f-min").value);if(!db||!daysReady||!(m>0)||$("f-subj").value==="__more")return;
   var s={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),subject:$("f-subj").value,topic:$("f-topic").value.trim().slice(0,200),kind:$("f-kind").value,min:Math.min(m,600),note:$("f-note").value.trim().slice(0,1000),at:new Date().toISOString()};
   saveDay(sel,function(d){d.sessions.push(s);d.rest=false});
-  $("f-min").value="";$("f-topic").value="";$("f-note").value="";$("f-kind").value="Reading";$("f-msg").textContent="Logged "+hm(s.min)+" of "+s.subject+".";allSubj=false;fillSubj(true);
+  $("f-min").value="";$("f-topic").value="";$("f-topic").dataset.auto="";$("f-note").value="";$("f-kind").value="Reading";$("f-msg").textContent="Logged "+hm(s.min)+" of "+s.subject+".";allSubj=false;fillSubj(true);
 };
 $("sess").onclick=function(e){var b=e.target.closest(".x");if(!b||!db)return;var id=b.dataset.id;
   if(b.dataset.sure){saveDay(sel,function(d){d.sessions=d.sessions.filter(function(s){return s.id!==id})})}
@@ -745,9 +756,11 @@ function closeFocus(){fopen=false;$("focus").hidden=true;$("fo-open").focus()}
 function fillReview(){
   var e=tel();$("fo-sum").textContent=clk(e)+" of "+tm.subject;$("fo-min").value=Math.max(1,Math.min(600,Math.round(e/60000)));$("fo-msg").textContent="";
   var dr=$("fo-drop");dr.dataset.sure="";dr.textContent="Discard";
-  $("fo-topics").innerHTML=Object.keys(topics).filter(function(id){return topics[id].subject===tm.subject}).map(function(id){return '<option value="'+esc(topics[id].name)+'"></option>'}).join("");
+  $("fo-topics").innerHTML=topicOpts(tm.subject);topicChips($("fo-tchips"),tm.subject);softFill($("fo-topic"),tm.subject);
 }
-function tclear(){tdone(tm.start);tm=null;tkeep();tpush();$("fo-topic").value="";$("fo-note").value="";tdraw()}
+function tclear(){tdone(tm.start);tm=null;tkeep();tpush();$("fo-topic").value="";$("fo-topic").dataset.auto="";$("fo-note").value="";tdraw()}
+["f-topic","fo-topic"].forEach(function(k){$(k).addEventListener("focus",autoSel);$(k).addEventListener("input",autoOff)});
+$("f-tchips").onclick=chipPick($("f-topic"));$("fo-tchips").onclick=chipPick($("fo-topic"));
 $("fo-open").onclick=openFocus;$("fo-close").onclick=closeFocus;
 $("focus").addEventListener("keydown",function(e){if(e.key==="Escape")closeFocus()});
 (function(){var h='<option value="">Choose a subject</option>',g0="";SUBJ.forEach(function(s){if(s[1]!==g0){if(g0)h+="</optgroup>";h+='<optgroup label="'+GROUPS[s[1]]+'">';g0=s[1]}h+="<option>"+s[0]+"</option>"});$("fo-more").innerHTML=h+"</optgroup>"})();
