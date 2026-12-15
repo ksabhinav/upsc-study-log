@@ -619,7 +619,7 @@ function renderMission(){
   function pill(v,e,u){if(!on)return "";return v>=e-0.05?'<span class="pill ok">On pace</span>':'<span class="pill low">Behind pace by '+(u?(e-v).toFixed(1)+" h":Math.ceil(e-v))+"</span>"}
   function row(name,val,target,scale,extra,mark){var w=Math.min(100,val/scale*100);
     return '<div class="mrow"><span>'+name+'</span><span class="bar" role="img" aria-label="'+esc(name+": "+val+" of "+target)+'"><i style="width:'+w+'%"></i>'+(mark?'<u style="left:'+mark+'%"></u>':"")+'</span><span class="v num"><b>'+val+"</b> of "+target+"</span>"+(extra?'<span class="sub">'+extra+"</span>":"")+"</div>"}
-  function pyq(name,x,target,note){var acc=(note?'<span class="muted">'+note+"</span>":"")+x.att?'<span class="muted">'+Math.round(x.ok/x.att*100)+"% correct where you entered the count</span>":"";
+  function pyq(name,x,target,note){var acc=(note?'<span class="muted">'+note+"</span>":"")+(x.att?'<span class="muted">'+Math.round(x.ok/x.att*100)+"% correct where you entered the count</span>":"");
     if(target)return row(name,x.n,target,target,pill(x.n,target*md.dn/md.N,0)+acc);
     return '<div class="mrow"><span>'+name+'</span><span class="muted">'+(acc||"target to be set from your question set")+'</span><span class="v num"><b>'+x.n+"</b> solved</span></div>"}
   $("mrows").innerHTML=
