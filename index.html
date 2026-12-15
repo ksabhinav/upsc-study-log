@@ -13,7 +13,7 @@
 <title>UPSC 2028 Study Log</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* Layout idea: a training log. A dark readout panel with today's time and the week drawn as a running track, then the working cards, then quiet reference sections on the page itself. */
 :root{--bg:#eff1f5;--surface:#fff;--ink:#0f1728;--muted:#5b6678;--line:#dadfe7;--accent:#1f5fbf;--accent-ink:#fff;--soft:#e8eef8;--good:#0a7f1c;--crit:#c23334;--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--h0:#e4e8ee;--h1:#b6d5f8;--h2:#6aabf1;--h3:#257de0;--h4:#0f4a96;
@@ -267,6 +267,12 @@ details.more>div{display:flex;flex-direction:column;gap:10px;padding-top:10px}
 <style>
 .mhead{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
 .mhead b{font:800 46px/1 var(--disp);font-stretch:80%;font-variation-settings:"wdth" 80;letter-spacing:-.02em}
+.mtop{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:flex-start;justify-content:space-between}
+.sticky{position:relative;width:min(100%,290px);background:linear-gradient(#fff6a8,#fdec7a);color:#2b2a1e;padding:22px 20px 18px;transform:rotate(-1.6deg);box-shadow:0 1px 1px rgba(0,0,0,.08),0 10px 18px -8px rgba(0,0,0,.35);font-family:Caveat,"Bradley Hand","Segoe Print",cursive;font-size:21px;line-height:1.18;border-radius:2px 2px 18px 2px}
+.sticky::before{content:"";position:absolute;top:-10px;left:50%;width:84px;height:22px;transform:translateX(-50%) rotate(2deg);background:rgba(255,255,255,.55);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.sticky b{font-weight:700;font-size:26px;display:block;margin-bottom:6px}
+.sticky ul{list-style:none;margin:0;padding:0}.sticky li{margin:3px 0}.sticky li i{font-style:normal;font-weight:700}
+.sticky small{display:block;font-size:17px;opacity:.75;margin-top:6px}
 .mgrid{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px;max-width:620px}
 .mgrid i{aspect-ratio:1;border-radius:3px;background:var(--h0);cursor:pointer}
 .mgrid i.l1{background:var(--h1)}.mgrid i.l2{background:var(--h2)}.mgrid i.l3{background:var(--h3)}.mgrid i.l4{background:var(--h4)}
@@ -284,7 +290,7 @@ details.more>div{display:flex;flex-direction:column;gap:10px;padding-top:10px}
 </style>
 <section class="plain" data-view="mission" hidden>
   <h2>100-day mission <small>15 Dec 2026 to 24 Mar 2027</small></h2>
-  <div class="mhead" id="mhead"></div>
+  <div class="mtop"><div class="mhead" id="mhead"></div><aside class="sticky" id="mnote" aria-label="Mission targets"></aside></div>
   <div class="mgrid" id="mgrid" role="img" aria-label="One square for each of the 100 days, shaded by hours studied"></div>
   <div id="mrows"></div>
   <p class="muted" style="margin:0;max-width:70ch">Geography, and art and culture with ancient and medieval history, to Mains and Prelims level, with PSIR 1B, Indian polity and governance. Art and culture and ancient and medieval history count together as one subject, and so do PSIR 1B, polity and governance. Answers and Prelims questions count from Practice entries that have a subject. The PYQ targets are the full sets from 1995 to 2026: 546 in geography, and 413 for art, culture, ancient and medieval (101 ancient, 92 medieval, 220 art and culture). A Prelims mock counts when you log a session with the activity Test.</p>
@@ -608,6 +614,14 @@ function renderMission(){
       if(p.type==="mcq"){var qq=q[AAC[sj]?"AAC":POL[sj]?"POL":sj];if(qq){qq.n+=c;if(p.ok!=null){qq.att+=c;qq.ok+=+p.ok||0}}}
       else if(POL[sj])a.pol+=c;else if(sj==="Geography")a.geo+=c;else if(AAC[sj])a.aac+=c;else if(!sj)a.none+=c});
     (x.sessions||[]).forEach(function(s){if(s.kind==="Test")mk++})});
+  $("mnote").innerHTML="<b>100 days. Targets</b><ul>"+
+    "<li><i>"+M.pass+" h</i> to pass, "+M.stretch+" stretch</li>"+
+    "<li><i>"+M.pol+"</i> answers: PSIR 1B, polity, governance</li>"+
+    "<li><i>"+M.geo+"</i> answers: geography</li>"+
+    "<li><i>"+M.aac+"</i> answers: art, culture, ancient, medieval</li>"+
+    "<li><i>"+M.pyqGeo+"</i> PYQs: geography</li>"+
+    "<li><i>"+M.pyqAac+"</i> PYQs: art, culture, ancient, medieval</li>"+
+    "<li><i>"+M.mocks+"</i> Prelims mocks</li></ul><small>"+nice(M.from)+" to "+nice(M.to)+"</small>";
   var hd=$("mhead");
   if(md.n<1)hd.innerHTML="<b>Starts "+(md.n===0?"tomorrow":"on "+nice(M.from))+"</b><span class='muted'>"+nice(M.from,true)+"</span>";
   else if(md.n>md.N)hd.innerHTML="<b>Mission complete</b><span class='muted'>100 days, ended "+nice(M.to,true)+"</span>";
