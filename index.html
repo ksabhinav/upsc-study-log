@@ -287,7 +287,7 @@ details.more>div{display:flex;flex-direction:column;gap:10px;padding-top:10px}
   <div class="mhead" id="mhead"></div>
   <div class="mgrid" id="mgrid" role="img" aria-label="One square for each of the 100 days, shaded by hours studied"></div>
   <div id="mrows"></div>
-  <p class="muted" style="margin:0;max-width:70ch">Geography, and art and culture with ancient and medieval history, to Mains and Prelims level, with PSIR 2A and 1B. Art and culture and ancient and medieval history count together as one subject. Answers and Prelims questions count from Practice entries that have a subject. The geography PYQ target is the full set from 1995 to 2026: 546 questions. A Prelims mock counts when you log a session with the activity Test.</p>
+  <p class="muted" style="margin:0;max-width:70ch">Geography, and art and culture with ancient and medieval history, to Mains and Prelims level, with PSIR 2A and 1B. Art and culture and ancient and medieval history count together as one subject. Answers and Prelims questions count from Practice entries that have a subject. The PYQ targets are the full sets from 1995 to 2026: 546 in geography, and 101 in ancient history so far for art, culture, ancient and medieval. A Prelims mock counts when you log a session with the activity Test.</p>
 </section>
 
 <section class="strip" id="tiles" data-view="progress" hidden aria-label="Running totals"></section>
@@ -596,8 +596,8 @@ function renderPrac(){
     "<tr><td>Prelims accuracy <span class='muted'>where you entered the correct count</span></td>"+cols.map(function(c){return "<td class='r num'>"+acc(c[1])+"</td>"}).join("")+"</tr></tbody>";
 }
 /* ---------- the 100-day mission ---------- */
-/* pyqGeo is the size of the geography PYQ set in use, 1995 to 2026: 546 questions. "aac" is art and culture plus ancient and medieval history, counted as one subject; pyqAac is 0 until its set size is known. */
-var MISSION={from:"2026-12-15",to:"2027-03-24",pass:430,stretch:500,psir:100,geo:100,aac:50,mocks:5,pyqGeo:546,pyqAac:0};
+/* pyqGeo is the size of the geography PYQ set in use, 1995 to 2026: 546 questions. "aac" is art and culture plus ancient and medieval history, counted as one subject; pyqAac counts the sets received so far: ancient history 101 (UnlockIAS, 1995 to 2026). Add medieval and art and culture when known. */
+var MISSION={from:"2026-12-15",to:"2027-03-24",pass:430,stretch:500,psir:100,geo:100,aac:50,mocks:5,pyqGeo:546,pyqAac:101,pyqAacNote:"target so far covers ancient history only (101 questions, 1995 to 2026)"};
 var AAC={"Art and culture":1,"Ancient and medieval history":1};
 function paceAns(d){var P=[[0,0],[25,25],[50,100],[75,180],[100,250]];for(var i=1;i<P.length;i++)if(d<=P[i][0])return P[i-1][1]+(P[i][1]-P[i-1][1])*(d-P[i-1][0])/(P[i][0]-P[i-1][0]);return 250}
 function missionDay(){var n=diff(MISSION.from,today())+1,N=diff(MISSION.from,MISSION.to)+1;return {n:n,N:N,dn:Math.max(0,Math.min(N,n))}}
@@ -619,7 +619,7 @@ function renderMission(){
   function pill(v,e,u){if(!on)return "";return v>=e-0.05?'<span class="pill ok">On pace</span>':'<span class="pill low">Behind pace by '+(u?(e-v).toFixed(1)+" h":Math.ceil(e-v))+"</span>"}
   function row(name,val,target,scale,extra,mark){var w=Math.min(100,val/scale*100);
     return '<div class="mrow"><span>'+name+'</span><span class="bar" role="img" aria-label="'+esc(name+": "+val+" of "+target)+'"><i style="width:'+w+'%"></i>'+(mark?'<u style="left:'+mark+'%"></u>':"")+'</span><span class="v num"><b>'+val+"</b> of "+target+"</span>"+(extra?'<span class="sub">'+extra+"</span>":"")+"</div>"}
-  function pyq(name,x,target){var acc=x.att?'<span class="muted">'+Math.round(x.ok/x.att*100)+"% correct where you entered the count</span>":"";
+  function pyq(name,x,target,note){var acc=(note?'<span class="muted">'+note+"</span>":"")+x.att?'<span class="muted">'+Math.round(x.ok/x.att*100)+"% correct where you entered the count</span>":"";
     if(target)return row(name,x.n,target,target,pill(x.n,target*md.dn/md.N,0)+acc);
     return '<div class="mrow"><span>'+name+'</span><span class="muted">'+(acc||"target to be set from your question set")+'</span><span class="v num"><b>'+x.n+"</b> solved</span></div>"}
   $("mrows").innerHTML=
@@ -629,7 +629,7 @@ function renderMission(){
     row("Art, culture, ancient and medieval answers",a.aac,M.aac,M.aac)+
     row("All answers",tot,M.psir+M.geo+M.aac,M.psir+M.geo+M.aac,pill(tot,expA,0)+(a.none?'<span class="muted">'+a.none+" more have no subject and are not counted</span>":""))+
     row("Prelims mocks",mk,M.mocks,M.mocks)+
-    pyq("Geography Prelims PYQs",q.Geography,M.pyqGeo)+pyq("Art, culture, ancient and medieval Prelims PYQs",q.AAC,M.pyqAac);
+    pyq("Geography Prelims PYQs",q.Geography,M.pyqGeo)+pyq("Art, culture, ancient and medieval Prelims PYQs",q.AAC,M.pyqAac,M.pyqAacNote);
 }
 function renderAll(){fillSubj();renderPrac();renderHead();renderDay();renderWeek();renderHeat();renderBars();renderSubj();renderMission()}
 
