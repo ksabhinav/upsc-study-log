@@ -287,7 +287,7 @@ details.more>div{display:flex;flex-direction:column;gap:10px;padding-top:10px}
   <div class="mhead" id="mhead"></div>
   <div class="mgrid" id="mgrid" role="img" aria-label="One square for each of the 100 days, shaded by hours studied"></div>
   <div id="mrows"></div>
-  <p class="muted" style="margin:0;max-width:70ch">Geography, and art and culture with ancient and medieval history, to Mains and Prelims level, with PSIR 1B, Indian polity and governance. Art and culture and ancient and medieval history count together as one subject, and so do PSIR 1B, polity and governance. Answers and Prelims questions count from Practice entries that have a subject. The PYQ targets are the full sets from 1995 to 2026: 546 in geography, and 101 in ancient history so far for art, culture, ancient and medieval. A Prelims mock counts when you log a session with the activity Test.</p>
+  <p class="muted" style="margin:0;max-width:70ch">Geography, and art and culture with ancient and medieval history, to Mains and Prelims level, with PSIR 1B, Indian polity and governance. Art and culture and ancient and medieval history count together as one subject, and so do PSIR 1B, polity and governance. Answers and Prelims questions count from Practice entries that have a subject. The PYQ targets are the full sets from 1995 to 2026: 546 in geography, and 193 so far for art, culture, ancient and medieval (101 ancient, 92 medieval; art and culture still to add). A Prelims mock counts when you log a session with the activity Test.</p>
 </section>
 
 <section class="strip" id="tiles" data-view="progress" hidden aria-label="Running totals"></section>
@@ -596,8 +596,8 @@ function renderPrac(){
     "<tr><td>Prelims accuracy <span class='muted'>where you entered the correct count</span></td>"+cols.map(function(c){return "<td class='r num'>"+acc(c[1])+"</td>"}).join("")+"</tr></tbody>";
 }
 /* ---------- the 100-day mission ---------- */
-/* pyqGeo is the size of the geography PYQ set in use, 1995 to 2026: 546 questions. "aac" is art and culture plus ancient and medieval history, counted as one subject; pyqAac counts the sets received so far: ancient history 101 (UnlockIAS, 1995 to 2026). Add medieval and art and culture when known. */
-var MISSION={from:"2026-12-15",to:"2027-03-24",pass:430,stretch:500,pol:100,geo:100,aac:50,mocks:5,pyqGeo:546,pyqAac:101,pyqAacNote:"target so far covers ancient history only (101 questions, 1995 to 2026)"};
+/* pyqGeo is the size of the geography PYQ set in use, 1995 to 2026: 546 questions. "aac" is art and culture plus ancient and medieval history, counted as one subject; pyqAac counts the sets received so far (UnlockIAS): ancient history 101 (1995 to 2026) and medieval history 92 (1995 to 2025). Add art and culture when known. */
+var MISSION={from:"2026-12-15",to:"2027-03-24",pass:430,stretch:500,pol:100,geo:100,aac:50,mocks:5,pyqGeo:546,pyqAac:193,pyqAacNote:"target so far is ancient 101 + medieval 92; art and culture not yet added"};
 var AAC={"Art and culture":1,"Ancient and medieval history":1},POL={"PSIR 1B":1,"Polity":1,"Governance":1};
 function paceAns(d){var P=[[0,0],[25,25],[50,100],[75,180],[100,250]];for(var i=1;i<P.length;i++)if(d<=P[i][0])return P[i-1][1]+(P[i][1]-P[i-1][1])*(d-P[i-1][0])/(P[i][0]-P[i-1][0]);return 250}
 function missionDay(){var n=diff(MISSION.from,today())+1,N=diff(MISSION.from,MISSION.to)+1;return {n:n,N:N,dn:Math.max(0,Math.min(N,n))}}
