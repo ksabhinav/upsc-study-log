@@ -293,7 +293,7 @@ details.more>div{display:flex;flex-direction:column;gap:10px;padding-top:10px}
   <div class="mtop"><div class="mhead" id="mhead"></div><aside class="sticky" id="mnote" aria-label="Mission targets"></aside></div>
   <div class="mgrid" id="mgrid" role="img" aria-label="One square for each of the 100 days, shaded by hours studied"></div>
   <div id="mrows"></div>
-  <p class="muted" style="margin:0;max-width:70ch">Geography, and history (ancient, medieval and modern) with art and culture, to Mains and Prelims level, with PSIR 1B, Indian polity and governance. Ancient and medieval history, modern history, and art and culture count together as one subject, and so do polity and governance. Mains answer targets: PSIR 1B 80, polity and governance 40, geography 100, history, art and culture 50. Answers and Prelims questions count from Practice entries that have a subject. The PYQ targets are the full sets from 1995 to 2026: 546 in geography, and 413 so far for history, art and culture (101 ancient, 92 medieval, 220 art and culture; modern history still to add). A Prelims mock counts when you log a session with the activity Test.</p>
+  <p class="muted" style="margin:0;max-width:70ch">Geography, and history (ancient, medieval and modern) with art and culture, to Mains and Prelims level, with PSIR 1B, Indian polity and governance. Ancient and medieval history, modern history, and art and culture count together as one subject, and so do polity and governance. Mains answer targets: PSIR 1B 80, polity and governance 40, geography 100, history, art and culture 50. Answers and Prelims questions count from Practice entries that have a subject. The PYQ targets are the full sets from 1995 to 2026: 546 in geography, and 734 for history, art and culture (101 ancient, 92 medieval, 321 modern, 220 art and culture). A Prelims mock counts when you log a session with the activity Test.</p>
 </section>
 
 <section class="strip" id="tiles" data-view="progress" hidden aria-label="Running totals"></section>
@@ -602,8 +602,8 @@ function renderPrac(){
     "<tr><td>Prelims accuracy <span class='muted'>where you entered the correct count</span></td>"+cols.map(function(c){return "<td class='r num'>"+acc(c[1])+"</td>"}).join("")+"</tr></tbody>";
 }
 /* ---------- the 100-day mission ---------- */
-/* pyqGeo is the size of the geography PYQ set in use, 1995 to 2026: 546 questions. "aac" is art and culture plus ancient, medieval and modern history, counted as one subject; pyqAac is the sum of the UnlockIAS sets: ancient history 101 (1995 to 2026), medieval history 92 (1995 to 2025) and art and culture 220 (1995 to 2026). Modern history still to add. */
-var MISSION={from:"2026-12-15",to:"2027-03-24",pass:430,stretch:500,psir1b:80,pol:40,geo:100,aac:50,mocks:5,pyqGeo:546,pyqAac:413,pyqAacNote:"ancient 101, medieval 92, art and culture 220; modern history set not yet added"};
+/* pyqGeo is the size of the geography PYQ set in use, 1995 to 2026: 546 questions. "aac" is art and culture plus ancient, medieval and modern history, counted as one subject; pyqAac is the sum of the UnlockIAS sets: ancient history 101 (1995 to 2026), medieval history 92 (1995 to 2025) and art and culture 220 (1995 to 2026) and modern history 321 (1995 to 2026). */
+var MISSION={from:"2026-12-15",to:"2027-03-24",pass:430,stretch:500,psir1b:80,pol:40,geo:100,aac:50,mocks:5,pyqGeo:546,pyqAac:734,pyqAacNote:"ancient 101, medieval 92, modern 321, art and culture 220"};
 var AAC={"Art and culture":1,"Ancient and medieval history":1,"Modern history":1},POL={"Polity":1,"Governance":1};
 function paceAns(d){var P=[[0,0],[25,25],[50,100],[75,180],[100,250]];for(var i=1;i<P.length;i++)if(d<=P[i][0])return (P[i-1][1]+(P[i][1]-P[i-1][1])*(d-P[i-1][0])/(P[i][0]-P[i-1][0]))*ansTotal()/250;return ansTotal()}
 function ansTotal(){var M=MISSION;return M.psir1b+M.pol+M.geo+M.aac}
@@ -622,7 +622,7 @@ function renderMission(){
     "<li><i>"+M.geo+"</i> answers: geography</li>"+
     "<li><i>"+M.aac+"</i> answers: history, art and culture</li>"+
     "<li><i>"+M.pyqGeo+"</i> PYQs: geography</li>"+
-    "<li><i>"+M.pyqAac+"</i> PYQs: history, art and culture<br><small style='display:inline;font-size:16px'>(modern not yet added)</small></li>"+
+    "<li><i>"+M.pyqAac+"</i> PYQs: history, art and culture</li>"+
     "<li><i>"+M.mocks+"</i> Prelims mocks</li></ul><small>"+nice(M.from)+" to "+nice(M.to)+"</small>";
   var hd=$("mhead");
   if(md.n<1)hd.innerHTML="<b>Starts "+(md.n===0?"tomorrow":"on "+nice(M.from))+"</b><span class='muted'>"+nice(M.from,true)+"</span>";
