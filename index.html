@@ -289,7 +289,7 @@ details.more>div{display:flex;flex-direction:column;gap:10px;padding-top:10px}
 @media (max-width:560px){.mrow{grid-template-columns:minmax(0,1fr) auto}.mrow .bar{grid-column:1/-1;grid-row:2}.mrow .sub{grid-column:1/-1}}
 </style>
 <section class="plain" data-view="mission" hidden>
-  <h2>100-day mission <small>15 Dec 2026 to 24 Mar 2027</small></h2>
+  <h2>100-day mission <small>20 Dec 2026 to 29 Mar 2027</small></h2>
   <div class="mtop"><div class="mhead" id="mhead"></div><aside class="sticky" id="mnote" aria-label="Mission targets"></aside></div>
   <div class="mgrid" id="mgrid" role="img" aria-label="One square for each of the 100 days, shaded by hours studied"></div>
   <div id="mrows"></div>
@@ -603,7 +603,7 @@ function renderPrac(){
 }
 /* ---------- the 100-day mission ---------- */
 /* pyqGeo is the size of the geography PYQ set in use, 1995 to 2026: 546 questions. "aac" is art and culture plus ancient, medieval and modern history, counted as one subject; pyqAac is the sum of the UnlockIAS sets: ancient history 101 (1995 to 2026), medieval history 92 (1995 to 2025) and art and culture 220 (1995 to 2026) and modern history 321 (1995 to 2026). */
-var MISSION={from:"2026-12-15",to:"2027-03-24",pass:430,stretch:500,psir1b:80,pol:40,geo:100,aac:50,mocks:5,pyqGeo:546,pyqAac:734,pyqAacNote:"ancient 101, medieval 92, modern 321, art and culture 220"};
+var MISSION={from:"2026-12-20",to:"2027-03-29",pass:430,stretch:500,psir1b:80,pol:40,geo:100,aac:50,mocks:5,pyqGeo:546,pyqAac:734,pyqAacNote:"ancient 101, medieval 92, modern 321, art and culture 220"};
 var AAC={"Art and culture":1,"Ancient and medieval history":1,"Modern history":1},POL={"Polity":1,"Governance":1};
 function paceAns(d){var P=[[0,0],[25,25],[50,100],[75,180],[100,250]];for(var i=1;i<P.length;i++)if(d<=P[i][0])return (P[i-1][1]+(P[i][1]-P[i-1][1])*(d-P[i-1][0])/(P[i][0]-P[i-1][0]))*ansTotal()/250;return ansTotal()}
 function ansTotal(){var M=MISSION;return M.psir1b+M.pol+M.geo+M.aac}
