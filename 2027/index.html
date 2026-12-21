@@ -87,13 +87,23 @@ section.blk{margin:28px 0 0}
 .row .v span{color:var(--mute)}
 .bar{position:relative;height:4px;background:var(--rule);border-radius:2px}
 .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--ink);border-radius:2px;max-width:100%}
-.bar u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--blue);border-radius:1px}
+.bar u{position:absolute;top:-5px;bottom:-5px;width:2px;margin-left:-1px;background:var(--blue);border-radius:1px;box-shadow:0 0 0 2px var(--paper)}
 .row .n{font-size:13px;color:var(--mute)}
 .row .n.w{color:var(--warn)}
 .goal{padding:14px 0 6px;border-bottom:1px solid var(--line)}
 .goal h3{margin:0;font:500 18px var(--serif);display:flex;gap:8px;align-items:baseline}
 .goal h3 .ok{font:500 12px var(--ui);color:var(--blue);letter-spacing:.04em;text-transform:uppercase}
 .goal .row{border-bottom:0;padding:8px 0}
+.row .n.ok{color:var(--ink2)}
+.later{border-bottom:1px solid var(--rule)}
+.later>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:12px 0;min-height:44px}
+.later>summary::-webkit-details-marker{display:none}
+.later>summary b{font:500 16px var(--serif)}
+.later>summary span{font-size:13px;color:var(--mute);text-align:right}
+.later>summary span.w{color:var(--warn)}
+.later[open]>summary{border-bottom:1px solid var(--rule)}
+.later .goal{border-bottom:0;padding-top:4px}
+.subh{margin:18px 0 0;font:500 13px var(--ui);color:var(--mute)}
 .chap summary{cursor:pointer;font-size:14px;color:var(--blue);padding:12px 0;min-height:44px;list-style:none}
 .chap summary::-webkit-details-marker{display:none}
 .chap summary::before{content:"+ "}.chap[open] summary::before{content:"– "}
@@ -227,7 +237,7 @@ button:not(:disabled):active,summary:active,.bh a:active{opacity:.6}
     <div class="mh" id="mrange"></div>
     <h1 class="mtitle">The mission</h1>
     <div class="mh" id="mday" style="margin-top:4px"></div>
-    <div class="strip" id="mstrip" aria-hidden="true" style="margin-top:14px"></div>
+    
     <div id="mgroups"></div>
     <p class="mh" style="margin-top:22px">On Body lines the blue tick marks where today should be. Body numbers come from Fifty-Six, which you log in chat.</p>
   </main>
@@ -461,7 +471,6 @@ function renderMission(){
   var bp=pf(M.from,M.to);on=bp.on;
   $("mrange").textContent=nice(M.from)+" to "+nice(M.to);
   $("mday").textContent=n<1?(n===0?"Starts tomorrow":"Starts in "+(1-n)+" days"):n>N?"Complete":"Day "+n+" of "+N+", "+(N-n)+" to go after today"+(t<=EASY.to?". Easy start till "+nice(EASY.to)+": no pace lines yet":"");
-  $("mstrip").innerHTML=stripHTML(false,false);
   var h=0,a={psir1b:0,pol:0,geo:0,aac:0,other:0},q={geo:{n:0,att:0,ok:0},aac:{n:0,att:0,ok:0},pol:{n:0,att:0,ok:0}},mk=0,om=0,od=0;
   for(var d=M.from;d<=end;d=add(d,1)){var x=day(d);h+=study(d);var o=office(d);if(o){om+=o;od++}
     (x.sessions||[]).forEach(function(s){if(s.kind==="Test")mk++});
@@ -470,10 +479,14 @@ function renderMission(){
       if(p.type==="mcq"){var k=sj==="Geography"?"geo":AAC[sj]?"aac":POL[sj]?"pol":null;if(k){q[k].n+=c;if(p.ok!=null){q[k].att+=c;q[k].ok+=+p.ok||0}}return}
       if(sj==="PSIR 1B")a.psir1b+=c;else if(POL[sj])a.pol+=c;else if(sj==="Geography")a.geo+=c;else if(AAC[sj])a.aac+=c;else a.other+=c})}
   h=h/60;
-  function row(name,val,of,pct,pace,note,warn){return '<div class="row"><div class="a"><span>'+name+'</span><span class="v"><b>'+val+"</b> <span>"+of+"</span></span></div>"+
+  function row(name,val,of,pct,pace,note,warn,good){return '<div class="row"><div class="a"><span>'+name+'</span><span class="v"><b>'+val+"</b> <span>"+of+"</span></span></div>"+
     (pct!=null?'<div class="bar" role="img" aria-label="'+esc(name+": "+val+" "+of)+'"><i style="width:'+Math.max(0,Math.min(100,pct))+'%"></i>'+(on&&pace!=null?'<u style="left:'+Math.max(0,Math.min(100,pace))+'%"></u>':"")+"</div>":"")+
-    (note?'<span class="n'+(warn?" w":"")+'">'+note+"</span>":"")+"</div>"}
-  function cnt(name,v,target,f,unit){var exp=target*f,behind=on&&v<exp-0.05;return row(name,f1(v,unit?1:0),"of "+target+(unit||""),v/target*100,f*100,behind?f1(exp-v,unit?1:0)+(unit||"")+" behind the line":"",behind)}
+    (note?'<span class="n'+(warn?" w":good?" ok":"")+'">'+note+"</span>":"")+"</div>"}
+  /* where a count stands against the pace line: behind (warn), ahead, or on pace */
+  function paceNote(v,exp,of,unit){if(v>=of)return {t:"done",w:false};var dp=unit?1:0,d=v-exp,r=Math.pow(10,dp);
+    if(d<=-0.5/r)return {t:(dp?f1(-d,1):Math.ceil(-d-1e-9))+(unit||"")+" behind the line",w:true};
+    if(d>=1/r)return {t:"ahead by "+(dp?f1(d,1):Math.floor(d+1e-9))+(unit||""),w:false};return {t:"on pace",w:false}}
+  function cnt(name,v,target,f,unit){var st=on?paceNote(v,target*f,target,unit):null;return row(name,f1(v,unit?1:0),"of "+target+(unit||""),v/target*100,f*100,st?st.t:"",st&&st.w,st&&!st.w)}
   function pyq(name,x,target){var acc=x.att?Math.round(x.ok/x.att*100)+"% right where you entered it":"";
     if(!target)return row(name,f1(x.n),"solved",null,null,acc);var exp=target*frac,behind=on&&x.n<exp-0.05;
     return row(name,f1(x.n),"of "+f1(target),x.n/target*100,frac*100,[behind?Math.ceil(exp-x.n)+" behind the line":"",acc].filter(Boolean).join(" · "),behind)}
@@ -482,18 +495,24 @@ function renderMission(){
   function pq(name,x){return c(name,x.n,"solved",x.att?Math.round(x.ok/x.att*100)+"% right where you entered it":"")}
   /* newspaper: every day */
   var nEnd=t<M.to?t:M.to,nd=0,nn=0,miss=[];for(var d=M.from;d<=nEnd;d=add(d,1)){nn++;if(sessOf(d).some(function(x){return x.subject==="Newspaper"}))nd++;else if(d<t&&d>EASY.to)miss.push(d)}
-  var gh='<section class="grp"><h2>Targets</h2>'+
+  var gh='<section class="grp"><h2>Targets</h2><p class="mh" style="margin:6px 0 0">Chapters count when ticked. Answers count from '+nice(M.from)+' to each deadline.</p>'+
     '<div class="goal"><h3>Newspaper every day</h3>'+row("Days read",nd,nn?"of "+nn:"",null,null,miss.length?miss.length+(miss.length===1?" day":" days")+" missed"+(miss.length<=4?": "+miss.map(function(x){return nice(x)}).join(", "):", last "+nice(miss[miss.length-1])):"",miss.length>0)+"</div>";
-  var by="";
+  var now=[],soon=[],past=[];
   GOALS.forEach(function(g,gi){var gn=diff(g.from,g.to)+1,gd=Math.max(0,Math.min(gn,diff(g.from,t)+1)),pp=pf(g.from,g.to),gon=pp.on,gf=pp.f,gend=t<g.to?t:g.to,an=0;
     if(g.ans)for(var d=M.from;d<=gend;d=add(d,1))(day(d).practice||[]).forEach(function(p){if(p.type==="ans"&&g.subj.indexOf(p.subject)>=0)an+=+p.n||0});
     var tl=g.topics.filter(function(id){return topics[id]}),dn_=tl.filter(function(id){return topics[id].read}).length,T=tl.length||g.topics.length;
-    function bar(v,of,lbl){var exp=of*gf,behind=gon&&v<exp-0.05,late=t>g.to&&v<of;return '<div class="row"><div class="a"><span>'+lbl+'</span><span class="v"><b>'+v+"</b> <span>of "+of+"</span></span></div>"+
-      '<div class="bar" role="img" aria-label="'+esc(g.name+", "+lbl+": "+v+" of "+of)+'"><i style="width:'+Math.min(100,v/of*100)+'%"></i>'+(gon?'<u style="left:'+gf*100+'%"></u>':"")+"</div>"+(behind?'<span class="n w">'+Math.ceil(exp-v)+" behind the line</span>":late?'<span class="n w">'+(of-v)+" short at the deadline</span>":"")+"</div>"}
+    function bar(v,of,lbl){var exp=of*gf,late=t>g.to&&v<of,st=gon?paceNote(v,exp,of,""):null;return '<div class="row"><div class="a"><span>'+lbl+'</span><span class="v"><b>'+v+"</b> <span>of "+of+"</span></span></div>"+
+      '<div class="bar" role="img" aria-label="'+esc(g.name+", "+lbl+": "+v+" of "+of+(st?", "+st.t:""))+'"><i style="width:'+Math.min(100,v/of*100)+'%"></i>'+(gon?'<u style="left:'+gf*100+'%"></u>':"")+"</div>"+(st?'<span class="n '+(st.w?"w":"ok")+'">'+st.t+"</span>":late?'<span class="n w">'+(of-v)+" short at the deadline</span>":"")+"</div>"}
     var when=t<g.from?"from "+nice(g.from)+" to "+nice(g.to):t>g.to?"ended "+nice(g.to):"by "+nice(g.to)+", "+(diff(t,g.to))+(diff(t,g.to)===1?" day":" days")+" left";
-    gh+='<div class="goal"><h3>'+esc(g.name)+(T&&dn_===T?' <span class="ok">Done</span>':"")+'</h3><p class="mh" style="margin:2px 0 0">'+when+"</p>"+bar(dn_,T,g.unit||"Chapters done")+(g.ans?bar(an,g.ans,"Answers written"):"")+
+    var full='<div class="goal">'+(t>=g.from&&t<=g.to?'<h3>'+esc(g.name)+(T&&dn_===T?' <span class="ok">Done</span>':"")+'</h3><p class="mh" style="margin:2px 0 0">'+when+"</p>":"")+bar(dn_,T,g.unit||"Chapters done")+(g.ans?bar(an,g.ans,"Answers written"):"")+
       '<details class="chap"'+(openGoal[gi]?" open":"")+' data-g="'+gi+'"><summary>Tick '+(g.unit?"magazines":"chapters")+"</summary>"+
-      (topicsReady?tl.map(function(id){var x=topics[id];return '<label class="tk"><input type="checkbox" data-topic="'+esc(id)+'"'+(x.read?" checked":"")+(ok()?"":" disabled")+"><span>"+esc(x.name)+"</span></label>"}).join("")||'<p class="mh">Not found.</p>':'<p class="mh">Loading…</p>')+"</details></div>"});
+      (topicsReady?tl.map(function(id){var x=topics[id];return '<label class="tk"><input type="checkbox" data-topic="'+esc(id)+'"'+(x.read?" checked":"")+(ok()?"":" disabled")+"><span>"+esc(x.name)+"</span></label>"}).join("")||'<p class="mh">Not found.</p>':'<p class="mh">Loading…</p>')+"</details></div>";
+    var unitW=(g.unit||"chapters").toLowerCase().replace(" done","");
+    if(t>=g.from&&t<=g.to)now.push([g.to,full]);
+    else if(t<g.from)soon.push([g.from,'<details class="later" data-l="'+gi+'"'+(openLater[gi]?" open":"")+'><summary><b>'+esc(g.name)+'</b><span>'+nice(g.from)+" to "+nice(g.to)+"<br>"+T+" "+unitW+(g.ans?", "+g.ans+" answers":"")+(dn_||an?" · "+dn_+(g.ans?"/"+an:"")+" so far":"")+"</span></summary>"+full+"</details>"]);
+    else {var okDone=dn_>=T&&(!g.ans||an>=g.ans);past.push([g.to,'<details class="later" data-l="'+gi+'"'+(openLater[gi]?" open":"")+'><summary><b>'+esc(g.name)+'</b><span'+(okDone?"":' class="w"')+'>ended '+nice(g.to)+"<br>"+dn_+"/"+T+" "+unitW+(g.ans?", "+an+"/"+g.ans+" answers":"")+"</span></summary>"+full+"</details>"])}});
+  function srt(l){return l.sort(function(x,y){return x[0]<y[0]?-1:x[0]>y[0]?1:0}).map(function(x){return x[1]}).join("")}
+  gh+=srt(now)+(soon.length?'<p class="subh">Coming up</p>'+srt(soon):"")+(past.length?'<p class="subh">Ended</p>'+srt(past):"");
   gh+="</section>";
   var S=gh+'<section class="grp"><h2>Study</h2>'+
     c("Hours",h,"h",dn?f1(h/dn,1)+" h a day on average":"")+
@@ -507,7 +526,7 @@ function renderMission(){
     var avg=function(l){return l.length?l.reduce(function(p,c){return p+c},0)/l.length:null};
     if(ws.length){var s0=ws[0],last=ws[ws.length-1],a7=avg(ws.filter(function(w){return w[0]>add(last[0],-7)}).map(function(w){return w[1]})),tot=s0[1]-FITT.weight,wa=s0[0]>ps0?s0[0]:ps0,span=diff(wa,M.to),
       exp=span>0?s0[1]-tot*Math.max(0,Math.min(span,diff(wa,t)))/span:s0[1],ahead=easy||a7<=exp+0.05,mark=tot>0?(s0[1]-exp)/tot*100:0;
-      B+=row("Weight, 7-day average",f1(a7,2),"to "+FITT.weight+" kg",tot>0?(s0[1]-a7)/tot*100:0,on?mark:null,(ahead?"":f1(a7-exp,2)+" kg above the line · ")+"started "+f1(s0[1],2)+" on "+nice(s0[0]),!ahead)}
+      B+=row("Weight, 7-day average",f1(a7,2),"to "+FITT.weight+" kg",tot>0?(s0[1]-a7)/tot*100:0,on?mark:null,(easy?"":ahead?(exp-a7>=0.05?f1(exp-a7,2)+" kg below the line · ":"on pace · "):f1(a7-exp,2)+" kg above the line · ")+"started "+f1(s0[1],2)+" on "+nice(s0[0]),!ahead)}
     else B+=row("Weight","–","to "+FITT.weight+" kg",null,null,"The first weigh-in from "+nice(M.from)+" sets the start");
     B+=cnt("Running",run,FITT.run,bp.f," km");
     var ca=avg(cs),pa=avg(ps);
@@ -794,8 +813,8 @@ function refresh(){if(!db)return;var from=db;from.load().then(function(rows){if(
 function loadTopics(again){if(!db)return;var from=db;from.topics().then(function(rows){if(db!==from)return;
   var need=MAGS.filter(function(m){return !rows.some(function(r){return r.id===m[0]})});if(need.length&&!again){from.ensure(need).then(function(){loadTopics(true)},function(){});}var n={};rows.forEach(function(x){n[x.id]=x});
   Object.keys(tickBusy).forEach(function(id){if(n[id])n[id].read=tickBusy[id]});topics=n;topicsReady=true;render()},function(){})}
-var tickBusy={},openGoal={};
-$("mgroups").addEventListener("toggle",function(e){var dl=e.target;if(dl.dataset&&dl.dataset.g!=null)openGoal[dl.dataset.g]=dl.open},true);
+var tickBusy={},openGoal={},openLater={};
+$("mgroups").addEventListener("toggle",function(e){var dl=e.target;if(!dl.dataset)return;if(dl.dataset.g!=null)openGoal[dl.dataset.g]=dl.open;if(dl.dataset.l!=null)openLater[dl.dataset.l]=dl.open},true);
 $("mgroups").addEventListener("change",function(e){var c=e.target,id=c.dataset&&c.dataset.topic;if(!id||!topics[id]||!ok())return;var v=c.checked,from=db;
   topics[id].read=v;tickBusy[id]=v;render();
   from.tick(id,v).then(function(){if(tickBusy[id]===v)delete tickBusy[id]},function(){if(tickBusy[id]===v){delete tickBusy[id];if(topics[id])topics[id].read=!v}banner("That tick couldn’t be saved. Check your connection and try again.");render()})});
