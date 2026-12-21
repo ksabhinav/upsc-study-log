@@ -52,7 +52,12 @@ h1 small{font-size:24px;color:var(--mute);font-weight:400}
 .qlinks{display:flex;justify-content:space-between;margin:2px 0 0}
 .qlinks .lnk{min-height:44px;padding:0 2px;border:0;background:none;font-size:15px;color:var(--ink2);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
 .qlinks .lnk:disabled{color:var(--mute);text-decoration:none}
-.qlinks.q3{margin-top:6px}
+.qlinks.q3{margin-top:6px;flex-wrap:wrap;column-gap:14px}
+.uday{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;width:100%;padding:10px 0;min-height:52px;border-bottom:1px solid var(--rule);cursor:pointer}
+.uday:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.uday .a{display:flex;justify-content:space-between;gap:10px}
+.uday b{font:500 16px var(--serif)}
+.uday .s{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
 .task{display:flex;align-items:center;gap:2px;border-bottom:1px solid var(--rule);min-height:52px}
 .task input[type=checkbox]{width:22px;height:22px;margin:11px 10px 11px 0;accent-color:var(--ink);flex:none}
 .tb{all:unset;box-sizing:border-box;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:8px 0;min-height:44px;cursor:pointer;border-radius:6px}
@@ -255,7 +260,7 @@ button:not(:disabled):active,summary:active,.bh a:active{opacity:.6}
       <div class="bh"><h2 id="h-plan">Plan</h2><span class="t" id="plant"></span></div>
       <div id="planl"></div>
       <form class="qadd" id="qadd" autocomplete="off"><input class="inp" id="qadd-t" maxlength="300" placeholder="Add a task" aria-label="Add a task for this day"><button type="submit" aria-label="Add">+</button></form>
-      <div class="qlinks q3"><button class="lnk" id="planbtn">Plan my day</button><button class="lnk" id="inboxbtn">Inbox</button><button class="lnk" id="closebtn">Close the day</button></div>
+      <div class="qlinks q3"><button class="lnk" id="planbtn">Plan my day</button><button class="lnk" id="inboxbtn">Inbox</button><button class="lnk" id="upbtn">Upcoming</button><button class="lnk" id="closebtn">Close the day</button></div>
     </section>
 
     <section class="blk" aria-labelledby="h-study">
@@ -351,6 +356,11 @@ button:not(:disabled):active,summary:active,.bh a:active{opacity:.6}
   <div class="grow"></div>
   <button class="big" id="tk-save">Save</button>
   <button class="ghost danger" id="tk-del" hidden>Delete</button>
+</div></section>
+
+<section class="sheet" id="s-up" role="dialog" aria-modal="true" aria-labelledby="up-h" hidden><div class="in">
+  <div class="hd"><div><h2 id="up-h">Upcoming</h2><div class="sub">The next 14 days. Tap a day to plan it.</div></div><button class="icon" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="up-l"></div>
 </div></section>
 
 <section class="sheet" id="s-inbox" role="dialog" aria-modal="true" aria-labelledby="ib-h" hidden><div class="in">
@@ -539,8 +549,8 @@ function stripHTML(selected,clickable){var t=today(),h="";for(var i=0;i<N;i++){v
   return h}
 function renderToday(){
   var t=today(),n=mday(sel);
-  $("dlabel").textContent=sel===t?nice(sel,{weekday:"long",day:"numeric",month:"long"}):nice(sel,{weekday:"short",day:"numeric",month:"short"})+(sel===add(t,-1)?" (yesterday)":"");
-  $("dnext").disabled=sel>=t;
+  $("dlabel").textContent=sel===t?nice(sel,{weekday:"long",day:"numeric",month:"long"}):nice(sel,{weekday:"short",day:"numeric",month:"short"})+(sel===add(t,-1)?" (yesterday)":sel===add(t,1)?" (tomorrow)":"");
+  $("dnext").disabled=sel>=add(t,AHEAD);var fut=sel>t;$("h-study").closest("section").hidden=fut;$("logbtn").hidden=fut;$("shareday").hidden=fut;$("closebtn").hidden=fut;
   $("dayh").innerHTML=n<1?(n===0?"Starts tomorrow":"Starts in "+(1-n)+" days"):n>N?"After the 100 days":"Day "+n+" <small>of "+N+"</small>";
   var ss=sessOf(sel),st=ss.filter(function(s){return grp(s)!=="WORK"}),of=ss.filter(function(s){return grp(s)==="WORK"});
   $("studyt").textContent=dur(study(sel));$("officet").textContent=dur(office(sel));
@@ -647,7 +657,7 @@ function parseFit(txt){var L=txt.replace(/\r/g,"").split("\n").filter(function(x
 function loadFit(){fetch(FIT_URL+"?"+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){fit=parseFit(t);fitState="ok";render()}).catch(function(){if(fitState!=="ok")fitState="err";render()})}
 
 var WIDE=window.matchMedia("(min-width: 900px)");
-function render(){if(openSheet==="s-plan")drawPlan();else if(openSheet==="s-inbox")drawInbox();else if(openSheet==="s-close")drawClose();if(tab==="today")renderToday();else if(tab==="review")renderReview();else if(tab==="mission")renderMission();fabDraw()}
+function render(){if(openSheet==="s-plan")drawPlan();else if(openSheet==="s-up")drawUp();else if(openSheet==="s-inbox")drawInbox();else if(openSheet==="s-close")drawClose();if(tab==="today")renderToday();else if(tab==="review")renderReview();else if(tab==="mission")renderMission();fabDraw()}
 
 /* ---------- navigation ---------- */
 function setTab(t){tab=t;["today","review","mission"].forEach(function(v){$("v-"+v).hidden=t!==v});
@@ -665,7 +675,8 @@ document.addEventListener("keydown",function(e){if(e.metaKey||e.ctrlKey||e.altKe
   var k=e.key;if(k==="s"||k==="S"){e.preventDefault();$("startbtn").click()}else if((k==="l"||k==="L")&&!$("logbtn").disabled){e.preventDefault();$("logbtn").click()}
   else if(k==="ArrowLeft"&&tab==="today"){e.preventDefault();go(add(sel,-1))}else if(k==="ArrowRight"&&tab==="today"){e.preventDefault();go(add(sel,1))}else if(k==="t"||k==="T"){go(today())}});
 document.querySelector(".tabs").onclick=function(e){var b=e.target.closest("button");if(b)setTab(b.dataset.tab)};
-function go(d){if(d>today())return;sel=d;renderToday()}
+var AHEAD=90;
+function go(d){if(d>add(today(),AHEAD))return;sel=d;renderToday()}
 $("dprev").onclick=function(){go(add(sel,-1))};$("dnext").onclick=function(){go(add(sel,1))};
 
 $("dlabel").onclick=function(){go(today())};
@@ -990,7 +1001,7 @@ function taskRow(t,A){var a=A[t.id]||0,b=[],lab=t.lane==="office"?"Office":(t.su
 function renderPlan(){var L=dayTasks(sel),A=actual(),est=L.reduce(function(s,t){return s+(+t.est||0)},0),lo=sel===today()?leftover(sel).length:0;
   $("plant").textContent=est?dur(est)+" planned":"";
   $("planl").innerHTML=L.map(function(t){return taskRow(t,A)}).join("")+(lo?'<button type="button" class="lnk3" id="lefto">'+lo+(lo===1?" task":" tasks")+" left from earlier</button>":"")+(!L.length&&!lo?'<div class="empty">'+(tasksReady||!user?"Nothing planned.":"Loading…")+"</div>":"");
-  $("qadd-t").disabled=!user;$("planbtn").disabled=!user;$("inboxbtn").disabled=!user;$("closebtn").disabled=!user;
+  $("qadd-t").disabled=!user;$("planbtn").disabled=!user;$("upbtn").disabled=!user;$("inboxbtn").disabled=!user;$("closebtn").disabled=!user;
   var ni=inboxTasks().length;$("inboxbtn").textContent="Inbox"+(ni?" ("+ni+")":"");
   var g=$("gcalbtn");g.hidden=!user;g.textContent=gcal.on?(gcal.sure?"Tap again to disconnect":"Google Calendar: on"):"Connect Google Calendar"}
 function playTask(id){var t=tasks[id];if(!t)return;if(tm){showTimer();return}var s=t.lane==="office"?"Office work":t.subject,len=t.est&&t.est<=180?t.est:0;
@@ -1002,7 +1013,12 @@ function onTaskDone(e){var c=e.target,id=c.dataset&&c.dataset.done;if(!id||!task
 $("v-today").addEventListener("click",onTaskClick);$("v-today").addEventListener("change",onTaskDone);
 function quickAdd(form,inp,d){form.addEventListener("submit",function(e){e.preventDefault();var v=inp.value.trim();if(!v||!user)return;tput(newTask(v,typeof d==="function"?d():d));inp.value="";try{inp.focus({preventScroll:true})}catch(x){}})}
 quickAdd($("qadd"),$("qadd-t"),function(){return sel});
-$("planbtn").onclick=function(){openPlan()};$("inboxbtn").onclick=function(){showSheet("s-inbox");drawInbox()};$("closebtn").onclick=function(){openClose()};
+$("planbtn").onclick=function(){openPlan()};$("upbtn").onclick=function(){showSheet("s-up");drawUp()};
+function drawUp(){var t=today(),h="";for(var i=0;i<14;i++){var d=add(t,i),L=dayTasks(d),open=L.filter(function(x){return !x.done}),est=open.reduce(function(s,x){return s+(+x.est||0)},0);
+    h+='<button type="button" class="uday" data-go="'+d+'"><span class="a"><b>'+(i===0?"Today":i===1?"Tomorrow":nice(d,{weekday:"short",day:"numeric",month:"short"}))+'</b><span class="s">'+(open.length?open.length+(open.length===1?" task":" tasks")+(est?" · "+dur(est):""):"nothing planned")+"</span></span>"+
+      (open.length?'<span class="s">'+open.slice(0,4).map(function(x){return (x.start_min!=null?hm(x.start_min)+" ":"")+esc(x.title)}).join(" · ")+(open.length>4?" · …":"")+"</span>":"")+"</button>"}
+  $("up-l").innerHTML=h}
+$("up-l").onclick=function(e){var b=e.target.closest("[data-go]");if(!b)return;showSheet(null);setTab("today");go(b.dataset.go)};$("inboxbtn").onclick=function(){showSheet("s-inbox");drawInbox()};$("closebtn").onclick=function(){openClose()};
 $("gcalbtn").onclick=function(){if(!gcal.on){gconnect();return}if(!gcal.sure){gcal.sure=true;renderPlan();setTimeout(function(){gcal.sure=false;renderPlan()},4000);return}
   gcal.sure=false;gcall({op:"disconnect"}).then(function(){gcal.on=false;render();toast("Google Calendar disconnected. Events already there stay.")},function(){banner("Couldn’t disconnect. Try again.")})};
 
@@ -1041,11 +1057,11 @@ $("s-inbox").addEventListener("click",function(e){var b=e.target.closest("[data-
 /* Plan my day: what's left from earlier, the Inbox, then times and estimates for the day */
 function openPlan(){showSheet("s-plan");drawPlan()}
 function estOpts(v){var h='<option value="">Time</option>';ESTS.concat(v&&ESTS.indexOf(v)<0?[v]:[]).sort(function(a,b){return a-b}).forEach(function(m){h+='<option value="'+m+'"'+(v===m?" selected":"")+">"+dur(m)+"</option>"});return h}
-function drawPlan(){var d=sel,L=dayTasks(d).filter(function(t){return !t.done}),lo=leftover(d),ib=inboxTasks(),est=L.reduce(function(s,t){return s+(+t.est||0)},0),h="";
+function drawPlan(){var d=sel,L=dayTasks(d).filter(function(t){return !t.done}),lo=leftover(d<today()?d:today()),ib=inboxTasks(),est=L.reduce(function(s,t){return s+(+t.est||0)},0),h="";
   $("pl-for").textContent=nice(d,{weekday:"long",day:"numeric",month:"long"});
-  if(lo.length)h+='<h3 class="ph">Left from earlier</h3>'+lo.map(function(t){return '<div class="prow"><button type="button" class="tb" data-task="'+esc(t.id)+'"><span>'+esc(t.title)+'</span><span class="s">'+nice(t.day)+(t.moved?' · <span class="mv">moved '+t.moved+"×</span>":"")+'</span></button><button type="button" class="mini" data-mv="'+esc(t.id)+'" data-d="day">Today</button><button type="button" class="mini" data-mv="'+esc(t.id)+'" data-d="inbox">Inbox</button><button type="button" class="mini x2" data-drop="'+esc(t.id)+'" aria-label="Delete '+esc(t.title)+'">'+XI+"</button></div>"}).join("");
+  var lbl=d===today()?"Today":"Add";if(lo.length)h+='<h3 class="ph">Left from earlier</h3>'+lo.map(function(t){return '<div class="prow"><button type="button" class="tb" data-task="'+esc(t.id)+'"><span>'+esc(t.title)+'</span><span class="s">'+nice(t.day)+(t.moved?' · <span class="mv">moved '+t.moved+"×</span>":"")+'</span></button><button type="button" class="mini" data-mv="'+esc(t.id)+'" data-d="day">'+lbl+'</button><button type="button" class="mini" data-mv="'+esc(t.id)+'" data-d="inbox">Inbox</button><button type="button" class="mini x2" data-drop="'+esc(t.id)+'" aria-label="Delete '+esc(t.title)+'">'+XI+"</button></div>"}).join("");
   if(ib.length)h+='<h3 class="ph">From the Inbox</h3>'+ib.map(function(t){return '<div class="prow"><button type="button" class="tb" data-task="'+esc(t.id)+'"><span>'+esc(t.title)+'</span></button><button type="button" class="mini" data-mv="'+esc(t.id)+'" data-d="day">Add</button></div>'}).join("");
-  h+='<h3 class="ph">This day'+(est?" · "+dur(est)+" planned":"")+"</h3>"+(L.length?L.map(function(t){return '<div class="prow"><button type="button" class="tb" data-task="'+esc(t.id)+'"><span>'+esc(t.title)+'</span>'+(t.lane==="office"||t.subject?'<span class="s">'+esc(t.lane==="office"?"Office":t.subject)+"</span>":"")+'</button><input class="inp sm" type="time" step="300" data-st="'+esc(t.id)+'" value="'+toTime(t.start_min)+'" aria-label="Start time for '+esc(t.title)+'"><select class="inp sm" data-est="'+esc(t.id)+'" aria-label="Time it should take">'+estOpts(t.est||0)+"</select></div>"}).join(""):'<div class="empty">Nothing planned yet.</div>');
+  h+='<h3 class="ph">'+(d===today()?"Today":nice(d,{weekday:"short",day:"numeric",month:"short"}))+(est?" · "+dur(est)+" planned":"")+"</h3>"+(L.length?L.map(function(t){return '<div class="prow"><button type="button" class="tb" data-task="'+esc(t.id)+'"><span>'+esc(t.title)+'</span>'+(t.lane==="office"||t.subject?'<span class="s">'+esc(t.lane==="office"?"Office":t.subject)+"</span>":"")+'</button><input class="inp sm" type="time" step="300" data-st="'+esc(t.id)+'" value="'+toTime(t.start_min)+'" aria-label="Start time for '+esc(t.title)+'"><select class="inp sm" data-est="'+esc(t.id)+'" aria-label="Time it should take">'+estOpts(t.est||0)+"</select></div>"}).join(""):'<div class="empty">Nothing planned yet.</div>');
   $("pl-b").innerHTML=h;$("pl-t").disabled=!user;
   $("pl-cal").textContent=gcal.on?"Tasks with a start time go to your “2027” Google Calendar.":"Tasks with a start time become time blocks. Connect Google Calendar at the bottom of Today to see them there."}
 quickAdd($("pl-add"),$("pl-t"),function(){return sel});
