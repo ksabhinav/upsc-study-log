@@ -52,6 +52,25 @@ h1 small{font-size:24px;color:var(--mute);font-weight:400}
 .qlinks{display:flex;justify-content:space-between;margin:2px 0 0}
 .qlinks .lnk{min-height:44px;padding:0 2px;border:0;background:none;font-size:15px;color:var(--ink2);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
 .qlinks .lnk:disabled{color:var(--mute);text-decoration:none}
+.qlinks.q3{margin-top:6px}
+.task{display:flex;align-items:center;gap:2px;border-bottom:1px solid var(--rule);min-height:52px}
+.task input[type=checkbox]{width:22px;height:22px;margin:11px 10px 11px 0;accent-color:var(--ink);flex:none}
+.tb{all:unset;box-sizing:border-box;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:8px 0;min-height:44px;cursor:pointer;border-radius:6px}
+button.tb:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.tb>span:first-child{overflow-wrap:anywhere}
+.tb .s{font-size:13px;color:var(--mute)}
+.task.done .tb>span:first-child{text-decoration:line-through;color:var(--mute)}
+.tplay{width:44px;height:44px;border:0;background:none;color:var(--ink2);display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:8px}
+.mv{color:var(--warn)}
+.lnk3{min-height:44px;padding:0;border:0;background:none;font-size:14px;color:var(--warn);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line)}
+.qadd{display:flex;gap:8px;margin-top:10px}
+.qadd .inp{height:44px}
+.qadd button{width:44px;height:44px;flex:none;border:1px solid var(--line);border-radius:10px;background:transparent;font-size:22px;line-height:1;color:var(--ink)}
+.prow{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--rule)}
+.mini{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:transparent;font-size:14px;flex:none}
+.mini.x2{width:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;color:var(--mute)}
+.inp.sm{height:44px;width:auto;padding:0 6px;font-size:15px;flex:none}
+.ph{margin:18px 0 0;font:500 17px var(--serif);border-bottom:1px solid var(--line);padding-bottom:6px}
 .bline{padding:12px 0;font-size:15px;color:var(--ink2)}
 .bline b{font:500 18px var(--serif);color:var(--ink)}
 .big{height:56px;border:0;border-radius:14px;background:var(--ink);color:var(--paper);font-size:17px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
@@ -232,6 +251,13 @@ button:not(:disabled):active,summary:active,.bh a:active{opacity:.6}
     </div>
     <div class="qlinks"><button class="lnk" id="logbtn">Log by hand</button><button class="lnk" id="shareday">Share this day</button></div>
 
+    <section class="blk" aria-labelledby="h-plan">
+      <div class="bh"><h2 id="h-plan">Plan</h2><span class="t" id="plant"></span></div>
+      <div id="planl"></div>
+      <form class="qadd" id="qadd" autocomplete="off"><input class="inp" id="qadd-t" maxlength="300" placeholder="Add a task" aria-label="Add a task for this day"><button type="submit" aria-label="Add">+</button></form>
+      <div class="qlinks q3"><button class="lnk" id="planbtn">Plan my day</button><button class="lnk" id="inboxbtn">Inbox</button><button class="lnk" id="closebtn">Close the day</button></div>
+    </section>
+
     <section class="blk" aria-labelledby="h-study">
       <div class="bh"><h2 id="h-study">Study</h2><span class="t" id="studyt">0m</span></div>
       <div id="studyl"></div>
@@ -249,7 +275,7 @@ button:not(:disabled):active,summary:active,.bh a:active{opacity:.6}
     </section>
 
 
-    <div class="foot"><span id="who"></span><button id="signout" hidden>Sign out</button></div>
+    <div class="foot"><span id="who"></span><span><button id="gcalbtn" hidden>Connect Google Calendar</button><button id="signout" hidden>Sign out</button></span></div>
   </main>
 
   <div class="side">
@@ -309,6 +335,46 @@ button:not(:disabled):active,summary:active,.bh a:active{opacity:.6}
   <a class="ghost lnk" id="sh-save" href="#" download="2027.png" hidden>Save image</a>
 </div></section>
 
+<section class="sheet" id="s-task" role="dialog" aria-modal="true" aria-labelledby="tk-h" hidden><div class="in">
+  <div class="hd"><h2 id="tk-h">Task</h2><button class="icon" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <label class="lbl">Task<input class="inp" id="tk-title" maxlength="300" autocomplete="off"></label>
+  <div class="seg" id="tk-lane"><button type="button" data-k="study">Study</button><button type="button" data-k="office">Office</button></div>
+  <div class="lbl" id="tk-subjw">Subject (optional)
+    <div class="pick" id="tk-subj"></div>
+    <select class="inp" id="tk-more" aria-label="Another subject" hidden></select>
+  </div>
+  <label class="tk" style="border:0"><input type="checkbox" id="tk-inbox"><span>No day yet (Inbox)</span></label>
+  <div class="row2" id="tk-when"><label class="lbl">Day<input class="inp" type="date" id="tk-day"></label><label class="lbl">Start (optional)<input class="inp" type="time" id="tk-start" step="300"></label></div>
+  <div class="lbl">Time it should take<div class="pick sq" id="tk-est"></div></div>
+  <label class="lbl">Target (optional)<select class="inp" id="tk-goal"></select></label>
+  <p class="msg" id="tk-msg" role="status"></p>
+  <div class="grow"></div>
+  <button class="big" id="tk-save">Save</button>
+  <button class="ghost danger" id="tk-del" hidden>Delete</button>
+</div></section>
+
+<section class="sheet" id="s-inbox" role="dialog" aria-modal="true" aria-labelledby="ib-h" hidden><div class="in">
+  <div class="hd"><div><h2 id="ib-h">Inbox</h2><div class="sub">Tasks with no day yet</div></div><button class="icon" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <form class="qadd" id="ib-add" autocomplete="off"><input class="inp" id="ib-t" maxlength="300" placeholder="Add to Inbox" aria-label="Add a task to the Inbox"><button type="submit" aria-label="Add">+</button></form>
+  <div id="ib-l"></div>
+</div></section>
+
+<section class="sheet" id="s-plan" role="dialog" aria-modal="true" aria-labelledby="pl-h" hidden><div class="in">
+  <div class="hd"><div><h2 id="pl-h">Plan my day</h2><div class="sub" id="pl-for"></div></div><button class="icon" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="pl-b"></div>
+  <form class="qadd" id="pl-add" autocomplete="off"><input class="inp" id="pl-t" maxlength="300" placeholder="Add a task for this day" aria-label="Add a task for this day"><button type="submit" aria-label="Add">+</button></form>
+  <p class="mh" id="pl-cal"></p>
+  <div class="grow"></div>
+  <button class="big" data-close>Done</button>
+</div></section>
+
+<section class="sheet" id="s-close" role="dialog" aria-modal="true" aria-labelledby="cl-h" hidden><div class="in">
+  <div class="hd"><div><h2 id="cl-h">Close the day</h2><div class="sub" id="cl-for"></div></div><button class="icon" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="cl-b"></div>
+  <div class="grow"></div>
+  <button class="big" id="cl-go">Close the day</button>
+</div></section>
+
 <!-- running timer -->
 <section class="timer" id="timer" role="dialog" aria-modal="true" aria-label="Focus timer" hidden>
   <button class="icon min" id="t-min" aria-label="Back to Today, timer keeps running"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -322,6 +388,7 @@ button:not(:disabled):active,summary:active,.bh a:active{opacity:.6}
   <div class="hd"><div><div class="sub">Session done</div><h2 id="fin-h"></h2></div></div>
   <label class="lbl"><span id="fin-tl">Topic or chapter</span><input class="inp" id="fin-topic" autocomplete="off" maxlength="200"></label>
   <div class="tsug" id="fin-sug"></div>
+  <label class="tk" id="fin-donew" hidden style="border:0"><input type="checkbox" id="fin-done"><span id="fin-donel">Task done</span></label>
   <label class="lbl">What did you do? (optional)<textarea class="inp" id="fin-note" rows="4" maxlength="1000" placeholder="What you covered, what was hard, what to revise"></textarea></label>
   <label class="lbl">Minutes<input class="inp num" id="fin-min" type="number" inputmode="numeric" min="1" max="600"></label>
   <div class="msg" id="fin-msg" role="status"></div>
@@ -485,7 +552,7 @@ function renderToday(){
   var pr=day(sel).practice||[];
   $("pracl").innerHTML=pr.map(function(p){var n=+p.n||0,w=p.type==="mock"?(n===1?"Prelims mock":n+" Prelims mocks"):p.type==="mcq"?n+" PYQs"+(p.subject?" · "+p.subject:"")+(p.ok!=null?", "+p.ok+" right":""):n+(n===1?" answer":" answers")+(p.subject?" · "+p.subject:"");
     return '<span class="pchip">'+esc(w)+'<button class="x" data-rm="p" data-id="'+esc(p.id)+'" aria-label="Remove '+esc(w)+'">'+XI+'</button></span>'}).join("");
-  renderBody();
+  renderBody();renderPlan();
   var signed=!!user;$("signin").hidden=!sb||signed;$("who").textContent=signed?"Signed in as "+(user.email||"you"):"";$("signout").hidden=!signed;
   $("startbtn").disabled=false;$("logbtn").disabled=!signed;
 }
@@ -580,7 +647,7 @@ function parseFit(txt){var L=txt.replace(/\r/g,"").split("\n").filter(function(x
 function loadFit(){fetch(FIT_URL+"?"+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){fit=parseFit(t);fitState="ok";render()}).catch(function(){if(fitState!=="ok")fitState="err";render()})}
 
 var WIDE=window.matchMedia("(min-width: 900px)");
-function render(){if(tab==="today")renderToday();else if(tab==="review")renderReview();else if(tab==="mission")renderMission();fabDraw()}
+function render(){if(openSheet==="s-plan")drawPlan();else if(openSheet==="s-inbox")drawInbox();else if(openSheet==="s-close")drawClose();if(tab==="today")renderToday();else if(tab==="review")renderReview();else if(tab==="mission")renderMission();fabDraw()}
 
 /* ---------- navigation ---------- */
 function setTab(t){tab=t;["today","review","mission"].forEach(function(v){$("v-"+v).hidden=t!==v});
@@ -662,10 +729,10 @@ function tdraw(){setTimeout(fabDraw,0);
   $("t-pause").textContent=tm.pausedAt?"Resume":"Pause";
 }
 function showTimer(){if(!openSheet&&$("timer").hidden)lastFocus=document.activeElement;tshow=true;openSheet&&($(openSheet).hidden=true);openSheet=null;$("timer").hidden=false;modalSync();tdraw();setTimeout(function(){try{$("t-fin").focus({preventScroll:true})}catch(e){}},30)}
-function startTimer(subject,len){if(tm){showTimer();return}
+function startTimer(subject,len,task){if(tm){showTimer();return}
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
-  rememberStudy(subject);tm={start:Date.now(),subject:subject,target:len||0,pausedAt:null,pausedMs:0,awayMs:0,rev:0};tchange();showTimer()}
-$("startbtn").onclick=function(){if(tm){if(tm.fin){fillFinish();showSheet("s-finish")}else showTimer();return}openSetup()};
+  rememberStudy(subject);tm={start:Date.now(),subject:subject,target:len||0,task:task||null,pausedAt:null,pausedMs:0,awayMs:0,rev:0};tchange();showTimer()}
+$("startbtn").onclick=function(){if(tm){if(tm.fin){fillFinish();showSheet("s-finish")}else showTimer();return}su.task=null;openSetup()};
 $("t-min").onclick=function(){tshow=false;$("timer").hidden=true;modalSync();tdraw()};
 $("t-pause").onclick=function(){if(!tm)return;if(tm.pausedAt){tm.pausedMs=(tm.pausedMs||0)+Date.now()-tm.pausedAt;tm.pausedAt=null}else tm.pausedAt=Date.now();tchange()};
 $("t-fin").onclick=function(){if(!tm)return;tm.fin=true;if(!tm.pausedAt){tm.pausedAt=Date.now();tm.finPause=true}tshow=false;$("timer").hidden=true;fillFinish();showSheet("s-finish");tchange()};
@@ -683,20 +750,22 @@ $("su-kind").onclick=function(e){var b=e.target.closest("button");if(!b)return;s
 $("su-subj").onclick=function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.more){var m=$("su-more");m.hidden=false;m.value="";m.focus();try{m.showPicker()}catch(x){}return}su.subj=b.dataset.s;drawSetup()};
 $("su-more").onchange=function(){if(this.value){su.subj=this.value;this.hidden=true;drawSetup()}};
 $("su-len").onclick=function(e){var b=e.target.closest("button");if(b){su.len=+b.dataset.m;drawSetup()}};
-$("su-go").onclick=function(){var s=su.kind==="office"?"Office work":su.subj;if(!s)return;showSheet(null);startTimer(s,su.len)};
+$("su-go").onclick=function(){var s=su.kind==="office"?"Office work":su.subj;if(!s)return;showSheet(null);var tid=su.task;su.task=null;startTimer(s,su.len,tid)};
 
 /* finish */
 function fillFinish(){if(!tm)return;var e=tel(),s=tm.subject;
   $("fin-h").textContent=dur(Math.max(1,Math.round(e/60000)))+" of "+(s==="Office work"?"office work":s);
   $("fin-min").value=Math.max(1,Math.min(600,Math.round(e/60000)));$("fin-msg").textContent="";
   var dr=$("fin-drop");dr.dataset.sure="";dr.textContent="Discard";
+  var tt=tm.task&&tasks[tm.task],ft=$("fin-topic");$("fin-donew").hidden=!tt;$("fin-done").checked=false;if(tt){$("fin-donel").textContent="Done: "+tt.title;if(!ft.value){ft.value=tt.title;ft.dataset.keep="1";ft.dataset.auto=""}}
   topicLabel($("fin-tl"),$("fin-topic"),s);sugg($("fin-sug"),$("fin-topic"),s)}
-function tclear(){tdone(tm.start);tm=null;tkeep();tpush();$("fin-topic").value="";$("fin-topic").dataset.auto="";$("fin-note").value="";tdraw()}
+function tclear(){tdone(tm.start);tm=null;tkeep();tpush();$("fin-topic").value="";$("fin-topic").dataset.auto="";$("fin-topic").dataset.keep="";$("fin-note").value="";tdraw()}
 $("fin-back").onclick=function(){if(!tm)return;tm.fin=false;if(tm.finPause){tm.pausedMs=(tm.pausedMs||0)+Date.now()-tm.pausedAt;tm.pausedAt=null;tm.finPause=false}showSheet(null);tchange();showTimer()};
 $("fin-save").onclick=function(){if(!tm)return;var m=Math.round(+$("fin-min").value);
   clearErr();if(!(m>0)){ferr($("fin-min").parentNode,"Enter the minutes.",$("fin-min"));return}
   if(!ok()){$("fin-msg").textContent="Sign in and let your log load first. The timer is kept until you save.";return}
   var d=ds(new Date(tm.start)),s={id:uid(),subject:tm.subject,topic:$("fin-topic").value.trim().slice(0,200),kind:"Reading",min:Math.min(m,600),note:$("fin-note").value.trim().slice(0,1000),at:new Date(tm.start).toISOString(),focus:1};
+  if(tm.task){s.task=tm.task;var tt=tasks[tm.task];if(tt&&$("fin-done").checked&&!tt.done){tt.done=true;tt.done_at=new Date().toISOString();tput(tt)}}
   saveDay(d,function(x){x.sessions=(x.sessions||[]).concat([s]);x.rest=false});tclear();showSheet(null);sel=d;setTab("today")};
 $("fin-drop").onclick=function(){if(!tm)return;if(!this.dataset.sure){this.dataset.sure="1";this.textContent="Tap again to discard";return}tclear();showSheet(null)};
 [$("fin-topic"),$("lg-topic")].forEach(function(i){i.addEventListener("focus",function(){if(this.dataset.auto){var t=this;setTimeout(function(){try{t.select()}catch(e){}},0)}});i.addEventListener("input",function(){this.dataset.auto=""})});
@@ -793,7 +862,7 @@ function renderReview(){
     '<div class="chart'+(wk?"":" mo")+'"><span class="gl" style="bottom:'+(gm/mx*100)+'%" aria-hidden="true"><em>'+gm/60+'h</em></span>'+o.daysArr.map(function(x){return '<button class="bc'+(x.d===pick?" on":"")+'" data-d="'+x.d+'"'+(x.fut?" disabled":"")+' aria-label="'+esc(nice(x.d,{weekday:"short",day:"numeric",month:"short"})+": "+dur(x.m)+" study")+'"><i style="height:'+(x.m/mx*100)+'%"></i></button>'}).join("")+"</div>"+
     '<div class="xl" aria-hidden="true">'+o.daysArr.map(function(x,i){var dd=pd(x.d).getDate();return "<span>"+(wk?"MTWTFSS"[i]:[1,8,15,22,29].indexOf(dd)>=0?dd:"")+"</span>"}).join("")+"</div></section>";
   var sl=subjList(o),sm=sl.length?o.subj[sl[0]]:1;
-  h+='<section class="grp"><h2>By subject</h2>'+(sl.length?sl.map(function(k){return rrow(k,dur(o.subj[k]),"",null,o.subj[k]/sm*100)}).join(""):'<div class="empty">Nothing yet.</div>')+(o.pgp?rrow("PGP (not counted)",dur(o.pgp),""):"")+'<p class="mh" style="margin:8px 0 0">Study time leaves out office work and PGP.</p></section>';
+  h+='<section class="grp"><h2>By subject</h2>'+(sl.length?sl.map(function(k){return rrow(k,dur(o.subj[k]),"",null,o.subj[k]/sm*100)}).join(""):'<div class="empty">Nothing yet.</div>')+(o.pgp?rrow("PGP (not counted)",dur(o.pgp),""):"")+'<p class="mh" style="margin:8px 0 0">Study time leaves out office work and PGP.</p></section>'+planReview(p.a,o.e);
   var ak=Object.keys(o.ans).sort(function(x,y){return o.ans[y]-o.ans[x]});
   h+='<section class="grp"><h2>Practice</h2>'+rrow("Answers written",o.ansT,"",ak.map(function(k){return esc(k)+" "+o.ans[k]}).join(" · "))+
     rrow("Prelims PYQs",f1(o.pyq.n),"",o.pyq.att?Math.round(o.pyq.ok/o.pyq.att*100)+"% right where you entered it":"")+rrow("Mocks",o.mocks,"")+rrow("Newspaper",o.news,"of "+o.n+" days")+"</section>";
@@ -855,6 +924,162 @@ $("sh-go").onclick=function(){if(shFile&&navigator.share)navigator.share({files:
 $("shareday").onclick=function(){openShare(cardFor("day"))};
 $("rvshare").onclick=function(){openShare(cardFor(rv.mode))};
 
+/* ---------- tasks and time blocks (table upsc_tasks; blocks go to a "2027" Google Calendar through the gcal function) ---------- */
+var tasks={},tasksReady=false,tq={},gq={},gcal={on:false,cfg:true,sure:false};
+var PLAY='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
+function tqKey(){return "y27-tq-"+(user?user.id:"")}
+function gqKey(){return "y27-gq-"+(user?user.id:"")}
+function lsPut(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||"{}")||{}}catch(e){return {}}}
+function tlist(f){return Object.keys(tasks).map(function(k){return tasks[k]}).filter(f)}
+function hm(m){return Math.floor(m/60)+":"+("0"+m%60).slice(-2)}
+function toTime(m){return m==null?"":("0"+Math.floor(m/60)).slice(-2)+":"+("0"+m%60).slice(-2)}
+function fromTime(v){if(!v||!/^\d\d:\d\d/.test(v))return null;var a=v.split(":");return Math.min(1439,+a[0]*60+(+a[1]))}
+function tsort(a,b){if(!!a.done!==!!b.done)return a.done?1:-1;var x=a.start_min==null?1e4:a.start_min,y=b.start_min==null?1e4:b.start_min;if(x!==y)return x-y;return (a.ord||0)-(b.ord||0)||((a.created_at||"")<(b.created_at||"")?-1:1)}
+function dayTasks(d){return tlist(function(t){return t.day===d}).sort(tsort)}
+function inboxTasks(){return tlist(function(t){return !t.day&&!t.done}).sort(tsort)}
+function leftover(d){return tlist(function(t){return t.day&&t.day<d&&!t.done}).sort(function(a,b){return a.day<b.day?-1:a.day>b.day?1:tsort(a,b)})}
+function actual(){var a={};Object.keys(days).forEach(function(d){(day(d).sessions||[]).forEach(function(s){if(s.task)a[s.task]=(a[s.task]||0)+(+s.min||0)})});return a}
+function goalName(k){if(k==="mag")return "Monthly magazines";var g=GOALS.filter(function(g){return g.done===k})[0];return g?g.name:k}
+function newTask(title,d){var now=new Date().toISOString();return {id:uid(),title:title.slice(0,300),lane:"study",subject:null,goal:null,day:d||null,start_min:null,est:null,done:false,done_at:null,moved:0,ord:Object.keys(tasks).length,created_at:now,updated_at:now}}
+function trow(t,me){return {user_id:me,id:t.id,title:t.title,lane:t.lane||"study",subject:t.subject||null,goal:t.goal||null,day:t.day||null,start_min:t.start_min==null?null:t.start_min,est:t.est||null,done:!!t.done,done_at:t.done_at||null,moved:t.moved||0,ord:t.ord||0,created_at:t.created_at||new Date().toISOString(),updated_at:t.updated_at}}
+
+/* saving: optimistic, queued on this device until the server has it */
+function tput(t){t.updated_at=new Date().toISOString();tasks[t.id]=t;tq[t.id]=t;lsPut(tqKey(),tq);render();tflush();gpush([t])}
+function tkill(id){if(!tasks[id])return;delete tasks[id];tq[id]=null;lsPut(tqKey(),tq);render();tflush();gpush([{id:id,deleted:true}])}
+function tmove(t,d){if(t.day&&d&&d>t.day)t.moved=(t.moved||0)+1;if(d!==t.day)t.start_min=null;t.day=d;tput(t)}
+var tflushing=false;
+function tflush(){if(!sb||!user||tflushing)return;var ids=Object.keys(tq);if(!ids.length)return;tflushing=true;var me=user.id,snap={},ups=[],ps=[];
+  ids.forEach(function(id){var t=tq[id];snap[id]=t?t.updated_at:"x";if(t)ups.push(trow(t,me));else ps.push(sb.from("upsc_tasks").delete().eq("user_id",me).eq("id",id).then(chk))});
+  if(ups.length)ps.push(sb.from("upsc_tasks").upsert(ups).then(chk));
+  Promise.all(ps).then(function(){tflushing=false;if(!user||user.id!==me)return;ids.forEach(function(id){var t=tq[id];if(id in tq&&(t?t.updated_at:"x")===snap[id])delete tq[id]});lsPut(tqKey(),tq);
+      if(banner.kind==="tasks"){banner("");banner.kind=""}if(Object.keys(tq).length)setTimeout(tflush,200)},
+    function(){tflushing=false;banner.kind="tasks";banner("Tasks are kept on this device and will sync when you’re back online.")})}
+function loadTasks(){if(!sb||!user)return;var me=user.id;
+  sb.from("upsc_tasks").select("*").then(chk).then(function(r){if(!user||user.id!==me)return;var n={};(r.data||[]).forEach(function(x){n[x.id]=x});
+    Object.keys(tq).forEach(function(id){if(tq[id])n[id]=tq[id];else delete n[id]});tasks=n;tasksReady=true;lsPut("y27-tasks-"+me,n);render();tflush()},
+  function(){if(tasksReady||!user||user.id!==me)return;tasks=lsGet("y27-tasks-"+me);Object.keys(tq).forEach(function(id){if(tq[id])tasks[id]=tq[id];else delete tasks[id]});tasksReady=true;render()})}
+
+/* Google Calendar: the gcal function keeps the long-lived Google permission and writes the events */
+function gcall(body){return sb.functions.invoke("gcal",{body:body}).then(function(r){if(r.error)throw r.error;return r.data||{}})}
+function gstatus(){if(!sb||!user||!sb.functions)return;gcall({op:"status"}).then(function(d){gcal.on=!!d.connected;gcal.cfg=d.configured!==false;render();if(gcal.on)gsend()},function(){})}
+function gbody(t){return {id:t.id,title:t.title,lane:t.lane||"study",subject:t.subject||"",day:t.day||null,start_min:t.start_min==null?null:t.start_min,est:t.est||0,done:!!t.done}}
+function gpush(list){if(!user)return;list.forEach(function(t){gq[t.id]=t.deleted?{id:t.id,deleted:true}:gbody(t)});lsPut(gqKey(),gq);gsend()}
+var gtimer=null,gbusy=false;
+function gsend(){if(!gcal.on||!sb||!sb.functions||gbusy)return;clearTimeout(gtimer);gtimer=setTimeout(function(){var ids=Object.keys(gq);if(!ids.length)return;gbusy=true;
+  var batch=ids.slice(0,20).map(function(id){return gq[id]}),me=user.id;
+  gcall({op:"sync",tasks:batch}).then(function(d){gbusy=false;if(!user||user.id!==me)return;
+    if(d.connected===false){gcal.on=false;render();banner("Google Calendar needs reconnecting: tap “Connect Google Calendar” at the bottom of Today.");return}
+    var bad=d.failed||[];batch.forEach(function(b){if(bad.indexOf(b.id)<0&&JSON.stringify(gq[b.id])===JSON.stringify(b))delete gq[b.id]});lsPut(gqKey(),gq);
+    if(Object.keys(gq).length>bad.length)gsend()},function(){gbusy=false})},700)}
+function gconnect(){if(!gcal.cfg){banner("Google Calendar isn’t set up on the server yet.");return}
+  try{localStorage.setItem("y27-gcal-pending","1")}catch(e){}
+  sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname,scopes:"https://www.googleapis.com/auth/calendar.app.created",queryParams:{access_type:"offline",prompt:"consent"}}}).then(function(r){if(r.error)banner("Couldn’t start: "+esc(r.error.message))})}
+function gcapture(s){var p=null;try{p=localStorage.getItem("y27-gcal-pending")}catch(e){}if(!p||!s||!s.provider_refresh_token||!sb.functions)return;
+  try{localStorage.removeItem("y27-gcal-pending")}catch(e){}
+  gcall({op:"connect",refresh_token:s.provider_refresh_token}).then(function(d){gcal.on=!!d.connected;render();
+    if(gcal.on){toast("Google Calendar connected");gpush(tlist(function(t){return t.day&&t.day>=add(today(),-7)&&t.start_min!=null}))}
+    else banner("Google Calendar couldn’t be connected"+(d.error?": "+esc(d.error):"")+".")},function(){banner("Google Calendar couldn’t be connected. Try again.")})}
+
+/* Today: the plan for the selected day */
+function taskRow(t,A){var a=A[t.id]||0,b=[],lab=t.lane==="office"?"Office":(t.subject||"");if(lab)b.push(esc(lab));
+  if(t.start_min!=null)b.push(hm(t.start_min)+(t.est?"–"+hm(Math.min(1439,t.start_min+t.est)):""));if(t.est)b.push("plan "+dur(t.est));if(a)b.push("actual "+dur(a));if(t.moved)b.push('<span class="mv">moved '+t.moved+"×</span>");
+  return '<div class="task'+(t.done?" done":"")+'"><input type="checkbox" data-done="'+esc(t.id)+'"'+(t.done?" checked":"")+(user?"":" disabled")+' aria-label="Done: '+esc(t.title)+'">'+
+    '<button type="button" class="tb" data-task="'+esc(t.id)+'"><span>'+esc(t.title)+"</span>"+(b.length?'<span class="s">'+b.join(" · ")+"</span>":"")+"</button>"+
+    (t.done?"":'<button type="button" class="tplay" data-play="'+esc(t.id)+'" aria-label="Start the timer for '+esc(t.title)+'">'+PLAY+"</button>")+"</div>"}
+function renderPlan(){var L=dayTasks(sel),A=actual(),est=L.reduce(function(s,t){return s+(+t.est||0)},0),lo=sel===today()?leftover(sel).length:0;
+  $("plant").textContent=est?dur(est)+" planned":"";
+  $("planl").innerHTML=L.map(function(t){return taskRow(t,A)}).join("")+(lo?'<button type="button" class="lnk3" id="lefto">'+lo+(lo===1?" task":" tasks")+" left from earlier</button>":"")+(!L.length&&!lo?'<div class="empty">'+(tasksReady||!user?"Nothing planned.":"Loading…")+"</div>":"");
+  $("qadd-t").disabled=!user;$("planbtn").disabled=!user;$("inboxbtn").disabled=!user;$("closebtn").disabled=!user;
+  var ni=inboxTasks().length;$("inboxbtn").textContent="Inbox"+(ni?" ("+ni+")":"");
+  var g=$("gcalbtn");g.hidden=!user;g.textContent=gcal.on?(gcal.sure?"Tap again to disconnect":"Google Calendar: on"):"Connect Google Calendar"}
+function playTask(id){var t=tasks[id];if(!t)return;if(tm){showTimer();return}var s=t.lane==="office"?"Office work":t.subject,len=t.est&&t.est<=180?t.est:0;
+  if(s)startTimer(s,len,id);else{su.kind="study";su.task=id;su.len=len;openSetup()}}
+function onTaskClick(e){var b=e.target.closest("[data-task]");if(b){openTask(b.dataset.task);return}
+  b=e.target.closest("[data-play]");if(b){playTask(b.dataset.play);return}
+  if(e.target.id==="lefto"){openPlan();return}}
+function onTaskDone(e){var c=e.target,id=c.dataset&&c.dataset.done;if(!id||!tasks[id])return;var t=tasks[id];t.done=c.checked;t.done_at=c.checked?new Date().toISOString():null;tput(t)}
+$("v-today").addEventListener("click",onTaskClick);$("v-today").addEventListener("change",onTaskDone);
+function quickAdd(form,inp,d){form.addEventListener("submit",function(e){e.preventDefault();var v=inp.value.trim();if(!v||!user)return;tput(newTask(v,typeof d==="function"?d():d));inp.value="";try{inp.focus({preventScroll:true})}catch(x){}})}
+quickAdd($("qadd"),$("qadd-t"),function(){return sel});
+$("planbtn").onclick=function(){openPlan()};$("inboxbtn").onclick=function(){showSheet("s-inbox");drawInbox()};$("closebtn").onclick=function(){openClose()};
+$("gcalbtn").onclick=function(){if(!gcal.on){gconnect();return}if(!gcal.sure){gcal.sure=true;renderPlan();setTimeout(function(){gcal.sure=false;renderPlan()},4000);return}
+  gcal.sure=false;gcall({op:"disconnect"}).then(function(){gcal.on=false;render();toast("Google Calendar disconnected. Events already there stay.")},function(){banner("Couldn’t disconnect. Try again.")})};
+
+/* task sheet */
+var tk={id:null,lane:"study",subj:"",est:0};
+var ESTS=[15,30,45,60,90,120,180];
+function openTask(id,defs){var t=id?tasks[id]:null;tk.id=t?t.id:null;tk.lane=t?t.lane||"study":"study";tk.subj=t?t.subject||"":"";tk.est=t?t.est||0:0;
+  $("tk-h").textContent=t?"Task":"New task";$("tk-title").value=t?t.title:"";$("tk-inbox").checked=t?!t.day:false;$("tk-day").value=t?(t.day||sel):(defs&&defs.day)||sel;
+  $("tk-start").value=t?toTime(t.start_min):"";$("tk-msg").textContent="";var dl=$("tk-del");dl.hidden=!t;dl.dataset.sure="";dl.textContent="Delete";
+  $("tk-goal").innerHTML='<option value="">None</option>'+GOALS.map(function(g){var k=g.done||"mag";return '<option value="'+esc(k)+'"'+(t&&t.goal===k?" selected":"")+">"+esc(g.name)+"</option>"}).join("");
+  drawTask();showSheet("s-task")}
+function drawTask(){[].forEach.call($("tk-lane").children,function(b){b.setAttribute("aria-pressed",b.dataset.k===tk.lane)});
+  $("tk-subjw").hidden=tk.lane!=="study";if(tk.lane==="study")subjPick($("tk-subj"),$("tk-more"),tk.subj,studyBase());
+  $("tk-est").innerHTML=ESTS.map(function(m){return '<button type="button" data-m="'+m+'" aria-pressed="'+(tk.est===m)+'">'+dur(m)+"</button>"}).join("");
+  var ib=$("tk-inbox").checked;$("tk-day").disabled=ib;$("tk-start").disabled=ib;$("tk-when").style.opacity=ib?.45:1}
+$("tk-lane").onclick=function(e){var b=e.target.closest("button");if(b){tk.lane=b.dataset.k;drawTask()}};
+$("tk-subj").onclick=function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.more){var m=$("tk-more");m.hidden=false;m.value="";m.focus();try{m.showPicker()}catch(x){}return}tk.subj=tk.subj===b.dataset.s?"":b.dataset.s;drawTask()};
+$("tk-more").onchange=function(){if(this.value){tk.subj=this.value;this.hidden=true;drawTask()}};
+$("tk-est").onclick=function(e){var b=e.target.closest("button");if(b){var m=+b.dataset.m;tk.est=tk.est===m?0:m;drawTask()}};
+$("tk-inbox").onchange=drawTask;
+$("tk-save").onclick=function(){clearErr();var ti=$("tk-title").value.trim();if(!ti){ferr($("tk-title"),"Name the task.",$("tk-title"));return}if(!user){$("tk-msg").textContent="Sign in first.";return}
+  var ib=$("tk-inbox").checked,d=ib?null:($("tk-day").value||sel);if(d&&!/^\d{4}-\d\d-\d\d$/.test(d)){ferr($("tk-when"),"Pick a day.",$("tk-day"));return}
+  var t=tk.id&&tasks[tk.id]?tasks[tk.id]:newTask(ti,null);if(t.day&&d&&d>t.day&&t.day<today())t.moved=(t.moved||0)+1;
+  t.title=ti.slice(0,300);t.lane=tk.lane;t.subject=tk.lane==="study"&&tk.subj?tk.subj:null;t.day=d;t.start_min=ib?null:fromTime($("tk-start").value);t.est=tk.est||null;t.goal=$("tk-goal").value||null;
+  tput(t);showSheet(null)};
+$("tk-del").onclick=function(){if(!tk.id)return;if(!this.dataset.sure){this.dataset.sure="1";this.textContent="Tap again to delete";return}
+  var keep=JSON.parse(JSON.stringify(tasks[tk.id]));tkill(tk.id);showSheet(null);toast("Task deleted",function(){tput(keep)})};
+
+/* Inbox */
+function drawInbox(){var L=inboxTasks(),t=today();
+  $("ib-l").innerHTML=L.length?L.map(function(x){return '<div class="prow"><button type="button" class="tb" data-task="'+esc(x.id)+'"><span>'+esc(x.title)+"</span>"+(x.lane==="office"||x.subject?'<span class="s">'+esc(x.lane==="office"?"Office":x.subject)+"</span>":"")+'</button><button type="button" class="mini" data-to="'+esc(x.id)+'">Today</button></div>'}).join(""):'<div class="empty">Inbox is empty.</div>';
+  $("ib-t").disabled=!user}
+quickAdd($("ib-add"),$("ib-t"),null);
+$("s-inbox").addEventListener("click",function(e){var b=e.target.closest("[data-to]");if(b&&tasks[b.dataset.to]){tmove(tasks[b.dataset.to],today());toast("Added to today");return}b=e.target.closest("[data-task]");if(b)openTask(b.dataset.task)});
+
+/* Plan my day: what's left from earlier, the Inbox, then times and estimates for the day */
+function openPlan(){showSheet("s-plan");drawPlan()}
+function estOpts(v){var h='<option value="">Time</option>';ESTS.concat(v&&ESTS.indexOf(v)<0?[v]:[]).sort(function(a,b){return a-b}).forEach(function(m){h+='<option value="'+m+'"'+(v===m?" selected":"")+">"+dur(m)+"</option>"});return h}
+function drawPlan(){var d=sel,L=dayTasks(d).filter(function(t){return !t.done}),lo=leftover(d),ib=inboxTasks(),est=L.reduce(function(s,t){return s+(+t.est||0)},0),h="";
+  $("pl-for").textContent=nice(d,{weekday:"long",day:"numeric",month:"long"});
+  if(lo.length)h+='<h3 class="ph">Left from earlier</h3>'+lo.map(function(t){return '<div class="prow"><button type="button" class="tb" data-task="'+esc(t.id)+'"><span>'+esc(t.title)+'</span><span class="s">'+nice(t.day)+(t.moved?' · <span class="mv">moved '+t.moved+"×</span>":"")+'</span></button><button type="button" class="mini" data-mv="'+esc(t.id)+'" data-d="day">Today</button><button type="button" class="mini" data-mv="'+esc(t.id)+'" data-d="inbox">Inbox</button><button type="button" class="mini x2" data-drop="'+esc(t.id)+'" aria-label="Delete '+esc(t.title)+'">'+XI+"</button></div>"}).join("");
+  if(ib.length)h+='<h3 class="ph">From the Inbox</h3>'+ib.map(function(t){return '<div class="prow"><button type="button" class="tb" data-task="'+esc(t.id)+'"><span>'+esc(t.title)+'</span></button><button type="button" class="mini" data-mv="'+esc(t.id)+'" data-d="day">Add</button></div>'}).join("");
+  h+='<h3 class="ph">This day'+(est?" · "+dur(est)+" planned":"")+"</h3>"+(L.length?L.map(function(t){return '<div class="prow"><button type="button" class="tb" data-task="'+esc(t.id)+'"><span>'+esc(t.title)+'</span>'+(t.lane==="office"||t.subject?'<span class="s">'+esc(t.lane==="office"?"Office":t.subject)+"</span>":"")+'</button><input class="inp sm" type="time" step="300" data-st="'+esc(t.id)+'" value="'+toTime(t.start_min)+'" aria-label="Start time for '+esc(t.title)+'"><select class="inp sm" data-est="'+esc(t.id)+'" aria-label="Time it should take">'+estOpts(t.est||0)+"</select></div>"}).join(""):'<div class="empty">Nothing planned yet.</div>');
+  $("pl-b").innerHTML=h;$("pl-t").disabled=!user;
+  $("pl-cal").textContent=gcal.on?"Tasks with a start time go to your “2027” Google Calendar.":"Tasks with a start time become time blocks. Connect Google Calendar at the bottom of Today to see them there."}
+quickAdd($("pl-add"),$("pl-t"),function(){return sel});
+$("pl-b").addEventListener("click",function(e){var b=e.target.closest("[data-mv]");if(b&&tasks[b.dataset.mv]){tmove(tasks[b.dataset.mv],b.dataset.d==="day"?sel:null);return}
+  b=e.target.closest("[data-drop]");if(b&&tasks[b.dataset.drop]){var keep=JSON.parse(JSON.stringify(tasks[b.dataset.drop]));tkill(b.dataset.drop);toast("Task deleted",function(){tput(keep)});return}
+  b=e.target.closest("[data-task]");if(b)openTask(b.dataset.task)});
+$("pl-b").addEventListener("change",function(e){var c=e.target,t;
+  if(c.dataset.st&&(t=tasks[c.dataset.st])){t.start_min=fromTime(c.value);tput(t)}
+  else if(c.dataset.est&&(t=tasks[c.dataset.est])){t.est=+c.value||null;tput(t)}});
+
+/* Close the day: planned against actual, then each open task goes to tomorrow, the Inbox or away */
+function openClose(){showSheet("s-close");drawClose()}
+function drawClose(){var d=sel,L=dayTasks(d),A=actual(),open=L.filter(function(t){return !t.done}),dn=L.length-open.length,est=0,act=0;
+  L.forEach(function(t){est+=+t.est||0;act+=A[t.id]||0});
+  $("cl-for").textContent=nice(d,{weekday:"long",day:"numeric",month:"long"});
+  var h='<div class="grid3"><div><b>'+dn+"/"+L.length+"</b><span>tasks done</span></div><div><b>"+dur(est)+"</b><span>planned</span></div><div><b>"+dur(act)+"</b><span>actual on tasks</span></div></div>"+
+    '<p class="mh" style="margin:8px 0 0">Logged this day: '+dur(study(d))+" study"+(office(d)?" · "+dur(office(d))+" office":"")+"</p>";
+  if(open.length)h+='<h3 class="ph">Not done</h3>'+open.map(function(t){return '<div class="prow"><button type="button" class="tb" data-task="'+esc(t.id)+'"><span>'+esc(t.title)+'</span>'+(t.moved?'<span class="s mv">moved '+t.moved+"×</span>":"")+'</button><button type="button" class="mini" data-mv="'+esc(t.id)+'" data-d="next">Tomorrow</button><button type="button" class="mini" data-mv="'+esc(t.id)+'" data-d="inbox">Inbox</button><button type="button" class="mini x2" data-drop="'+esc(t.id)+'" aria-label="Delete '+esc(t.title)+'">'+XI+"</button></div>"}).join("");
+  var done=L.filter(function(t){return t.done});
+  if(done.length)h+='<h3 class="ph">Done</h3>'+done.map(function(t){var a=A[t.id]||0;return '<div class="prow"><span class="tb"><span>'+esc(t.title)+'</span><span class="s">'+[t.est?"plan "+dur(t.est):"",a?"actual "+dur(a):""].filter(Boolean).join(" · ")+"</span></span></div>"}).join("");
+  if(!L.length)h+='<div class="empty" style="margin-top:14px">Nothing was planned for this day.</div>';
+  $("cl-b").innerHTML=h;$("cl-go").textContent=open.length?"Move the rest to tomorrow":"Close the day"}
+$("cl-b").addEventListener("click",function(e){var b=e.target.closest("[data-mv]");if(b&&tasks[b.dataset.mv]){tmove(tasks[b.dataset.mv],b.dataset.d==="next"?add(sel,1):null);return}
+  b=e.target.closest("[data-drop]");if(b&&tasks[b.dataset.drop]){var keep=JSON.parse(JSON.stringify(tasks[b.dataset.drop]));tkill(b.dataset.drop);toast("Task deleted",function(){tput(keep)});return}
+  b=e.target.closest("[data-task]");if(b)openTask(b.dataset.task)});
+$("cl-go").onclick=function(){var n=add(sel,1),open=dayTasks(sel).filter(function(t){return !t.done});open.forEach(function(t){tmove(t,n)});showSheet(null);if(open.length)toast(open.length+(open.length===1?" task":" tasks")+" moved to tomorrow")};
+
+/* Review: planned against actual for the period */
+function planReview(a,e){var L=tlist(function(x){return x.day&&x.day>=a&&x.day<=e});if(!L.length)return "";var A=actual(),dn=0,est=0,act=0,ln={study:[0,0],office:[0,0]},byG={};
+  L.forEach(function(x){if(x.done)dn++;var es=+x.est||0,aa=A[x.id]||0;est+=es;act+=aa;var l=ln[x.lane]||ln.study;l[0]+=es;l[1]+=aa;if(x.goal)byG[x.goal]=(byG[x.goal]||0)+aa});
+  function lr(n,l){return l[0]||l[1]?rrow(n,dur(l[1]),"actual",l[0]?"planned "+dur(l[0]):""):""}
+  return '<section class="grp"><h2>Plan</h2>'+rrow("Tasks done",dn,"of "+L.length)+rrow("Planned time",dur(est),"",act?"actual "+dur(act)+" on planned tasks":"")+lr("Study tasks",ln.study)+lr("Office tasks",ln.office)+
+    Object.keys(byG).filter(function(k){return byG[k]}).map(function(k){return rrow(goalName(k),dur(byG[k]),"","on tasks for this target")}).join("")+"</section>"}
+
 /* ---------- Supabase ---------- */
 var CFG={url:"https://hjpqbfzhjsxdxxbrvkvi.supabase.co",key:"sb_publishable_4VnssfN1prmotvDYx7qWhg_yb6KQ8oz"};
 function chk(r){if(r.error)throw r.error;return r}
@@ -884,8 +1109,8 @@ $("mgroups").addEventListener("change",function(e){var c=e.target,id=c.dataset&&
   topics[id].read=v;tickBusy[id]=v;render();
   from.tick(id,v).then(function(){if(tickBusy[id]===v)delete tickBusy[id]},function(){if(tickBusy[id]===v){delete tickBusy[id];if(topics[id])topics[id].read=!v}banner("That tick couldn’t be saved. Check your connection and try again.");render()})});
 function onSession(s){var u=(s&&s.user)||null;if(u&&user&&u.id===user.id)return;
-  user=u;db=null;daysReady=false;days={};topics={};topicsReady=false;local={};busy={};failed={};baseU={};pend={};chain={};banner("");
-  if(user){db=makeDb();try{var o=JSON.parse(localStorage.getItem(pkey())||"{}");Object.keys(o).forEach(function(d){local[d]=o[d].data;pend[d]={base:o[d].base||null};failed[d]=1})}catch(e){}failNote();refresh();loadTopics();tpull()}
+  user=u;db=null;daysReady=false;days={};topics={};topicsReady=false;tasks={};tasksReady=false;gcal.on=false;tq=user?lsGet(tqKey()):{};gq=user?lsGet(gqKey()):{};local={};busy={};failed={};baseU={};pend={};chain={};banner("");
+  if(user){db=makeDb();try{var o=JSON.parse(localStorage.getItem(pkey())||"{}");Object.keys(o).forEach(function(d){local[d]=o[d].data;pend[d]={base:o[d].base||null};failed[d]=1})}catch(e){}failNote();refresh();loadTopics();tpull();loadTasks();gstatus()}
   render();handleStart()}
 $("gsign").onclick=function(){if(!sb)return;sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}}).then(function(r){if(r.error)banner("Sign-in couldn’t start: "+esc(r.error.message))})};
 $("signout").onclick=function(){if(sb)sb.auth.signOut()};
@@ -899,14 +1124,14 @@ function handleStart(){if(!startWanted||startDone)return;
   var s=lastStudy();if(!s&&!daysReady&&user)return;startDone=true;
   if(s)startTimer(s,0);else{su.kind="study";openSetup()}}
 
-document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"){tdraw();tpull();loadFit();refresh();loadTopics();render()}});
-window.addEventListener("online",function(){refresh();tpull()});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"){tdraw();tpull();loadFit();refresh();loadTopics();loadTasks();gsend();render()}});
+window.addEventListener("online",function(){refresh();tpull();tflush();gsend()});
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});
 
 tm=tread();
 try{sb=window.supabase.createClient(CFG.url,CFG.key)}catch(e){sb=null}
 if(!sb)banner("Sync couldn’t start. Check your connection and reload.");
-else sb.auth.onAuthStateChange(function(ev,s){setTimeout(function(){onSession(s)},0)});
+else sb.auth.onAuthStateChange(function(ev,s){setTimeout(function(){onSession(s);gcapture(s)},0)});
 setTab("today");tdraw();setInterval(tdraw,1000);loadFit();
 setTimeout(handleStart,2500);
 })();
