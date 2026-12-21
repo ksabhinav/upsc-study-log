@@ -41,7 +41,10 @@ h1 small{font-size:24px;color:var(--mute);font-weight:400}
 .strip{display:grid;grid-template-columns:repeat(50,minmax(0,1fr));gap:2px;margin:12px 0 0}
 .strip i{display:block;height:6px;border-radius:1px;background:var(--empty)}
 .strip i.d1{background:var(--ink2);opacity:.45}.strip i.d2{background:var(--ink2);opacity:.75}.strip i.d3{background:var(--ink)}
+.strip i.miss{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
 .strip i.now{background:var(--blue);opacity:1}
+.skey{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:13px;color:var(--mute)}
+.skey i{display:inline-block;width:10px;height:6px;border-radius:1px;margin-right:5px;vertical-align:middle}
 .strip i.sel{outline:1.5px solid var(--blue);outline-offset:1px}
 .strip button{all:unset;cursor:pointer;display:block;padding:7px 0}
 #strip{row-gap:0}
@@ -52,6 +55,8 @@ h1 small{font-size:24px;color:var(--mute);font-weight:400}
 .ghost{height:44px;border:1px solid var(--line);border-radius:12px;background:transparent;font-size:15px;width:100%}
 .ghost:disabled{opacity:.4;cursor:default}
 section.blk{margin:28px 0 0}
+section.blk.quiet .bh{border-bottom-color:var(--rule)}
+section.blk.quiet .bh h2,section.blk.quiet .bh .t{font-size:18px;color:var(--mute)}
 .bh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid var(--ink);padding-bottom:6px;margin-bottom:4px}
 .bh h2{margin:0;font:500 22px var(--serif)}
 .bh .t{font:400 22px var(--serif)}
@@ -179,10 +184,13 @@ select.inp{appearance:none;-webkit-appearance:none}
 .rvnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px}
 .rvh{margin:0;font:500 28px/1.15 var(--serif)}
 .rd{font-size:14px;color:var(--ink2);margin:8px 0 6px;min-height:21px}
-.chart{display:flex;align-items:flex-end;gap:2px;height:132px;border-bottom:1px solid var(--line)}
+.chart{position:relative;display:flex;align-items:flex-end;gap:2px;height:132px;border-bottom:1px solid var(--line)}
+.chart .gl{position:absolute;left:0;right:0;border-top:1px dashed var(--line);pointer-events:none}
+.chart .gl em{position:absolute;right:0;top:-18px;font:normal 12px var(--ui);color:var(--mute);background:var(--paper);padding-left:4px}
 .chart .bc{flex:1 1 0;min-width:0;height:100%;border:0;background:none;padding:0;display:flex;align-items:flex-end;border-radius:0}
-.chart .bc i{display:block;width:100%;background:var(--ink);border-radius:4px 4px 0 0}
-.chart .bc.on i{background:var(--blue)}
+.chart .bc{justify-content:center}
+.chart .bc i{display:block;width:100%;max-width:30px;background:var(--ink2);opacity:.55;border-radius:4px 4px 0 0}
+.chart .bc.on i{background:var(--ink);opacity:1}
 .chart .bc:disabled{cursor:default}
 .chart:not(.mo){gap:8px}
 .xl{display:flex;gap:2px;font-size:13px;color:var(--mute);margin-top:6px}
@@ -193,7 +201,7 @@ select.inp{appearance:none;-webkit-appearance:none}
 button,a,summary,label.tk{touch-action:manipulation}
 button,summary{transition:opacity .1s,background-color .1s}
 button:not(:disabled):active,summary:active,.bh a:active{opacity:.6}
-.bh a{display:inline-flex;align-items:center;min-height:44px;padding:0 2px;font-size:14px}
+.bh a{display:inline-flex;align-items:center;min-height:44px;margin:-12px 0;padding:0 2px;font-size:14px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -212,6 +220,7 @@ button:not(:disabled):active,summary:active,.bh a:active{opacity:.6}
     </div>
     <h1 id="dayh"></h1>
     <div class="strip" id="strip" aria-hidden="true"></div>
+    <div class="skey" aria-hidden="true"><span><i style="background:var(--ink2);opacity:.45"></i>under 1½ h</span><span><i style="background:var(--ink2);opacity:.75"></i>1½–3 h</span><span><i style="background:var(--ink)"></i>3 h+</span><span><i style="box-shadow:inset 0 0 0 1px var(--line)"></i>none</span><span><i style="background:var(--blue)"></i>today</span></div>
 
     <div class="card" id="signin" hidden>
       <p class="serif" style="font-size:20px">Sign in to load your log</p>
@@ -461,7 +470,7 @@ function sugg(el,inp,subj){var p=pastTopics(subj).slice(0,4);el.innerHTML=p.map(
 function topicLabel(lab,inp,subj){var w=subj==="Office work";lab.textContent=w?"What did you work on?":"Topic or chapter";inp.placeholder=w?"Project, file or task":"What exactly did you study?"}
 
 /* ---------- Today ---------- */
-function stripHTML(selected,clickable){var t=today(),h="";for(var i=0;i<N;i++){var d=add(MISSION.from,i),m=d>t?0:study(d),c=d>t?"":m>=180?"d3":m>=90?"d2":m>0?"d1":"";
+function stripHTML(selected,clickable){var t=today(),h="";for(var i=0;i<N;i++){var d=add(MISSION.from,i),m=d>t?0:study(d),c=d>t?"":m>=180?"d3":m>=90?"d2":m>0?"d1":d<t?"miss":"";
     if(d===t)c+=" now";if(selected&&d===sel&&d!==t)c+=" sel";
     var cell='<i class="'+c+'"></i>';h+=clickable&&d<=t?'<button tabindex="-1" aria-label="Day '+(i+1)+", "+nice(d)+'" data-d="'+d+'">'+cell+"</button>":cell}
   return h}
@@ -477,7 +486,7 @@ function renderToday(){
     var nm=s.subject==="Office work"?(s.topic||"Office work"):s.subject,inner='<span>'+esc(nm)+(pgp?' <span class="mute">(not counted)</span>':"")+'</span>'+((s.subject==="Office work"?s.note:sub)?'<span class="s">'+esc(s.subject==="Office work"?s.note:sub)+"</span>":"");
     return '<div class="ln">'+(s.news?'<div class="l">'+inner+"</div>":'<button type="button" class="l lnb" data-edit="'+esc(s.id)+'" aria-label="Edit '+esc(nm+", "+dur(s.min))+'">'+inner+"</button>")+'<span class="m">'+dur(s.min)+(s.news?"":'<button class="x" data-rm="s" data-id="'+esc(s.id)+'" aria-label="Remove this session">'+XI+'</button>')+"</span></div>"}
   $("studyl").innerHTML=st.length?st.map(line).join(""):'<div class="empty">Nothing logged yet.</div>';
-  $("officel").innerHTML=of.length?of.map(line).join(""):'<div class="empty">Nothing logged yet.</div>';
+  $("officel").innerHTML=of.length?of.map(line).join(""):"";$("officel").parentNode.classList.toggle("quiet",!of.length);if(!of.length)$("officet").textContent="none";
   var pr=day(sel).practice||[];
   $("pracl").innerHTML=pr.map(function(p){var n=+p.n||0,w=p.type==="mock"?(n===1?"Prelims mock":n+" Prelims mocks"):p.type==="mcq"?n+" PYQs"+(p.subject?" · "+p.subject:"")+(p.ok!=null?", "+p.ok+" right":""):n+(n===1?" answer":" answers")+(p.subject?" · "+p.subject:"");
     return '<span class="pchip">'+esc(w)+'<button class="x" data-rm="p" data-id="'+esc(p.id)+'" aria-label="Remove '+esc(w)+'">'+XI+'</button></span>'}).join("")+'<button class="addchip" id="addprac">+ Practice</button>';
@@ -788,9 +797,9 @@ function renderReview(){
   var h='<div class="grid3" style="margin-top:18px"><div><b>'+hh(o.study)+"</b><span>studied</span></div><div><b>"+f1(o.study/o.n/60,1)+" h</b><span>a day</span></div><div><b>"+o.studyDays+"/"+o.n+"</b><span>days studied</span></div></div>"+(cmp?'<p class="mh" style="margin:10px 0 0">'+cmp+"</p>":"");
   /* daily study bars; tap a bar to read it */
   var real=o.daysArr.filter(function(x){return !x.fut}),pick=rv.pick&&real.some(function(x){return x.d===rv.pick})?rv.pick:real.reduce(function(b,x){return !b||x.m>b.m?x:b},null).d;
-  var mx=Math.max(60,Math.max.apply(null,o.daysArr.map(function(x){return x.m}))),px=o.daysArr.filter(function(x){return x.d===pick})[0];
+  var mx=Math.max(60,Math.max.apply(null,o.daysArr.map(function(x){return x.m}))),gm=mx>=300?240:mx>=150?120:60,px=o.daysArr.filter(function(x){return x.d===pick})[0];
   h+='<section class="grp"><h2>Study by day</h2><div class="rd" aria-live="polite"><b>'+nice(pick,{weekday:"short",day:"numeric",month:"short"})+"</b> "+dur(px.m)+" study"+(px.of?" · "+dur(px.of)+" office":"")+"</div>"+
-    '<div class="chart'+(wk?"":" mo")+'">'+o.daysArr.map(function(x){return '<button class="bc'+(x.d===pick?" on":"")+'" data-d="'+x.d+'"'+(x.fut?" disabled":"")+' aria-label="'+esc(nice(x.d,{weekday:"short",day:"numeric",month:"short"})+": "+dur(x.m)+" study")+'"><i style="height:'+(x.m/mx*100)+'%"></i></button>'}).join("")+"</div>"+
+    '<div class="chart'+(wk?"":" mo")+'"><span class="gl" style="bottom:'+(gm/mx*100)+'%" aria-hidden="true"><em>'+gm/60+'h</em></span>'+o.daysArr.map(function(x){return '<button class="bc'+(x.d===pick?" on":"")+'" data-d="'+x.d+'"'+(x.fut?" disabled":"")+' aria-label="'+esc(nice(x.d,{weekday:"short",day:"numeric",month:"short"})+": "+dur(x.m)+" study")+'"><i style="height:'+(x.m/mx*100)+'%"></i></button>'}).join("")+"</div>"+
     '<div class="xl" aria-hidden="true">'+o.daysArr.map(function(x,i){var dd=pd(x.d).getDate();return "<span>"+(wk?"MTWTFSS"[i]:[1,8,15,22,29].indexOf(dd)>=0?dd:"")+"</span>"}).join("")+"</div></section>";
   var sl=subjList(o),sm=sl.length?o.subj[sl[0]]:1;
   h+='<section class="grp"><h2>By subject</h2>'+(sl.length?sl.map(function(k){return rrow(k,dur(o.subj[k]),"",null,o.subj[k]/sm*100)}).join(""):'<div class="empty">Nothing yet.</div>')+(o.pgp?rrow("PGP (not counted)",dur(o.pgp),""):"")+'<p class="mh" style="margin:8px 0 0">Study time leaves out office work and PGP.</p></section>';
