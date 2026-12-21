@@ -43,12 +43,14 @@ h1 small{font-size:24px;color:var(--mute);font-weight:400}
 .strip i.d1{background:var(--ink2);opacity:.45}.strip i.d2{background:var(--ink2);opacity:.75}.strip i.d3{background:var(--ink)}
 .strip i.now{background:var(--blue);opacity:1}
 .strip i.sel{outline:1.5px solid var(--blue);outline-offset:1px}
-.strip button{all:unset;cursor:pointer;display:block}
+.strip button{all:unset;cursor:pointer;display:block;padding:7px 0}
+#strip{row-gap:0}
 .stack{display:flex;flex-direction:column;gap:10px;margin:22px 0 0}
 .big{height:56px;border:0;border-radius:14px;background:var(--ink);color:var(--paper);font-size:17px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
 .big:disabled{opacity:.4}
 .big.live{background:var(--blue);color:#fff}
 .ghost{height:44px;border:1px solid var(--line);border-radius:12px;background:transparent;font-size:15px;width:100%}
+.ghost:disabled{opacity:.4;cursor:default}
 section.blk{margin:28px 0 0}
 .bh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid var(--ink);padding-bottom:6px;margin-bottom:4px}
 .bh h2{margin:0;font:500 22px var(--serif)}
@@ -57,25 +59,25 @@ section.blk{margin:28px 0 0}
 .ln .l{display:flex;flex-direction:column;gap:1px;min-width:0}
 .ln .s{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
 .ln .m{white-space:nowrap;color:var(--ink2);display:flex;align-items:center;gap:2px}
-.x{width:36px;height:36px;border:0;background:none;color:var(--mute);border-radius:8px;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+.x{width:44px;height:44px;margin:-4px -10px -4px 0;border:0;background:none;color:var(--mute);border-radius:8px;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
 .x.sure{width:auto;padding:0 8px;color:var(--warn);font-weight:500}
 .empty{padding:8px 0;font-size:14px;color:var(--mute)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .pchip{display:inline-flex;align-items:center;gap:2px;font-size:13px;padding:2px 2px 2px 10px;border-radius:999px;background:var(--chip)}
-.pchip .x{width:30px;height:30px}
-.addchip{font-size:13px;padding:6px 12px;border-radius:999px;border:1px dashed var(--line);background:transparent;color:var(--blue);min-height:32px}
+.pchip .x{width:44px;height:40px;margin:0}
+.addchip{font-size:14px;padding:6px 14px;border-radius:999px;border:1px dashed var(--line);background:transparent;color:var(--blue);min-height:44px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;padding-top:8px}
 .grid3 b{display:block;font:400 24px/1.1 var(--serif)}
-.grid3 span{font-size:12px;color:var(--mute)}
+.grid3 span{font-size:13px;color:var(--mute)}
 .foot{margin-top:36px;font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
-.foot button{border:0;background:none;color:var(--blue);padding:10px 0;font-size:13px}
+.foot button{border:0;background:none;color:var(--blue);min-height:44px;padding:0 4px;font-size:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:18px 0 0;display:flex;flex-direction:column;gap:12px}
 .card p{margin:0}
 .banner{position:sticky;top:0;z-index:5;background:var(--chip);border-bottom:1px solid var(--line);padding:10px 22px;font-size:14px}
 .banner button{border:0;background:none;color:var(--blue);font-weight:500;padding:4px 6px}
 /* mission */
 .mh{font-size:13px;color:var(--mute)}
-.mtitle{margin:4px 0 0;font:500 34px/1.1 var(--serif)}
+.mtitle{margin:4px 0 0;font:500 34px/1.1 var(--serif);letter-spacing:0}
 .grp{margin:26px 0 0}
 .grp h2{margin:0 0 4px;font:500 22px var(--serif);border-bottom:1px solid var(--ink);padding-bottom:6px}
 .row{display:flex;flex-direction:column;gap:7px;padding:11px 0;border-bottom:1px solid var(--rule)}
@@ -92,7 +94,7 @@ section.blk{margin:28px 0 0}
 .goal h3{margin:0;font:500 18px var(--serif);display:flex;gap:8px;align-items:baseline}
 .goal h3 .ok{font:500 12px var(--ui);color:var(--blue);letter-spacing:.04em;text-transform:uppercase}
 .goal .row{border-bottom:0;padding:8px 0}
-.chap summary{cursor:pointer;font-size:14px;color:var(--blue);padding:8px 0;min-height:36px;list-style:none}
+.chap summary{cursor:pointer;font-size:14px;color:var(--blue);padding:12px 0;min-height:44px;list-style:none}
 .chap summary::-webkit-details-marker{display:none}
 .chap summary::before{content:"+ "}.chap[open] summary::before{content:"– "}
 .tk{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--rule);font-size:14px}
@@ -117,12 +119,12 @@ textarea.inp{height:auto;padding:10px 12px;line-height:1.4;resize:vertical}
 select.inp{appearance:none;-webkit-appearance:none}
 .inp.num{width:120px}
 .pick{display:flex;gap:8px;flex-wrap:wrap}
-.pick button{font-size:14px;min-height:40px;padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:transparent;max-width:100%;text-align:left}
+.pick button{font-size:14px;min-height:44px;padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:transparent;max-width:100%;text-align:left}
 .pick button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .pick.sq{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr))}
 .pick.sq button{border-radius:10px;text-align:center}
 .tsug{display:flex;gap:6px;flex-wrap:wrap;margin-top:-8px}
-.tsug button{font-size:13px;padding:6px 10px;border-radius:999px;border:0;background:var(--chip);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:32px}
+.tsug button{font-size:13px;padding:6px 10px;border-radius:999px;border:0;background:var(--chip);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:44px}
 .grow{flex:1 1 auto}
 .row2{display:flex;gap:10px}
 .row2>*{flex:1}
@@ -140,6 +142,10 @@ select.inp{appearance:none;-webkit-appearance:none}
 .timer .fin{height:56px;border:0;border-radius:14px;background:var(--darkink);color:var(--dark);font-size:17px;font-weight:500}
 .timer .pz{height:48px;border:1px solid #5A554D;border-radius:12px;background:transparent;color:var(--darkink);font-size:15px}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button,a,summary,label.tk{touch-action:manipulation}
+button,summary{transition:opacity .1s,background-color .1s}
+button:not(:disabled):active,summary:active,.bh a:active{opacity:.6}
+.bh a{display:inline-flex;align-items:center;min-height:44px;padding:0 2px;font-size:14px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -157,7 +163,7 @@ select.inp{appearance:none;-webkit-appearance:none}
       </span>
     </div>
     <h1 id="dayh"></h1>
-    <div class="strip" id="strip" aria-label="The 100 days"></div>
+    <div class="strip" id="strip" aria-hidden="true"></div>
 
     <div class="card" id="signin" hidden>
       <p class="serif" style="font-size:20px">Sign in to load your log</p>
@@ -182,7 +188,7 @@ select.inp{appearance:none;-webkit-appearance:none}
     </section>
 
     <section class="blk" aria-labelledby="h-body">
-      <div class="bh"><h2 id="h-body">Body</h2><a href="../../sixty/fifty-six/" target="_blank" rel="noopener" style="font-size:13px">Fifty-Six</a></div>
+      <div class="bh"><h2 id="h-body">Body</h2><a href="../../sixty/fifty-six/" target="_blank" rel="noopener">Fifty-Six</a></div>
       <div id="bodyl"></div>
     </section>
 
@@ -191,7 +197,7 @@ select.inp{appearance:none;-webkit-appearance:none}
 
   <main id="v-mission" hidden>
     <div class="mh" id="mrange"></div>
-    <h2 class="mtitle">The mission</h2>
+    <h1 class="mtitle">The mission</h1>
     <div class="mh" id="mday" style="margin-top:4px"></div>
     <div class="strip" id="mstrip" aria-hidden="true" style="margin-top:14px"></div>
     <div id="mgroups"></div>
@@ -281,6 +287,7 @@ select.inp{appearance:none;-webkit-appearance:none}
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id)};
+var XI='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 
 /* ---------- subjects ---------- */
@@ -375,7 +382,7 @@ function topicLabel(lab,inp,subj){var w=subj==="Office work";lab.textContent=w?"
 /* ---------- Today ---------- */
 function stripHTML(selected,clickable){var t=today(),h="";for(var i=0;i<N;i++){var d=add(MISSION.from,i),m=d>t?0:study(d),c=d>t?"":m>=180?"d3":m>=90?"d2":m>0?"d1":"";
     if(d===t)c+=" now";if(selected&&d===sel&&d!==t)c+=" sel";
-    var cell='<i class="'+c+'"></i>';h+=clickable&&d<=add(t,1)?'<button aria-label="Day '+(i+1)+", "+nice(d)+'" data-d="'+d+'">'+cell+"</button>":cell}
+    var cell='<i class="'+c+'"></i>';h+=clickable&&d<=add(t,1)?'<button tabindex="-1" aria-label="Day '+(i+1)+", "+nice(d)+'" data-d="'+d+'">'+cell+"</button>":cell}
   return h}
 function renderToday(){
   var t=today(),n=mday(sel);
@@ -386,12 +393,12 @@ function renderToday(){
   var ss=sessOf(sel),st=ss.filter(function(s){return grp(s)!=="WORK"}),of=ss.filter(function(s){return grp(s)==="WORK"});
   $("studyt").textContent=dur(study(sel));$("officet").textContent=dur(office(sel));
   function line(s){var sub=[s.topic,s.note].filter(Boolean).join(" · ");var pgp=grp(s)==="PGP";
-    return '<div class="ln"><div class="l"><span>'+esc(s.subject==="Office work"?(s.topic||"Office work"):s.subject)+(pgp?' <span class="mute">(not counted)</span>':"")+'</span>'+((s.subject==="Office work"?s.note:sub)?'<span class="s">'+esc(s.subject==="Office work"?s.note:sub)+"</span>":"")+'</div><span class="m">'+dur(s.min)+(s.news?"":'<button class="x" data-rm="s" data-id="'+esc(s.id)+'" aria-label="Remove this session">✕</button>')+"</span></div>"}
+    return '<div class="ln"><div class="l"><span>'+esc(s.subject==="Office work"?(s.topic||"Office work"):s.subject)+(pgp?' <span class="mute">(not counted)</span>':"")+'</span>'+((s.subject==="Office work"?s.note:sub)?'<span class="s">'+esc(s.subject==="Office work"?s.note:sub)+"</span>":"")+'</div><span class="m">'+dur(s.min)+(s.news?"":'<button class="x" data-rm="s" data-id="'+esc(s.id)+'" aria-label="Remove this session">'+XI+'</button>')+"</span></div>"}
   $("studyl").innerHTML=st.length?st.map(line).join(""):'<div class="empty">Nothing logged yet.</div>';
   $("officel").innerHTML=of.length?of.map(line).join(""):'<div class="empty">Nothing logged yet.</div>';
   var pr=day(sel).practice||[];
   $("pracl").innerHTML=pr.map(function(p){var n=+p.n||0,w=p.type==="mock"?(n===1?"Prelims mock":n+" Prelims mocks"):p.type==="mcq"?n+" PYQs"+(p.subject?" · "+p.subject:"")+(p.ok!=null?", "+p.ok+" right":""):n+(n===1?" answer":" answers")+(p.subject?" · "+p.subject:"");
-    return '<span class="pchip">'+esc(w)+'<button class="x" data-rm="p" data-id="'+esc(p.id)+'" aria-label="Remove '+esc(w)+'">✕</button></span>'}).join("")+'<button class="addchip" id="addprac">+ Practice</button>';
+    return '<span class="pchip">'+esc(w)+'<button class="x" data-rm="p" data-id="'+esc(p.id)+'" aria-label="Remove '+esc(w)+'">'+XI+'</button></span>'}).join("")+'<button class="addchip" id="addprac">+ Practice</button>';
   renderBody();
   var signed=!!user;$("signin").hidden=!sb||signed;$("who").textContent=signed?"Signed in as "+(user.email||"you"):"";$("signout").hidden=!signed;
   $("startbtn").disabled=false;$("logbtn").disabled=!signed;
@@ -492,12 +499,16 @@ $("dlabel").onclick=function(){go(today())};
 $("v-today").addEventListener("click",function(e){
   if(e.target.id==="addprac"){openLog("practice");return}
   var b=e.target.closest(".x[data-rm]");if(!b||!ok())return;
-  if(!b.classList.contains("sure")){[].forEach.call(document.querySelectorAll(".x.sure"),function(o){o.classList.remove("sure");o.textContent="✕"});b.classList.add("sure");b.textContent="Remove";return}
+  if(!b.classList.contains("sure")){[].forEach.call(document.querySelectorAll(".x.sure"),function(o){o.classList.remove("sure");o.innerHTML=XI});b.classList.add("sure");b.textContent="Remove";return}
   var id=b.dataset.id,k=b.dataset.rm==="p"?"practice":"sessions";saveDay(sel,function(d){d[k]=(d[k]||[]).filter(function(x){return x.id!==id})})});
 
 /* ---------- sheets ---------- */
 var openSheet=null;
-function showSheet(id){if(openSheet)$(openSheet).hidden=true;openSheet=id;if(id){$(id).hidden=false;$(id).scrollTop=0}document.body.style.overflow=id||!$("timer").hidden?"hidden":""}
+var lastFocus=null;
+function modalSync(){var m=!!openSheet||!$("timer").hidden;[document.querySelector(".wrap"),document.querySelector(".tabs")].forEach(function(e){if(m)e.setAttribute("inert","");else e.removeAttribute("inert")});document.body.style.overflow=m?"hidden":"";
+  if(!m&&lastFocus){var f=lastFocus;lastFocus=null;if(document.contains(f))try{f.focus({preventScroll:true})}catch(e){}}}
+function focusIn(el){var t=el.querySelector("h2[tabindex],[data-close],button:not(:disabled)");if(t)setTimeout(function(){try{t.focus({preventScroll:true})}catch(e){}},30)}
+function showSheet(id){var was=!!openSheet||!$("timer").hidden;if(!was&&id)lastFocus=document.activeElement;if(openSheet)$(openSheet).hidden=true;openSheet=id;if(id){$(id).hidden=false;$(id).scrollTop=0;focusIn($(id))}modalSync()}
 [].forEach.call(document.querySelectorAll("[data-close]"),function(b){b.onclick=function(){showSheet(null)}});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&openSheet&&openSheet!=="s-finish")showSheet(null)});
 
@@ -529,7 +540,7 @@ function tdraw(){
   $("startlbl").textContent=run?(tm.fin?"Finish saving: ":tm.pausedAt?"Paused · ":"")+(tm.subject==="Office work"?"Office":tm.subject)+" · "+clk(tel()):"Start a session";
   if(run&&tm.target&&!tm.rang&&!tm.pausedAt&&tel()>=tm.target*60000){tm.rang=true;tkeep();beep()}
   if(run&&tm.fin&&openSheet!=="s-finish"&&tshow){tshow=false;$("timer").hidden=true;fillFinish();showSheet("s-finish")}
-  $("timer").hidden=!(run&&tshow&&!tm.fin);if(!run&&tshow){tshow=false}
+  var th=$("timer").hidden;$("timer").hidden=!(run&&tshow&&!tm.fin);if(!run&&tshow){tshow=false}if(th!==$("timer").hidden)modalSync();
   wake();if($("timer").hidden)return;
   var e=tel(),T=(tm.target||0)*60000,left=T-e;
   $("t-k").textContent=tm.subject==="Office work"?"Office":"Study";$("t-s").textContent=tm.subject==="Office work"?"Office work":tm.subject;
@@ -537,12 +548,12 @@ function tdraw(){
   $("t-cap").textContent=tm.pausedAt?"Paused":T?(left>0?"of "+tm.target+" minutes":"Time is up · "+clk(e)+" done"):"Open-ended · screen stays awake";
   $("t-pause").textContent=tm.pausedAt?"Resume":"Pause";
 }
-function showTimer(){tshow=true;showSheet(null);$("timer").hidden=false;document.body.style.overflow="hidden";tdraw()}
+function showTimer(){if(!openSheet&&$("timer").hidden)lastFocus=document.activeElement;tshow=true;openSheet&&($(openSheet).hidden=true);openSheet=null;$("timer").hidden=false;modalSync();tdraw();setTimeout(function(){try{$("t-fin").focus({preventScroll:true})}catch(e){}},30)}
 function startTimer(subject,len){if(tm){showTimer();return}
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
   rememberStudy(subject);tm={start:Date.now(),subject:subject,target:len||0,pausedAt:null,pausedMs:0,awayMs:0,rev:0};tchange();showTimer()}
 $("startbtn").onclick=function(){if(tm){if(tm.fin){fillFinish();showSheet("s-finish")}else showTimer();return}openSetup()};
-$("t-min").onclick=function(){tshow=false;$("timer").hidden=true;document.body.style.overflow="";tdraw()};
+$("t-min").onclick=function(){tshow=false;$("timer").hidden=true;modalSync();tdraw()};
 $("t-pause").onclick=function(){if(!tm)return;if(tm.pausedAt){tm.pausedMs=(tm.pausedMs||0)+Date.now()-tm.pausedAt;tm.pausedAt=null}else tm.pausedAt=Date.now();tchange()};
 $("t-fin").onclick=function(){if(!tm)return;tm.fin=true;if(!tm.pausedAt){tm.pausedAt=Date.now();tm.finPause=true}tshow=false;$("timer").hidden=true;fillFinish();showSheet("s-finish");tchange()};
 
