@@ -591,7 +591,7 @@ var WIDE=window.matchMedia("(min-width: 900px)");
 function render(){var w=WIDE.matches;if(w&&tab==="today")tab="review";if(tab==="today"||w)renderToday();if(tab==="review")renderReview();else if(tab==="mission")renderMission();fabDraw()}
 
 /* ---------- navigation ---------- */
-function setTab(t){if(WIDE.matches&&t==="today")t=tab==="today"?"review":tab;tab=t;["today","review","mission"].forEach(function(v){$("v-"+v).hidden=t!==v});
+function setTab(t){if(WIDE.matches&&t==="today")t=tab==="today"?"review":tab;tab=t;["today","review","mission"].forEach(function(v){$("v-"+v).hidden=t!==v&&!(v==="today"&&WIDE.matches)});
   [].forEach.call(document.querySelectorAll(".tabs button,.dtabs button"),function(b){if(b.dataset.tab===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});render();window.scrollTo(0,0)}
 document.querySelector(".dtabs").onclick=function(e){var b=e.target.closest("button");if(b)setTab(b.dataset.tab)};
 WIDE.addEventListener("change",function(){setTab(WIDE.matches?(tab==="today"?"review":tab):tab)});
