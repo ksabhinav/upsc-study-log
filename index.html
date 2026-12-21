@@ -606,7 +606,7 @@ function fillSubj(force){
   fillTopicList();
 }
 /* ---------- practice: answers written and prelims questions ---------- */
-function pracTot(list){var t={ans:0,mcq:0,att:0,ok:0};(list||[]).forEach(function(x){var n=+x.n||0;if(x.type==="mcq"){t.mcq+=n;if(x.ok!=null){t.att+=n;t.ok+=+x.ok||0}}else t.ans+=n});return t}
+function pracTot(list){var t={ans:0,mcq:0,att:0,ok:0};(list||[]).forEach(function(x){var n=+x.n||0;if(x.type==="mock")return;if(x.type==="mcq"){t.mcq+=n;if(x.ok!=null){t.att+=n;t.ok+=+x.ok||0}}else t.ans+=n});return t}
 function pracRange(a,b){var all=[];Object.keys(days).forEach(function(d){if(d>=a&&d<=b)all=all.concat(day(d).practice||[])});return pracTot(all)}
 function pracLine(t){var l=[];if(t.ans)l.push(t.ans+(t.ans===1?" answer":" answers"));if(t.mcq)l.push(t.mcq+(t.mcq===1?" prelims question":" prelims questions"));return l.join(", ")}
 function renderPrac(){
@@ -628,7 +628,7 @@ function renderMission(){
   var M=MISSION,t=today(),md=missionDay(),h=rangeMin(M.from,M.to,isExam)/60,a={psir1b:0,pol:0,geo:0,aac:0,none:0},q={Geography:{n:0,att:0,ok:0},AAC:{n:0,att:0,ok:0},POL:{n:0,att:0,ok:0}},mk=0;
   Object.keys(days).forEach(function(d){if(d<M.from||d>M.to)return;var x=day(d);
     (x.practice||[]).forEach(function(p){var c=+p.n||0,sj=p.subject||"";
-      if(p.type==="mcq"){var qq=q[AAC[sj]?"AAC":POL[sj]?"POL":sj];if(qq){qq.n+=c;if(p.ok!=null){qq.att+=c;qq.ok+=+p.ok||0}}}
+      if(p.type==="mock"){mk+=c;return}if(p.type==="mcq"){var qq=q[AAC[sj]?"AAC":POL[sj]?"POL":sj];if(qq){qq.n+=c;if(p.ok!=null){qq.att+=c;qq.ok+=+p.ok||0}}}
       else if(sj==="PSIR 1B")a.psir1b+=c;else if(POL[sj])a.pol+=c;else if(sj==="Geography")a.geo+=c;else if(AAC[sj])a.aac+=c;else if(!sj)a.none+=c});
     (x.sessions||[]).forEach(function(s){if(s.kind==="Test")mk++})});
   $("mnote").innerHTML="<b>100 days. Targets</b><ul>"+

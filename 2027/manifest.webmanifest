@@ -1,0 +1,20 @@
+{
+  "name": "2027",
+  "short_name": "2027",
+  "description": "The 100-day mission: study, office and body.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6F1E7",
+  "theme_color": "#F6F1E7",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Start study", "short_name": "Study", "url": "./?start=study", "icons": [{"src": "sc-study.png", "sizes": "96x96", "type": "image/png"}]},
+    {"name": "Start office", "short_name": "Office", "url": "./?start=office", "icons": [{"src": "sc-office.png", "sizes": "96x96", "type": "image/png"}]}
+  ]
+}
