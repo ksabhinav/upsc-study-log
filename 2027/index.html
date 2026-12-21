@@ -381,18 +381,17 @@ var GROUPS={GS:"General Studies",PSIR:"PSIR optional",CA:"Current affairs",PRE:"
 var GOF={};SUBJ.forEach(function(s){GOF[s[0]]=s[1]});
 var STUDY=SUBJ.filter(function(s){return s[1]!=="WORK"});
 var PRAC=["PSIR 1B","Geography","Ancient and medieval history","Art and culture","Modern history","PSIR 2A","Polity","Governance"];
-/* Targets set by the user on 21 Dec 2026. "Done" = every listed syllabus chapter ticked. Answers count from the mission start to the deadline;
+/* Targets set by the user on 21 Dec 2026. "Done" = ticked as finished (no chapter counts: the user never set any). Answers count from the mission start to the deadline;
    from..to is only the stretch the pace line runs over. PSIR 1B moved from 31 Jan to 15 Feb; PSIR 2A runs 16 Feb to 31 Mar. */
-function ids(k,n){var a=[];for(var i=1;i<=n;i++)a.push(k+"-"+("0"+i).slice(-2));return a}
 var GOALS=[
-  {name:"Ancient, medieval, art and culture",from:"2026-12-22",to:"2027-01-31",subj:["Ancient and medieval history","Art and culture"],topics:ids("anc",6).concat(ids("art",5)),ans:30},
-  {name:"Geography NCERTs, Class 11 and 12",from:"2026-12-22",to:"2027-01-31",subj:["Geography"],topics:ids("geo",4),ans:30},
-  {name:"PSIR 1B",from:"2026-12-22",to:"2027-02-15",subj:["PSIR 1B"],topics:ids("p1b",12),ans:60},
-  {name:"Modern Indian history",from:"2027-02-01",to:"2027-02-28",subj:["Modern history"],topics:ids("mod",7),ans:30},
-  {name:"PSIR 2A",from:"2027-02-16",to:"2027-03-31",subj:["PSIR 2A"],topics:ids("p2a",11),ans:60},
+  {name:"Ancient, medieval, art and culture",from:"2026-12-22",to:"2027-01-31",subj:["Ancient and medieval history","Art and culture"],done:"goal-aac",ans:30},
+  {name:"Geography NCERTs, Class 11 and 12",from:"2026-12-22",to:"2027-01-31",subj:["Geography"],done:"goal-geo",ans:30},
+  {name:"PSIR 1B",from:"2026-12-22",to:"2027-02-15",subj:["PSIR 1B"],done:"goal-p1b",ans:60},
+  {name:"Modern Indian history",from:"2027-02-01",to:"2027-02-28",subj:["Modern history"],done:"goal-mod",ans:30},
+  {name:"PSIR 2A",from:"2027-02-16",to:"2027-03-31",subj:["PSIR 2A"],done:"goal-p2a",ans:60},
   {name:"Monthly magazines",from:"2026-12-22",to:"2027-03-31",topics:["mag-2026-12","mag-2027-01","mag-2027-02"],unit:"Magazines done"}];
 /* rows this app creates if they are missing */
-var MAGS=[["mag-2026-12","December 2026",1],["mag-2027-01","January 2027",2],["mag-2027-02","February 2027",3]];
+var MAGS=[["mag-2026-12","December 2026",1],["mag-2027-01","January 2027",2],["mag-2027-02","February 2027",3]].concat(GOALS.filter(function(g){return g.done}).map(function(g,i){return [g.done,g.name,i+1,"Target"]}));
 
 /* ---------- the mission (targets set by the user) ---------- */
 /* UPSC targets removed 21 Dec 2026 at the user's request; Study shows counts only until new targets are set. */
@@ -527,22 +526,24 @@ function renderMission(){$("mstrip").innerHTML=stripHTML(false,false);
   function pq(name,x){return c(name,x.n,"solved",x.att?Math.round(x.ok/x.att*100)+"% right where you entered it":"")}
   /* newspaper: every day */
   var nEnd=t<M.to?t:M.to,nd=0,nn=0,miss=[];for(var d=M.from;d<=nEnd;d=add(d,1)){nn++;if(sessOf(d).some(function(x){return x.subject==="Newspaper"}))nd++;else if(d<t&&d>EASY.to)miss.push(d)}
-  var gh='<section class="grp"><h2>Targets</h2><p class="mh" style="margin:6px 0 0">Chapters count when ticked. Answers count from '+nice(M.from)+' to each deadline.</p>'+
+  var gh='<section class="grp"><h2>Targets</h2><p class="mh" style="margin:6px 0 0">Answers count from '+nice(M.from)+' to each deadline.</p>'+
     '<div class="goal"><h3>Newspaper every day</h3>'+row("Days read",nd,nn?"of "+nn:"",null,null,miss.length?miss.length+(miss.length===1?" day":" days")+" missed"+(miss.length<=4?": "+miss.map(function(x){return nice(x)}).join(", "):", last "+nice(miss[miss.length-1])):"",miss.length>0)+"</div>";
   var now=[],soon=[],past=[];
   GOALS.forEach(function(g,gi){var gn=diff(g.from,g.to)+1,gd=Math.max(0,Math.min(gn,diff(g.from,t)+1)),pp=pf(g.from,g.to),gon=pp.on,gf=pp.f,gend=t<g.to?t:g.to,an=0;
     if(g.ans)for(var d=M.from;d<=gend;d=add(d,1))(day(d).practice||[]).forEach(function(p){if(p.type==="ans"&&g.subj.indexOf(p.subject)>=0)an+=+p.n||0});
-    var tl=g.topics.filter(function(id){return topics[id]}),dn_=tl.filter(function(id){return topics[id].read}).length,T=tl.length||g.topics.length;
+    var tl=g.topics?g.topics.filter(function(id){return topics[id]}):[],dn_=tl.filter(function(id){return topics[id].read}).length,T=g.topics?(tl.length||g.topics.length):0,fin=g.done?!!(topics[g.done]&&topics[g.done].read):dn_>=T;
+    function tick(id,lbl){return '<label class="tk"><input type="checkbox" data-topic="'+esc(id)+'"'+(topics[id]&&topics[id].read?" checked":"")+(ok()&&topics[id]?"":" disabled")+"><span>"+esc(lbl)+"</span></label>"}
     function bar(v,of,lbl){var exp=of*gf,late=t>g.to&&v<of,st=gon?paceNote(v,exp,of,""):null;return '<div class="row"><div class="a"><span>'+lbl+'</span><span class="v"><b>'+v+"</b> <span>of "+of+"</span></span></div>"+
       '<div class="bar" role="img" aria-label="'+esc(g.name+", "+lbl+": "+v+" of "+of+(st?", "+st.t:""))+'"><i style="width:'+Math.min(100,v/of*100)+'%"></i>'+(gon?'<u style="left:'+gf*100+'%"></u>':"")+"</div>"+(st?'<span class="n '+(st.w?"w":"ok")+'">'+st.t+"</span>":late?'<span class="n w">'+(of-v)+" short at the deadline</span>":"")+"</div>"}
     var when=t<g.from?"from "+nice(g.from)+" to "+nice(g.to):t>g.to?"ended "+nice(g.to):"by "+nice(g.to)+", "+(diff(t,g.to))+(diff(t,g.to)===1?" day":" days")+" left";
-    var full='<div class="goal">'+(t>=g.from&&t<=g.to?'<h3>'+esc(g.name)+(T&&dn_===T&&(!g.ans||an>=g.ans)?' <span class="ok">Done</span>':"")+'</h3><p class="mh" style="margin:2px 0 0">'+when+"</p>":"")+bar(dn_,T,g.unit||"Chapters done")+(g.ans?bar(an,g.ans,"Answers written"):"")+
-      '<details class="chap"'+(openGoal[gi]?" open":"")+' data-g="'+gi+'"><summary>Tick '+(g.unit?"magazines":"chapters")+"</summary>"+
-      (topicsReady?tl.map(function(id){var x=topics[id];return '<label class="tk"><input type="checkbox" data-topic="'+esc(id)+'"'+(x.read?" checked":"")+(ok()?"":" disabled")+"><span>"+esc(x.name)+"</span></label>"}).join("")||'<p class="mh">Not found.</p>':'<p class="mh">Loading…</p>')+"</details></div>";
-    var unitW=(g.unit||"chapters").toLowerCase().replace(" done","");
+    var allDone=fin&&(!g.ans||an>=g.ans);
+    var full='<div class="goal">'+(t>=g.from&&t<=g.to?'<h3>'+esc(g.name)+(allDone?' <span class="ok">Done</span>':"")+'</h3><p class="mh" style="margin:2px 0 0">'+when+"</p>":"")+
+      (g.done?(g.ans?bar(an,g.ans,"Answers written"):"")+(topicsReady?tick(g.done,"Finished"):'<p class="mh">Loading…</p>'):
+        bar(dn_,T,g.unit)+'<details class="chap"'+(openGoal[gi]?" open":"")+' data-g="'+gi+'"><summary>Tick magazines</summary>'+(topicsReady?tl.map(function(id){return tick(id,topics[id].name)}).join("")||'<p class="mh">Not found.</p>':'<p class="mh">Loading…</p>')+"</details>")+"</div>";
+    var what=g.done?(g.ans?g.ans+" answers":""):T+" magazines";
     if(t>=g.from&&t<=g.to)now.push([g.to,full]);
-    else if(t<g.from)soon.push([g.from,'<details class="later" data-l="'+gi+'"'+(openLater[gi]?" open":"")+'><summary><b>'+esc(g.name)+'</b><span>'+nice(g.from)+" to "+nice(g.to)+"<br>"+T+" "+unitW+(g.ans?", "+g.ans+" answers":"")+(dn_||an?"<br>so far "+[dn_?dn_+" ticked":"",an?an+" answers":""].filter(Boolean).join(", "):"")+"</span></summary>"+full+"</details>"]);
-    else {var okDone=dn_>=T&&(!g.ans||an>=g.ans);past.push([g.to,'<details class="later" data-l="'+gi+'"'+(openLater[gi]?" open":"")+'><summary><b>'+esc(g.name)+'</b><span'+(okDone?"":' class="w"')+'>ended '+nice(g.to)+"<br>"+dn_+"/"+T+" "+unitW+(g.ans?", "+an+"/"+g.ans+" answers":"")+"</span></summary>"+full+"</details>"])}});
+    else if(t<g.from)soon.push([g.from,'<details class="later" data-l="'+gi+'"'+(openLater[gi]?" open":"")+'><summary><b>'+esc(g.name)+'</b><span>'+nice(g.from)+" to "+nice(g.to)+"<br>"+what+(an?"<br>so far "+an+" answers":"")+"</span></summary>"+full+"</details>"]);
+    else past.push([g.to,'<details class="later" data-l="'+gi+'"'+(openLater[gi]?" open":"")+'><summary><b>'+esc(g.name)+'</b><span'+(allDone?"":' class="w"')+'>ended '+nice(g.to)+"<br>"+(g.done?(fin?"finished":"not finished"):dn_+"/"+T+" magazines")+(g.ans?", "+an+"/"+g.ans+" answers":"")+"</span></summary>"+full+"</details>"])});
   function srt(l){return l.sort(function(x,y){return x[0]<y[0]?-1:x[0]>y[0]?1:0}).map(function(x){return x[1]}).join("")}
   gh+=srt(now)+(soon.length?'<p class="subh">Coming up</p>'+srt(soon):"")+(past.length?'<p class="subh">Ended</p>'+srt(past):"");
   gh+="</section>";
@@ -864,7 +865,7 @@ function makeDb(){var me=user.id;
     load:function(){return sb.from("upsc_days").select("day,data,updated_at").then(chk).then(function(r){cput(r.data);return r.data},function(e){var c=cget();if(c)return c;throw e})},
     remote:function(d){return sb.from("upsc_days").select("data,updated_at").eq("user_id",me).eq("day",d).maybeSingle().then(chk).then(function(r){return r.data?{data:r.data.data,u:r.data.updated_at}:null})},
     topics:function(){return sb.from("upsc_topics").select("id,subject,name,ord,read").then(chk).then(function(r){return r.data})},
-    ensure:function(rows){return sb.from("upsc_topics").upsert(rows.map(function(r){return {user_id:me,id:r[0],subject:"Monthly magazine",name:r[1],ord:r[2]}}),{onConflict:"user_id,id",ignoreDuplicates:true}).then(chk)},
+    ensure:function(rows){return sb.from("upsc_topics").upsert(rows.map(function(r){return {user_id:me,id:r[0],subject:r[3]||"Monthly magazine",name:r[1],ord:r[2]}}),{onConflict:"user_id,id",ignoreDuplicates:true}).then(chk)},
     tick:function(id,v){return sb.from("upsc_topics").update({read:v}).eq("user_id",me).eq("id",id).then(chk)},
     set:function(d,v){var ts=new Date().toISOString();return sb.from("upsc_days").upsert({user_id:me,day:d,data:v,updated_at:ts}).then(chk).then(function(){baseU[d]=ts})}
   }}
