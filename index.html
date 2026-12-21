@@ -639,7 +639,7 @@ function renderMission(){
     "<li><i>"+M.aac+"</i> answers: history, art and culture</li>"+
     "<li><i>"+M.pyqGeo+"</i> PYQs: geography</li>"+
     "<li><i>"+M.pyqAac+"</i> PYQs: history, art and culture</li>"+
-    "<li><i>"+M.mocks+"</i> Prelims mocks</li><li>Fitness targets: to be set</li></ul><small>"+nice(M.from)+" to "+nice(M.to)+"</small>";
+    "<li><i>"+M.mocks+"</i> Prelims mocks</li><li><i>"+FITT.weight+" kg</i> by "+nice(M.to)+"</li><li><i>"+FITT.run+" km</i> run</li><li><i>"+f1(FITT.cal)+"</i> cal, <i>"+FITT.pro+" g</i> protein a day</li></ul><small>"+nice(M.from)+" to "+nice(M.to)+"</small>";
   var hd=$("mhead");
   if(md.n<1)hd.innerHTML="<b>Starts "+(md.n===0?"tomorrow":"on "+nice(M.from))+"</b><span class='muted'>"+nice(M.from,true)+"</span>";
   else if(md.n>md.N)hd.innerHTML="<b>Mission complete</b><span class='muted'>100 days, ended "+nice(M.to,true)+"</span>";
@@ -666,7 +666,9 @@ function renderMission(){
   renderFitMission(M,t);renderWorkMission(M,t);
 }
 /* ---------- fitness: read-only from Fifty-Six (logged by chatting with Claude) ---------- */
-var FIT_URL="../sixty/fifty-six/data.csv",FIT_HOME="../sixty/fifty-six/",FIT_BASE={w:62.65,d:"2026-12-15"};
+var FIT_URL="../sixty/fifty-six/data.csv",FIT_HOME="../sixty/fifty-six/";
+/* 100-day fitness targets, set by the user 21 Dec 2026. Start weight = first weigh-in on or after the mission start. */
+var FITT={weight:59,run:500,cal:1800,calBand:[1700,1900],pro:100};
 var fit={},fitState="loading";
 function fitNum(v){v=(v||"").trim();if(v==="")return null;var n=+v;return isFinite(n)?n:null}
 function parseFit(txt){var L=txt.replace(/\r/g,"").split("\n").filter(function(x){return x.trim()});if(!L.length)return {};
@@ -692,15 +694,22 @@ function renderFitMission(M,t){var el=$("mfit");if(!el)return;
   ds.forEach(function(d){var x=fit[d];if(x.run){run+=x.run;runs++}if(x.walk)walk+=x.walk;if(x.cal!=null)cs.push(x.cal);if(x.pro!=null)ps.push(x.pro);if(x.w!=null)ws.push([d,x.w]);
     if(x.trav!==1){if(x.am!=null&&x.pm!=null&&x.whey!=null){stN++;if(x.am&&x.pm&&x.whey)st++}if(x.out!=null&&x.des!=null){clN++;if(!x.out&&!x.des)cl++}}});
   var avg=function(a){return a.length?a.reduce(function(p,c){return p+c},0)/a.length:null},md=missionDay();
-  var wl="no weigh-in yet",wx="";if(ws.length){var last=ws[ws.length-1],wk=ws.filter(function(w){return w[0]>add(last[0],-7)}).map(function(w){return w[1]}),a7=avg(wk);
-    wl="<b>"+f1(last[1],2)+"</b> kg";wx='<span class="muted">'+nice(last[0])+"; 7-day average "+f1(a7,2)+" kg, "+(a7-FIT_BASE.w<=0?"":"+")+f1(a7-FIT_BASE.w,2)+" kg from "+f1(FIT_BASE.w,2)+" ("+nice(FIT_BASE.d)+")</span>"}
+  var on=md.n>=1&&md.n<=md.N,frac=Math.max(0,Math.min(md.N,md.n))/md.N;
+  function fpill(ok,txt){return on?'<span class="pill '+(ok?"ok":"low")+'">'+txt+"</span>":""}
+  function frow(name,valHtml,pct,extra,mark){return '<div class="mrow"><span>'+name+'</span><span class="bar" role="img" aria-label="'+esc(name)+'"><i style="width:'+Math.max(0,Math.min(100,pct))+'%"></i>'+(mark!=null?'<u style="left:'+Math.max(0,Math.min(100,mark))+'%"></u>':"")+'</span><span class="v num">'+valHtml+"</span>"+(extra?'<span class="sub">'+extra+"</span>":"")+"</div>"}
+  var wrow;if(ws.length){var st0=ws[0],last=ws[ws.length-1],wk=ws.filter(function(w){return w[0]>add(last[0],-7)}).map(function(w){return w[1]}),a7=avg(wk),tot=st0[1]-FITT.weight,done=st0[1]-a7;
+    var span=diff(st0[0],M.to),exp=span>0?st0[1]-tot*Math.max(0,diff(st0[0],last[0]))/span:st0[1];
+    wrow=frow("Weight","<b>"+f1(a7,2)+"</b> kg, goal "+FITT.weight,tot>0?done/tot*100:0,
+      fpill(a7<=exp+0.05,a7<=exp+0.05?"On pace":"Above the line by "+f1(a7-exp,2)+" kg")+'<span class="muted">7-day average; started at '+f1(st0[1],2)+" on "+nice(st0[0])+"; latest weigh-in "+f1(last[1],2)+" on "+nice(last[0])+"</span>")}
+  else wrow=plainRow("Weight","goal <b>"+FITT.weight+"</b> kg",'<span class="muted">the first weigh-in from '+nice(M.from)+" sets the start</span>")
+  var ca=avg(cs),pa=avg(ps),expRun=FITT.run*frac;
   el.innerHTML=
     plainRow("Days logged","<b>"+ds.length+"</b> of "+Math.max(0,Math.min(md.N,md.n)))+
-    plainRow("Weight",wl,wx)+
-    plainRow("Running","<b>"+f1(run,1)+"</b> km",runs?'<span class="muted">'+runs+(runs===1?" day":" days")+" with a run</span>":"")+
+    wrow+
+    frow("Running","<b>"+f1(run,1)+"</b> of "+FITT.run+" km",run/FITT.run*100,fpill(run>=expRun-0.05,run>=expRun-0.05?"On pace":"Behind pace by "+f1(expRun-run,1)+" km")+(runs?'<span class="muted">'+runs+(runs===1?" day":" days")+" with a run</span>":""))+
     plainRow("Walking","<b>"+f1(walk,1)+"</b> km")+
-    plainRow("Calories",cs.length?"<b>"+f1(avg(cs))+"</b> a day":"none yet",cs.length?'<span class="muted">average over '+cs.length+" logged days</span>":"")+
-    plainRow("Protein",ps.length?"<b>"+f1(avg(ps))+"</b> g a day":"none yet")+
+    plainRow("Calories",cs.length?"<b>"+f1(ca)+"</b> a day, target "+f1(FITT.cal):"target "+f1(FITT.cal)+" a day",(cs.length?fpill(ca>=FITT.calBand[0]&&ca<=FITT.calBand[1],ca>FITT.calBand[1]?"Above the band":ca<FITT.calBand[0]?"Below the band":"In the band")+'<span class="muted">average over '+cs.length+" logged days; band "+f1(FITT.calBand[0])+" to "+f1(FITT.calBand[1])+"</span>":""))+
+    plainRow("Protein",ps.length?"<b>"+f1(pa)+"</b> g a day, target "+FITT.pro:"target "+FITT.pro+" g a day",ps.length?fpill(pa>=FITT.pro-0.5,pa>=FITT.pro-0.5?"On target":"Short by "+f1(FITT.pro-pa)+" g"):"")+
     plainRow("All staples done",stN?"<b>"+st+"</b> of "+stN+" days":"none yet",'<span class="muted">breakfast eggs, evening eggs, whey; travel days left out</span>')+
     plainRow("Clean days",clN?"<b>"+cl+"</b> of "+clN+" days":"none yet",'<span class="muted">no outside food, no dessert</span>')}
 function renderWorkMission(M,t){var el=$("mwork");if(!el)return;var end=t<M.to?t:M.to,m=0,n=0;
