@@ -186,7 +186,7 @@ select.inp{appearance:none;-webkit-appearance:none}
     <div class="mh" id="mday" style="margin-top:4px"></div>
     <div class="strip" id="mstrip" aria-hidden="true" style="margin-top:14px"></div>
     <div id="mgroups"></div>
-    <p class="mh" style="margin-top:22px">The blue tick on each line marks where today should be. Body numbers come from Fifty-Six, which you log in chat.</p>
+    <p class="mh" style="margin-top:22px">On Body lines the blue tick marks where today should be. Body numbers come from Fifty-Six, which you log in chat.</p>
   </main>
 </div>
 
@@ -282,8 +282,8 @@ var STUDY=SUBJ.filter(function(s){return s[1]!=="WORK"});
 var PRAC=["PSIR 1B","Polity","Governance","Geography","Ancient and medieval history","Modern history","Art and culture"];
 
 /* ---------- the mission (targets set by the user) ---------- */
-/* PYQ set sizes, 1995 to 2026: geography 546; history, art and culture 734 = ancient 101 + medieval 92 (to 2025) + modern 321 + art and culture 220 (UnlockIAS). */
-var MISSION={from:"2026-12-22",to:"2027-03-31",pass:430,stretch:500,psir1b:80,pol:40,geo:100,aac:50,mocks:5,pyqGeo:546,pyqAac:734};
+/* UPSC targets removed 21 Dec 2026 at the user's request; Study shows counts only until new targets are set. */
+var MISSION={from:"2026-12-22",to:"2027-03-31"};
 var AAC={"Art and culture":1,"Ancient and medieval history":1,"Modern history":1},POL={"Polity":1,"Governance":1};
 /* body targets, set 21 Dec 2026; the start weight is the first weigh-in on or after the mission start */
 var FITT={weight:59,run:500,cal:1800,calBand:[1700,1900],pro:100};
@@ -386,9 +386,8 @@ function renderBody(){var el=$("bodyl");
   el.innerHTML=(c.length?'<div class="grid3">'+c.map(function(v){return "<div><b>"+v[0]+"</b><span>"+v[1]+"</span></div>"}).join("")+"</div>":"")+(k.length?'<div class="empty" style="padding-top:12px">'+esc(k.join(" · "))+"</div>":"")}
 
 /* ---------- Mission ---------- */
-function paceAns(p){var P=[[0,0],[25,25],[50,100],[75,180],[100,250]];for(var i=1;i<P.length;i++)if(p<=P[i][0])return (P[i-1][1]+(P[i][1]-P[i-1][1])*(p-P[i-1][0])/(P[i][0]-P[i-1][0]))/250;return 1}
 function renderMission(){
-  var M=MISSION,t=today(),n=mday(t),dn=Math.max(0,Math.min(N,n)),frac=dn/N,on=n>=1&&n<=N,end=t<M.to?t:M.to,ansF=paceAns(frac*100);
+  var M=MISSION,t=today(),n=mday(t),dn=Math.max(0,Math.min(N,n)),frac=dn/N,on=n>=1&&n<=N,end=t<M.to?t:M.to;
   $("mrange").textContent=nice(M.from)+" to "+nice(M.to);
   $("mday").textContent=n<1?(n===0?"Starts tomorrow":"Starts in "+(1-n)+" days"):n>N?"Complete":"Day "+n+" of "+N+", "+(N-n)+" to go after today";
   $("mstrip").innerHTML=stripHTML(false,false);
@@ -407,13 +406,14 @@ function renderMission(){
   function pyq(name,x,target){var acc=x.att?Math.round(x.ok/x.att*100)+"% right where you entered it":"";
     if(!target)return row(name,f1(x.n),"solved",null,null,acc);var exp=target*frac,behind=on&&x.n<exp-0.05;
     return row(name,f1(x.n),"of "+f1(target),x.n/target*100,frac*100,[behind?Math.ceil(exp-x.n)+" behind the line":"",acc].filter(Boolean).join(" · "),behind)}
-  var ansT=M.psir1b+M.pol+M.geo+M.aac,ansN=a.psir1b+a.pol+a.geo+a.aac,hExp=M.pass*frac,hBehind=on&&h<hExp-0.05;
+  var ansN=a.psir1b+a.pol+a.geo+a.aac;
+  function c(name,v,unit,note){return row(name,f1(v,unit==="h"?1:0),unit||"",null,null,note||"")}
+  function pq(name,x){return c(name,x.n,"solved",x.att?Math.round(x.ok/x.att*100)+"% right where you entered it":"")}
   var S='<section class="grp"><h2>Study</h2>'+
-    row("Hours",f1(h,1),"of "+M.pass,h/M.pass*100,frac*100,(hBehind?f1(hExp-h,1)+" h behind the line · ":"")+"stretch "+M.stretch,hBehind)+
-    cnt("PSIR 1B answers",a.psir1b,M.psir1b,ansF)+cnt("Polity & governance answers",a.pol,M.pol,ansF)+cnt("Geography answers",a.geo,M.geo,ansF)+cnt("History & culture answers",a.aac,M.aac,ansF)+
-    row("All answers",f1(ansN),"of "+ansT,ansN/ansT*100,ansF*100,"")+
-    pyq("Geography PYQs",q.geo,M.pyqGeo)+pyq("History & culture PYQs",q.aac,M.pyqAac)+pyq("Polity & governance PYQs",q.pol,0)+
-    cnt("Prelims mocks",mk,M.mocks,frac)+"</section>";
+    c("Hours",h,"h",dn?f1(h/dn,1)+" h a day on average":"")+
+    c("PSIR 1B answers",a.psir1b)+c("Polity & governance answers",a.pol)+c("Geography answers",a.geo)+c("History & culture answers",a.aac)+c("All answers",ansN)+
+    pq("Geography PYQs",q.geo)+pq("History & culture PYQs",q.aac)+pq("Polity & governance PYQs",q.pol)+
+    c("Prelims mocks",mk)+"</section>";
   var B='<section class="grp"><h2>Body</h2>';
   if(fitState!=="ok")B+=row("Fifty-Six",fitState==="err"?"not loaded":"loading","",null,null,"");
   else{var fd=Object.keys(fit).filter(function(d){return d>=M.from&&d<=end}).sort(),run=0,cs=[],ps=[],ws=[];
