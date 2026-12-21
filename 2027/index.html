@@ -748,7 +748,7 @@ function drawCard(c){
   var RH=52,sl=subjList(o),rows=[],pr=[];
   if(o.ansT)pr.push(o.ansT+(o.ansT===1?" answer":" answers"));if(o.pyq.n)pr.push(f1(o.pyq.n)+" PYQs"+(o.pyq.att?" ("+Math.round(o.pyq.ok/o.pyq.att*100)+"%)":""));if(o.mocks)pr.push(o.mocks+(o.mocks===1?" mock":" mocks"));
   if(pr.length)rows.push(["Practice",pr.join(" · ")]);
-  rows.push(["Newspaper",c.kind==="day"?(o.news?"Read":"Not logged"):o.news+" of "+o.n+" days"]);
+  if(c.kind!=="day")rows.push(["Newspaper",o.news+" of "+o.n+" days"]);else if(!o.news)rows.push(["Newspaper","Not logged"]);
   if(o.off)rows.push(["Office",c.kind==="day"?dur(o.off):f1(o.off/60,1)+" h"]);
   var f=o.fit;if(f){var b=[];if(f.ws.length)b.push(f1(f.ws[f.ws.length-1][1],1)+" kg");if(f.run)b.push(f1(f.run,1)+" km run");if(b.length)rows.push(["Body",b.join(" · ")]);
     var fo=[];if(f.cs.length)fo.push(f1(f.cal)+" cal");if(f.ps.length)fo.push(f1(f.pro)+" g protein");if(fo.length)rows.push([c.kind==="day"?"Food":"Food, a day",fo.join(" · ")])}
