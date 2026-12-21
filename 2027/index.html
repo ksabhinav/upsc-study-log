@@ -720,7 +720,7 @@ function renderReview(){
     B+=rrow("Running",f1(f.run,1),"km")+rrow("Walking",f1(f.walk,1),"km")+(f.cs.length?rrow("Calories",f1(f.cal),"a day",f.cs.length+" days logged"):"")+(f.ps.length?rrow("Protein",f1(f.pro),"g a day"):"")+rrow("Days logged",f.days,"of "+o.n)}
   $("rv").innerHTML=h+B+"</section>";
 }
-$("rv-mode").onclick=function(e){var b=e.target.closest("button");if(!b)return;var cur=period(rv.mode,rv.at),t=today();if(t>=cur.a&&t<=cur.b)rv.at=t;rv.mode=b.dataset.m;rv.pick=null;renderReview()};
+$("rv-mode").onclick=function(e){var b=e.target.closest("button");if(!b)return;var cur=period(rv.mode,rv.at),t=today();rv.at=t>=cur.a&&t<=cur.b?t:cur.b<t?cur.b:cur.a;rv.mode=b.dataset.m;rv.pick=null;renderReview()};
 $("rvprev").onclick=function(){rv.at=stepAt(rv.mode,rv.at,-1);rv.pick=null;renderReview()};
 $("rvnext").onclick=function(){var n=stepAt(rv.mode,rv.at,1);if(period(rv.mode,n).a>today())return;rv.at=n;rv.pick=null;renderReview()};
 $("rv").onclick=function(e){var b=e.target.closest(".bc");if(!b||b.disabled)return;rv.pick=b.dataset.d;renderReview()};
