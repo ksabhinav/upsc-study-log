@@ -288,12 +288,19 @@ var SUBJ=[["Geography","GS"],["Environment","GS"],["Modern history","GS"],["Anci
 var GROUPS={GS:"General Studies",PSIR:"PSIR optional",CA:"Current affairs",PRE:"Prelims practice",PGP:"PGP (not counted as study)"};
 var GOF={};SUBJ.forEach(function(s){GOF[s[0]]=s[1]});
 var STUDY=SUBJ.filter(function(s){return s[1]!=="WORK"});
-var PRAC=["PSIR 2B","Geography","Ancient and medieval history","Art and culture","PSIR 1B","Polity","Governance","Modern history"];
-/* Targets set by the user on 21 Dec 2026, to be met by 31 Jan 2027. "Done" = every listed syllabus chapter ticked. */
-var GOALS={from:"2026-12-22",to:"2027-01-31",list:[
-  {name:"Ancient, medieval, art and culture",subj:["Ancient and medieval history","Art and culture"],topics:["anc-01","anc-02","anc-03","anc-04","anc-05","anc-06","art-01","art-02","art-03","art-04","art-05"],ans:30},
-  {name:"Geography NCERTs, Class 11 and 12",subj:["Geography"],topics:["geo-01","geo-02","geo-03","geo-04"],ans:30},
-  {name:"PSIR 2B",subj:["PSIR 2B"],topics:["p2b-01","p2b-02","p2b-03","p2b-04","p2b-05","p2b-06","p2b-07","p2b-08"],ans:60}]};
+var PRAC=["PSIR 1B","Geography","Ancient and medieval history","Art and culture","Modern history","PSIR 2A","Polity","Governance"];
+/* Targets set by the user on 21 Dec 2026. "Done" = every listed syllabus chapter ticked. Answers count from the mission start to the deadline;
+   from..to is only the stretch the pace line runs over. PSIR 1B moved from 31 Jan to 15 Feb; PSIR 2A runs 16 Feb to 31 Mar. */
+function ids(k,n){var a=[];for(var i=1;i<=n;i++)a.push(k+"-"+("0"+i).slice(-2));return a}
+var GOALS=[
+  {name:"Ancient, medieval, art and culture",from:"2026-12-22",to:"2027-01-31",subj:["Ancient and medieval history","Art and culture"],topics:ids("anc",6).concat(ids("art",5)),ans:30},
+  {name:"Geography NCERTs, Class 11 and 12",from:"2026-12-22",to:"2027-01-31",subj:["Geography"],topics:ids("geo",4),ans:30},
+  {name:"PSIR 1B",from:"2026-12-22",to:"2027-02-15",subj:["PSIR 1B"],topics:ids("p1b",12),ans:60},
+  {name:"Modern Indian history",from:"2027-02-01",to:"2027-02-28",subj:["Modern history"],topics:ids("mod",7),ans:30},
+  {name:"PSIR 2A",from:"2027-02-16",to:"2027-03-31",subj:["PSIR 2A"],topics:ids("p2a",11),ans:60},
+  {name:"Monthly magazines",from:"2026-12-22",to:"2027-03-31",topics:["mag-2026-12","mag-2027-01","mag-2027-02"],unit:"Magazines done"}];
+/* rows this app creates if they are missing */
+var MAGS=[["mag-2026-12","December 2026",1],["mag-2027-01","January 2027",2],["mag-2027-02","February 2027",3]];
 
 /* ---------- the mission (targets set by the user) ---------- */
 /* UPSC targets removed 21 Dec 2026 at the user's request; Study shows counts only until new targets are set. */
@@ -359,7 +366,7 @@ function moreOptions(list,skip){var h='<option value="">More subjects…</option
 function subjPick(el,more,cur,base){var list=base.slice();if(cur&&list.indexOf(cur)<0)list.unshift(cur);
   el.innerHTML=list.map(function(s){return '<button type="button" data-s="'+esc(s)+'" aria-pressed="'+(s===cur)+'">'+esc(s)+"</button>"}).join("")+'<button type="button" data-more="1" aria-pressed="false">More…</button>';
   more.innerHTML=moreOptions(STUDY,list);}
-function studyBase(){var r=recentStudy().slice(0,6);if(r.indexOf("Newspaper")<0)r.push("Newspaper");if(r.length<4)["PSIR 2B","Geography","Ancient and medieval history","Art and culture"].forEach(function(s){if(r.indexOf(s)<0&&r.length<6)r.push(s)});return r}
+function studyBase(){var r=recentStudy().slice(0,6);if(r.indexOf("Newspaper")<0)r.push("Newspaper");if(r.length<4)["PSIR 1B","Geography","Ancient and medieval history","Art and culture"].forEach(function(s){if(r.indexOf(s)<0&&r.length<6)r.push(s)});return r}
 function sugg(el,inp,subj){var p=pastTopics(subj).slice(0,4);el.innerHTML=p.map(function(t){return '<button type="button" data-t="'+esc(t)+'">'+esc(t)+"</button>"}).join("");
   el.onclick=function(e){var b=e.target.closest("button");if(b){inp.value=b.dataset.t;inp.dataset.auto=""}};
   if(!inp.value||inp.dataset.auto){inp.value=p[0]||"";inp.dataset.auto=p[0]?"1":""}}
@@ -423,15 +430,20 @@ function renderMission(){
   var ansN=a.psir1b+a.pol+a.geo+a.aac+a.other;
   function c(name,v,unit,note){return row(name,f1(v,unit==="h"?1:0),unit||"",null,null,note||"")}
   function pq(name,x){return c(name,x.n,"solved",x.att?Math.round(x.ok/x.att*100)+"% right where you entered it":"")}
-  var G=GOALS,gn=diff(G.from,G.to)+1,gd=Math.max(0,Math.min(gn,diff(G.from,t)+1)),gon=gd>=1&&t<=G.to,gf=gd/gn,gend=t<G.to?t:G.to;
-  var gh='<section class="grp"><h2>Till '+nice(G.to)+'</h2><p class="mh" style="margin:6px 0 0">'+(t>G.to?"Ended "+nice(G.to,{day:"numeric",month:"long"}):gon?"Day "+gd+" of "+gn+", "+(gn-gd)+" to go after today":"Starts "+nice(G.from))+"</p>";
-  G.list.forEach(function(g,gi){var an=0;for(var d=G.from;d<=gend;d=add(d,1))(day(d).practice||[]).forEach(function(p){if(p.type==="ans"&&g.subj.indexOf(p.subject)>=0)an+=+p.n||0});
+  /* newspaper: every day */
+  var nEnd=t<M.to?t:M.to,nd=0,nn=0,miss=[];for(var d=M.from;d<=nEnd;d=add(d,1)){nn++;if(sessOf(d).some(function(x){return x.subject==="Newspaper"}))nd++;else if(d<t)miss.push(d)}
+  var gh='<section class="grp"><h2>Targets</h2>'+
+    '<div class="goal"><h3>Newspaper every day</h3>'+row("Days read",nd,nn?"of "+nn:"",null,null,miss.length?miss.length+(miss.length===1?" day":" days")+" missed"+(miss.length<=4?": "+miss.map(function(x){return nice(x)}).join(", "):", last "+nice(miss[miss.length-1])):"",miss.length>0)+"</div>";
+  var by="";
+  GOALS.forEach(function(g,gi){var gn=diff(g.from,g.to)+1,gd=Math.max(0,Math.min(gn,diff(g.from,t)+1)),gon=t>=g.from&&t<=g.to,gf=gd/gn,gend=t<g.to?t:g.to,an=0;
+    if(g.ans)for(var d=M.from;d<=gend;d=add(d,1))(day(d).practice||[]).forEach(function(p){if(p.type==="ans"&&g.subj.indexOf(p.subject)>=0)an+=+p.n||0});
     var tl=g.topics.filter(function(id){return topics[id]}),dn_=tl.filter(function(id){return topics[id].read}).length,T=tl.length||g.topics.length;
-    function bar(v,of,lbl){var exp=of*gf,behind=gon&&v<exp-0.05;return '<div class="row"><div class="a"><span>'+lbl+'</span><span class="v"><b>'+v+"</b> <span>of "+of+"</span></span></div>"+
-      '<div class="bar" role="img" aria-label="'+esc(g.name+", "+lbl+": "+v+" of "+of)+'"><i style="width:'+Math.min(100,v/of*100)+'%"></i>'+(gon?'<u style="left:'+gf*100+'%"></u>':"")+"</div>"+(behind?'<span class="n w">'+Math.ceil(exp-v)+" behind the line</span>":"")+"</div>"}
-    gh+='<div class="goal"><h3>'+esc(g.name)+(T&&dn_===T?' <span class="ok">Done</span>':"")+"</h3>"+bar(dn_,T,"Chapters done")+bar(an,g.ans,"Answers written")+
-      '<details class="chap"'+(openGoal[gi]?" open":"")+' data-g="'+gi+'"><summary>Tick chapters</summary>'+
-      (topicsReady?tl.map(function(id){var x=topics[id];return '<label class="tk"><input type="checkbox" data-topic="'+esc(id)+'"'+(x.read?" checked":"")+(ok()?"":" disabled")+"><span>"+esc(x.name)+"</span></label>"}).join("")||'<p class="mh">Chapters not found.</p>':'<p class="mh">Loading…</p>')+"</details></div>"});
+    function bar(v,of,lbl){var exp=of*gf,behind=gon&&v<exp-0.05,late=t>g.to&&v<of;return '<div class="row"><div class="a"><span>'+lbl+'</span><span class="v"><b>'+v+"</b> <span>of "+of+"</span></span></div>"+
+      '<div class="bar" role="img" aria-label="'+esc(g.name+", "+lbl+": "+v+" of "+of)+'"><i style="width:'+Math.min(100,v/of*100)+'%"></i>'+(gon?'<u style="left:'+gf*100+'%"></u>':"")+"</div>"+(behind?'<span class="n w">'+Math.ceil(exp-v)+" behind the line</span>":late?'<span class="n w">'+(of-v)+" short at the deadline</span>":"")+"</div>"}
+    var when=t<g.from?"from "+nice(g.from)+" to "+nice(g.to):t>g.to?"ended "+nice(g.to):"by "+nice(g.to)+", "+(diff(t,g.to))+(diff(t,g.to)===1?" day":" days")+" left";
+    gh+='<div class="goal"><h3>'+esc(g.name)+(T&&dn_===T?' <span class="ok">Done</span>':"")+'</h3><p class="mh" style="margin:2px 0 0">'+when+"</p>"+bar(dn_,T,g.unit||"Chapters done")+(g.ans?bar(an,g.ans,"Answers written"):"")+
+      '<details class="chap"'+(openGoal[gi]?" open":"")+' data-g="'+gi+'"><summary>Tick '+(g.unit?"magazines":"chapters")+"</summary>"+
+      (topicsReady?tl.map(function(id){var x=topics[id];return '<label class="tk"><input type="checkbox" data-topic="'+esc(id)+'"'+(x.read?" checked":"")+(ok()?"":" disabled")+"><span>"+esc(x.name)+"</span></label>"}).join("")||'<p class="mh">Not found.</p>':'<p class="mh">Loading…</p>')+"</details></div>"});
   gh+="</section>";
   var S=gh+'<section class="grp"><h2>Study</h2>'+
     c("Hours",h,"h",dn?f1(h/dn,1)+" h a day on average":"")+
@@ -614,6 +626,7 @@ function makeDb(){var me=user.id;
     load:function(){return sb.from("upsc_days").select("day,data,updated_at").then(chk).then(function(r){cput(r.data);return r.data},function(e){var c=cget();if(c)return c;throw e})},
     remote:function(d){return sb.from("upsc_days").select("data,updated_at").eq("user_id",me).eq("day",d).maybeSingle().then(chk).then(function(r){return r.data?{data:r.data.data,u:r.data.updated_at}:null})},
     topics:function(){return sb.from("upsc_topics").select("id,subject,name,ord,read").then(chk).then(function(r){return r.data})},
+    ensure:function(rows){return sb.from("upsc_topics").upsert(rows.map(function(r){return {user_id:me,id:r[0],subject:"Monthly magazine",name:r[1],ord:r[2]}}),{onConflict:"user_id,id",ignoreDuplicates:true}).then(chk)},
     tick:function(id,v){return sb.from("upsc_topics").update({read:v}).eq("user_id",me).eq("id",id).then(chk)},
     set:function(d,v){var ts=new Date().toISOString();return sb.from("upsc_days").upsert({user_id:me,day:d,data:v,updated_at:ts}).then(chk).then(function(){baseU[d]=ts})}
   }}
@@ -623,7 +636,8 @@ function refresh(){if(!db)return;var from=db;from.load().then(function(rows){if(
     Object.keys(baseU).forEach(function(d){if(busy[d]>0&&!(d in bu))bu[d]=baseU[d]});baseU=bu;
     days=n;if(!daysReady&&banner.kind==="load"){banner("");banner.kind=""}daysReady=true;render();flush();handleStart()},
   function(e){if(!daysReady){banner.kind="load";banner("Your log couldn’t be loaded"+(e&&e.code?" ("+esc(e.code)+")":"")+". Check your connection and reopen.")}})}
-function loadTopics(){if(!db)return;var from=db;from.topics().then(function(rows){if(db!==from)return;var n={};rows.forEach(function(x){n[x.id]=x});
+function loadTopics(again){if(!db)return;var from=db;from.topics().then(function(rows){if(db!==from)return;
+  var need=MAGS.filter(function(m){return !rows.some(function(r){return r.id===m[0]})});if(need.length&&!again){from.ensure(need).then(function(){loadTopics(true)},function(){});}var n={};rows.forEach(function(x){n[x.id]=x});
   Object.keys(tickBusy).forEach(function(id){if(n[id])n[id].read=tickBusy[id]});topics=n;topicsReady=true;render()},function(){})}
 var tickBusy={},openGoal={};
 $("mgroups").addEventListener("toggle",function(e){var dl=e.target;if(dl.dataset&&dl.dataset.g!=null)openGoal[dl.dataset.g]=dl.open},true);
