@@ -84,6 +84,12 @@ input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px}
 .acct.card{flex-direction:row}
 .tchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:-2px}.tchips:empty{display:none}#f-tchips .chip{background:var(--surface);border-color:var(--line);color:var(--ink)}
 .tchips .chip{padding:6px 12px;min-height:34px;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fitday{display:flex;flex-direction:column;gap:6px;font-size:14px}
+.fitnums{display:flex;flex-wrap:wrap;gap:4px 16px}.fitnums b{font:700 17px/1.2 var(--disp)}.fitnums span{color:var(--muted);font-size:12.5px}
+.fitchk{display:flex;flex-wrap:wrap;gap:6px}.fitchk span{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.fitchk .y{border-color:var(--good);color:var(--good)}.fitchk .n{color:var(--muted);text-decoration:line-through}.fitchk .w{border-color:var(--crit);color:var(--crit)}
+.msec{margin-top:18px}
+.mrow.plainrow{grid-template-columns:minmax(120px,28%) minmax(0,1fr) auto}
 </style>
 <script src="vendor/supabase.min.js"></script>
 </head>
@@ -221,6 +227,10 @@ details.more>div{display:flex;flex-direction:column;gap:10px;padding-top:10px}
     </div>
     <div class="big"><span><b class="num" id="daymin">0:00</b> <span class="muted">exam prep</span></span><span class="muted num" id="daypgp"></span></div>
     <div class="blk">
+      <h3 class="sub3">Fitness <small id="fitsrc"></small></h3>
+      <div id="dayfit" class="fitday"></div>
+    </div>
+    <div class="blk">
       <h3 class="sub3">To-dos <small id="todocount"></small></h3>
       <ul class="tl" id="todos"></ul>
       <form class="tadd" id="todoform"><input id="todo-new" placeholder="Add a to-do for this day" aria-label="New to-do" autocomplete="off" maxlength="200"><button class="btn" id="todo-add" disabled>Add</button></form>
@@ -292,8 +302,13 @@ details.more>div{display:flex;flex-direction:column;gap:10px;padding-top:10px}
   <h2>100-day mission <small>22 Dec 2026 to 31 Mar 2027</small></h2>
   <div class="mtop"><div class="mhead" id="mhead"></div><aside class="sticky" id="mnote" aria-label="Mission targets"></aside></div>
   <div class="mgrid" id="mgrid" role="img" aria-label="One square for each of the 100 days, shaded by hours studied"></div>
+  <h3 class="sub3 msec">Study</h3>
   <div id="mrows"></div>
   <p class="muted" style="margin:0;max-width:70ch">Geography, and history (ancient, medieval and modern) with art and culture, to Mains and Prelims level, with PSIR 1B, Indian polity and governance. Ancient and medieval history, modern history, and art and culture count together as one subject, and so do polity and governance. Mains answer targets: PSIR 1B 80, polity and governance 40, geography 100, history, art and culture 50. Answers and Prelims questions count from Practice entries that have a subject. The PYQ targets are the full sets from 1995 to 2026: 546 in geography, and 734 for history, art and culture (101 ancient, 92 medieval, 321 modern, 220 art and culture). A Prelims mock counts when you log a session with the activity Test.</p>
+  <h3 class="sub3 msec">Fitness <small>from Fifty-Six, logged in chat</small></h3>
+  <div id="mfit"></div>
+  <h3 class="sub3 msec">Office work</h3>
+  <div id="mwork"></div>
 </section>
 
 <section class="strip" id="tiles" data-view="progress" hidden aria-label="Running totals"></section>
@@ -416,9 +431,9 @@ details.sub[open] summary b::before{content:"\2212"}
 "use strict";
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-var GROUPS={GS:"General Studies",PSIR:"PSIR optional",CA:"Current affairs",PRE:"Prelims practice",PGP:"PGP (not counted as exam prep)"};
+var GROUPS={GS:"General Studies",PSIR:"PSIR optional",CA:"Current affairs",PRE:"Prelims practice",PGP:"PGP (not counted as exam prep)",WORK:"Office (not counted as exam prep)"};
 var GCOL={GS:"var(--s1)",PSIR:"var(--s2)",CA:"var(--s3)",PRE:"var(--s4)"};
-var SUBJ=[["Geography","GS"],["Environment","GS"],["Modern history","GS"],["Ancient and medieval history","GS"],["Art and culture","GS"],["World and post-independence history","GS"],["Polity","GS"],["Governance","GS"],["Society","GS"],["International relations","GS"],["Economy","GS"],["Science and technology","GS"],["Security and disaster management","GS"],["Ethics","GS"],["Essay","GS"],["PSIR 1A","PSIR"],["PSIR 1B","PSIR"],["PSIR 2A","PSIR"],["PSIR 2B","PSIR"],["Newspaper","CA"],["Monthly magazine","CA"],["Prelims practice","PRE"],["CSAT","PRE"],["PGP capstone","PGP"],["PGP assignments and articles","PGP"]];
+var SUBJ=[["Geography","GS"],["Environment","GS"],["Modern history","GS"],["Ancient and medieval history","GS"],["Art and culture","GS"],["World and post-independence history","GS"],["Polity","GS"],["Governance","GS"],["Society","GS"],["International relations","GS"],["Economy","GS"],["Science and technology","GS"],["Security and disaster management","GS"],["Ethics","GS"],["Essay","GS"],["PSIR 1A","PSIR"],["PSIR 1B","PSIR"],["PSIR 2A","PSIR"],["PSIR 2B","PSIR"],["Newspaper","CA"],["Monthly magazine","CA"],["Prelims practice","PRE"],["CSAT","PRE"],["PGP capstone","PGP"],["PGP assignments and articles","PGP"],["Office work","WORK"]];
 var GOF={};SUBJ.forEach(function(s){GOF[s[0]]=s[1]});
 var PRELIMS="2028-05-28";
 
@@ -441,7 +456,8 @@ function sessOf(d){var x=day(d),a=x.sessions;if(x.news&&x.news.done&&x.news.min>
 function mins(d,f){return sessOf(d).reduce(function(a,s){var g=GOF[s.subject]||"GS";return a+(f(g,s)?(+s.min||0):0)},0)}
 function exam(d){return mins(d,isExam)}
 function rangeMin(a,b,f){var t=0;Object.keys(days).forEach(function(d){if(d>=a&&d<=b)t+=mins(d,f)});return t}
-function isExam(g){return g!=="PGP"}
+function isExam(g){return g!=="PGP"&&g!=="WORK"}
+function isWork(g){return g==="WORK"}
 function fail(e){var b=$("banner");b.dataset.f="g";b.hidden=false;b.textContent="That change could not be saved"+(e&&e.code?" ("+e.code+")":"")+". Check your connection and try again."}
 /* local holds the newest unsaved copy of a day. While a write is in flight or has failed, snapshots must not replace it.
    pend remembers which server version each unsaved day was edited from, and is kept in this browser so it survives a reload. */
@@ -487,7 +503,7 @@ function renderHead(){
 
 /* ---------- selected day ---------- */
 function renderDay(){
-  var d=day(sel),t=today();
+  var d=day(sel),t=today();renderFitDay();
   $("daytitle").textContent=sel===t?"Today, "+nice(sel):nice(sel,true);
   $("logdate").textContent="for "+(sel===t?"today":nice(sel));
   $("dnext").disabled=sel>=add(t,1);
@@ -500,7 +516,7 @@ function renderDay(){
     return '<li><span class="t">'+(mc?"Prelims questions":"Answers written")+(x.subject?"<br><span>"+esc(x.subject)+"</span>":"")+'</span><span class="num">'+(+x.n||0)+(mc&&x.ok!=null?", "+x.ok+" correct":"")+'</span><button class="x" data-id="'+esc(x.id)+'" aria-label="Remove this practice entry">Remove</button></li>'}).join("");
   $("praccount").textContent=pracLine(pt)||"none yet";
   $("daymin").textContent=hm(exam(sel));
-  var pg=mins(sel,function(g){return g==="PGP"});$("daypgp").textContent=pg?"plus "+hm(pg)+" on the PGP":"";
+  var pg=mins(sel,function(g){return g==="PGP"}),wk=mins(sel,isWork),xs=[];if(wk)xs.push(hm(wk)+" office work");if(pg)xs.push(hm(pg)+" on the PGP");$("daypgp").textContent=xs.length?"plus "+xs.join(", "):"";
   $("sess").innerHTML=d.sessions.map(function(s){
     return '<li><span class="t">'+esc(s.subject)+(s.topic?": "+esc(s.topic):"")+((s.kind&&s.kind!=="Reading")||s.note?"<br><span>"+esc([s.kind!=="Reading"?s.kind:"",s.note].filter(Boolean).join(" · "))+"</span>":"")+'</span><span class="num">'+hm(+s.min||0)+'</span><button class="x" data-id="'+esc(s.id)+'" aria-label="Delete this session">Delete</button></li>'}).join("");
   $("sessempty").hidden=d.sessions.length>0;
@@ -571,7 +587,7 @@ function renderBars(){
 
 /* ---------- by subject ---------- */
 function renderSubj(){
-  var by={},max=0;Object.keys(days).forEach(function(d){sessOf(d).forEach(function(s){by[s.subject]=(by[s.subject]||0)+(+s.min||0)})});
+  var by={},max=0;Object.keys(days).forEach(function(d){sessOf(d).forEach(function(s){if(GOF[s.subject]==="WORK")return;by[s.subject]=(by[s.subject]||0)+(+s.min||0)})});
   var ks=Object.keys(by).sort(function(a,b){return by[b]-by[a]});ks.forEach(function(k){max=Math.max(max,by[k])});
   $("subj").innerHTML=ks.length?ks.map(function(k){return '<div class="sb"><span>'+esc(k)+'</span><span class="bar"><i style="width:'+(by[k]/max*100)+'%"></i></span><span class="num">'+hrs(by[k])+" h</span></div>"}).join(""):'<div class="muted">Hours appear here once you log a session.</div>';
 }
@@ -579,7 +595,7 @@ function renderSubj(){
 /* the subject list shows the six most recently logged subjects, with the rest behind "More subjects" */
 var allSubj=false;
 function recentSubj(){var last={};Object.keys(days).forEach(function(d){day(d).sessions.forEach(function(s){var k=d+"|"+(s.at||"");if(GOF[s.subject]&&(!last[s.subject]||k>last[s.subject]))last[s.subject]=k})});
-  var r=Object.keys(last).sort(function(a,b){return last[a]<last[b]?1:-1}).slice(0,6);if(r.length&&r.indexOf("Newspaper")<0)r.push("Newspaper");return r}
+  var r=Object.keys(last).sort(function(a,b){return last[a]<last[b]?1:-1}).slice(0,6);if(r.length&&r.indexOf("Newspaper")<0)r.push("Newspaper");if(r.length&&r.indexOf("Office work")<0)r.push("Office work");return r}
 function fillSubj(force){
   var el=$("f-subj");if(!force&&document.activeElement===el)return;
   var cur=el.value,rec=recentSubj(),full=allSubj||!rec.length,h="",g0="";
@@ -623,7 +639,7 @@ function renderMission(){
     "<li><i>"+M.aac+"</i> answers: history, art and culture</li>"+
     "<li><i>"+M.pyqGeo+"</i> PYQs: geography</li>"+
     "<li><i>"+M.pyqAac+"</i> PYQs: history, art and culture</li>"+
-    "<li><i>"+M.mocks+"</i> Prelims mocks</li></ul><small>"+nice(M.from)+" to "+nice(M.to)+"</small>";
+    "<li><i>"+M.mocks+"</i> Prelims mocks</li><li>Fitness targets: to be set</li></ul><small>"+nice(M.from)+" to "+nice(M.to)+"</small>";
   var hd=$("mhead");
   if(md.n<1)hd.innerHTML="<b>Starts "+(md.n===0?"tomorrow":"on "+nice(M.from))+"</b><span class='muted'>"+nice(M.from,true)+"</span>";
   else if(md.n>md.N)hd.innerHTML="<b>Mission complete</b><span class='muted'>100 days, ended "+nice(M.to,true)+"</span>";
@@ -647,7 +663,49 @@ function renderMission(){
     row("All answers",tot,ansTotal(),ansTotal(),pill(tot,expA,0)+(a.none?'<span class="muted">'+a.none+" more have no subject and are not counted</span>":""))+
     row("Prelims mocks",mk,M.mocks,M.mocks)+
     pyq("Geography Prelims PYQs",q.Geography,M.pyqGeo)+pyq("History, art and culture Prelims PYQs",q.AAC,M.pyqAac,M.pyqAacNote)+pyq("Polity and governance Prelims PYQs",q.POL,0);
+  renderFitMission(M,t);renderWorkMission(M,t);
 }
+/* ---------- fitness: read-only from Fifty-Six (logged by chatting with Claude) ---------- */
+var FIT_URL="../sixty/fifty-six/data.csv",FIT_HOME="../sixty/fifty-six/",FIT_BASE={w:62.65,d:"2026-12-15"};
+var fit={},fitState="loading";
+function fitNum(v){v=(v||"").trim();if(v==="")return null;var n=+v;return isFinite(n)?n:null}
+function parseFit(txt){var L=txt.replace(/\r/g,"").split("\n").filter(function(x){return x.trim()});if(!L.length)return {};
+  var H=L[0].split(",").map(function(h){return h.trim().toLowerCase()}),ix=function(k){for(var i=0;i<H.length;i++)if(H[i].indexOf(k)===0)return i;return -1};
+  var c={d:ix("date"),w:ix("weight"),cal:ix("calories"),pro:ix("protein"),run:ix("run km"),walk:ix("walk km"),am:ix("am egg"),pm:ix("pm egg"),whey:ix("whey"),out:ix("outside"),des:ix("dessert"),trav:ix("travel")},o={};
+  L.slice(1).forEach(function(r){var v=r.split(","),d=(v[c.d]||"").trim();if(!/^\d{4}-\d\d-\d\d$/.test(d))return;var x={};Object.keys(c).forEach(function(k){if(k!=="d")x[k]=c[k]<0?null:fitNum(v[c[k]])});o[d]=x});return o}
+function loadFit(){fetch(FIT_URL+"?"+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){fit=parseFit(t);fitState="ok";renderFitDay();renderMission()}).catch(function(){fitState="err";renderFitDay();renderMission()})}
+function f1(n,dp){return n==null?"":(+n).toLocaleString("en-IN",{minimumFractionDigits:dp||0,maximumFractionDigits:dp||0})}
+function renderFitDay(){var el=$("dayfit");if(!el)return;$("fitsrc").innerHTML='<a href="'+FIT_HOME+'" target="_blank" rel="noopener">Fifty-Six</a>';
+  if(fitState==="loading"){el.innerHTML='<span class="muted">Loading…</span>';return}
+  if(fitState==="err"){el.innerHTML='<span class="muted">Couldn\u2019t load Fifty-Six data.</span>';return}
+  var x=fit[sel];if(!x){el.innerHTML='<span class="muted">Nothing logged for this day yet. Food, weight and runs are logged by chatting with Claude.</span>';return}
+  var n=[];if(x.w!=null)n.push("<b>"+f1(x.w,2)+"</b> <span>kg</span>");if(x.cal!=null)n.push("<b>"+f1(x.cal)+"</b> <span>cal</span>");if(x.pro!=null)n.push("<b>"+f1(x.pro)+"</b> <span>g protein</span>");
+  if(x.run!=null)n.push("<b>"+f1(x.run,2)+"</b> <span>km run</span>");if(x.walk!=null)n.push("<b>"+f1(x.walk,2)+"</b> <span>km walked</span>");
+  var k=[];[["am","Breakfast eggs"],["pm","Evening eggs"],["whey","Whey"]].forEach(function(a){if(x[a[0]]!=null)k.push('<span class="'+(x[a[0]]?"y":"n")+'">'+a[1]+"</span>")});
+  if(x.out===1)k.push('<span class="w">Outside food</span>');if(x.des===1)k.push('<span class="w">Dessert</span>');if(x.trav===1)k.push("<span>Travel day</span>");
+  el.innerHTML=(n.length?'<div class="fitnums">'+n.join("")+"</div>":"")+(k.length?'<div class="fitchk">'+k.join("")+"</div>":"")}
+function plainRow(name,val,extra){return '<div class="mrow plainrow"><span>'+name+'</span><span class="sub" style="grid-column:auto">'+(extra||"")+'</span><span class="v num">'+val+"</span></div>"}
+function renderFitMission(M,t){var el=$("mfit");if(!el)return;
+  if(fitState!=="ok"){el.innerHTML=plainRow("Fifty-Six data",fitState==="err"?"not loaded":"loading");return}
+  var end=t<M.to?t:M.to,ds=Object.keys(fit).filter(function(d){return d>=M.from&&d<=end}).sort();
+  var run=0,runs=0,walk=0,cs=[],ps=[],st=0,stN=0,cl=0,clN=0,ws=[];
+  ds.forEach(function(d){var x=fit[d];if(x.run){run+=x.run;runs++}if(x.walk)walk+=x.walk;if(x.cal!=null)cs.push(x.cal);if(x.pro!=null)ps.push(x.pro);if(x.w!=null)ws.push([d,x.w]);
+    if(x.trav!==1){if(x.am!=null&&x.pm!=null&&x.whey!=null){stN++;if(x.am&&x.pm&&x.whey)st++}if(x.out!=null&&x.des!=null){clN++;if(!x.out&&!x.des)cl++}}});
+  var avg=function(a){return a.length?a.reduce(function(p,c){return p+c},0)/a.length:null},md=missionDay();
+  var wl="no weigh-in yet",wx="";if(ws.length){var last=ws[ws.length-1],wk=ws.filter(function(w){return w[0]>add(last[0],-7)}).map(function(w){return w[1]}),a7=avg(wk);
+    wl="<b>"+f1(last[1],2)+"</b> kg";wx='<span class="muted">'+nice(last[0])+"; 7-day average "+f1(a7,2)+" kg, "+(a7-FIT_BASE.w<=0?"":"+")+f1(a7-FIT_BASE.w,2)+" kg from "+f1(FIT_BASE.w,2)+" ("+nice(FIT_BASE.d)+")</span>"}
+  el.innerHTML=
+    plainRow("Days logged","<b>"+ds.length+"</b> of "+Math.max(0,Math.min(md.N,md.n)))+
+    plainRow("Weight",wl,wx)+
+    plainRow("Running","<b>"+f1(run,1)+"</b> km",runs?'<span class="muted">'+runs+(runs===1?" day":" days")+" with a run</span>":"")+
+    plainRow("Walking","<b>"+f1(walk,1)+"</b> km")+
+    plainRow("Calories",cs.length?"<b>"+f1(avg(cs))+"</b> a day":"none yet",cs.length?'<span class="muted">average over '+cs.length+" logged days</span>":"")+
+    plainRow("Protein",ps.length?"<b>"+f1(avg(ps))+"</b> g a day":"none yet")+
+    plainRow("All staples done",stN?"<b>"+st+"</b> of "+stN+" days":"none yet",'<span class="muted">breakfast eggs, evening eggs, whey; travel days left out</span>')+
+    plainRow("Clean days",clN?"<b>"+cl+"</b> of "+clN+" days":"none yet",'<span class="muted">no outside food, no dessert</span>')}
+function renderWorkMission(M,t){var el=$("mwork");if(!el)return;var end=t<M.to?t:M.to,m=0,n=0;
+  for(var d=M.from;d<=end;d=add(d,1)){var w=mins(d,isWork);if(w){m+=w;n++}}
+  el.innerHTML=plainRow("Office hours","<b>"+hrs(m)+"</b> h")+plainRow("Days with office work","<b>"+n+"</b>",n?'<span class="muted">'+hm(Math.round(m/n))+" a day on average</span>":"")}
 function renderAll(){fillSubj();renderPrac();renderHead();renderDay();renderWeek();renderHeat();renderBars();renderSubj();renderMission()}
 
 /* ---------- coverage ---------- */
@@ -670,14 +728,15 @@ function pastTopics(subj){var seen={},r=[];Object.keys(days).sort().reverse().fo
 function topicOpts(subj){var p=pastTopics(subj),seen={};p.forEach(function(t){seen[t.toLowerCase()]=1});var syl=Object.keys(topics).filter(function(id){return topics[id].subject===subj&&!seen[topics[id].name.toLowerCase()]}).map(function(id){return topics[id].name});return p.concat(syl).map(function(t){return '<option value="'+esc(t)+'"></option>'}).join("")}
 function topicChips(el,subj){el.innerHTML=pastTopics(subj).slice(0,4).map(function(t){return '<button type="button" class="chip" data-t="'+esc(t)+'">'+esc(t)+"</button>"}).join("")}
 function softFill(inp,subj){if(inp.value&&!inp.dataset.auto)return;var p=pastTopics(subj)[0]||"";inp.value=p;inp.dataset.auto=p?"1":""}
-function fillTopicList(){var s=$("f-subj").value;$("topiclist").innerHTML=topicOpts(s);topicChips($("f-tchips"),s);softFill($("f-topic"),s)}
+function topicLabel(inp,subj){var w=GOF[subj]==="WORK",l=inp.parentNode;l.firstChild.nodeValue=w?"What did you work on?":"Topic or chapter";inp.placeholder=w?"Project, file or task":"What exactly did you study?"}
+function fillTopicList(){var s=$("f-subj").value;topicLabel($("f-topic"),s);$("topiclist").innerHTML=topicOpts(s);topicChips($("f-tchips"),s);softFill($("f-topic"),s)}
 function chipPick(inp){return function(e){var b=e.target.closest(".chip");if(!b)return;inp.value=b.dataset.t;inp.dataset.auto=""}}
 function autoSel(){if(this.dataset.auto){var t=this;setTimeout(function(){try{t.select()}catch(e){}},0)}}
 function autoOff(){this.dataset.auto=""}
 
 /* ---------- controls ---------- */
 (function(){fillSubj(true);
-  $("at-subj").innerHTML=SUBJ.filter(function(s){return s[1]!=="CA"&&s[1]!=="PGP"}).map(function(s){return "<option>"+s[0]+"</option>"}).join("")})();
+  $("at-subj").innerHTML=SUBJ.filter(function(s){return s[1]!=="CA"&&s[1]!=="PGP"&&s[1]!=="WORK"}).map(function(s){return "<option>"+s[0]+"</option>"}).join("")})();
 $("f-subj").onchange=function(){if(this.value!=="__more"){fillTopicList();return}allSubj=true;fillSubj(true);this.focus();try{this.showPicker()}catch(e){}};
 document.querySelector(".mins").onclick=function(e){var b=e.target.closest(".q");if(b)$("f-min").value=b.dataset.m};
 $("logform").onsubmit=function(e){
@@ -749,7 +808,7 @@ function beep(){
 }
 function drawSetup(){
   var rec=recentSubj();if(!fsub&&rec.length)fsub=rec[0];
-  var list=rec.slice();if(fsub&&list.indexOf(fsub)<0)list.unshift(fsub);if(list.indexOf("Newspaper")<0)list.push("Newspaper");
+  var list=rec.slice();if(fsub&&list.indexOf(fsub)<0)list.unshift(fsub);if(list.indexOf("Newspaper")<0)list.push("Newspaper");if(list.indexOf("Office work")<0)list.push("Office work");
   $("fo-subj").innerHTML=list.map(function(s){return '<button type="button" class="chip'+(s===fsub?" on":"")+'" data-s="'+esc(s)+'" aria-pressed="'+(s===fsub)+'">'+esc(s)+"</button>"}).join("")+'<button type="button" class="chip" data-more="1">'+(list.length?"Other subject":"Choose a subject")+"</button>";
   [].forEach.call($("fo-len").children,function(b){var on=+b.dataset.m===flen;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
   $("fo-start").disabled=!fsub;
@@ -774,7 +833,7 @@ function closeFocus(){fopen=false;$("focus").hidden=true;$("fo-open").focus()}
 function fillReview(){
   var e=tel();$("fo-sum").textContent=clk(e)+" of "+tm.subject;$("fo-min").value=Math.max(1,Math.min(600,Math.round(e/60000)));$("fo-msg").textContent="";
   var dr=$("fo-drop");dr.dataset.sure="";dr.textContent="Discard";
-  $("fo-topics").innerHTML=topicOpts(tm.subject);topicChips($("fo-tchips"),tm.subject);softFill($("fo-topic"),tm.subject);
+  topicLabel($("fo-topic"),tm.subject);$("fo-topics").innerHTML=topicOpts(tm.subject);topicChips($("fo-tchips"),tm.subject);softFill($("fo-topic"),tm.subject);
 }
 function tclear(){tdone(tm.start);tm=null;tkeep();tpush();$("fo-topic").value="";$("fo-topic").dataset.auto="";$("fo-note").value="";tdraw()}
 ["f-topic","fo-topic"].forEach(function(k){$(k).addEventListener("focus",autoSel);$(k).addEventListener("input",autoOff)});
@@ -803,12 +862,12 @@ $("fo-save").onclick=function(){
 };
 $("fo-drop").onclick=function(){if(!tm)return;if(!this.dataset.sure){this.dataset.sure="1";this.textContent="Tap again to discard";return}tclear();if(fopen)drawSetup()};
 document.addEventListener("visibilitychange",function(){
-  if(document.visibilityState==="visible"){tdraw();tpull()}
+  if(document.visibilityState==="visible"){tdraw();tpull();loadFit()}
 });
 tm=tread();if(tm){delete tm.hid;delete tm.awayOffer}tdraw();setInterval(tdraw,1000);
 
 /* practice entries */
-$("pr-subj").innerHTML='<option value="">Any subject</option>'+SUBJ.filter(function(s){return s[1]!=="PGP"&&s[0]!=="Newspaper"}).map(function(s){return "<option>"+s[0]+"</option>"}).join("");
+$("pr-subj").innerHTML='<option value="">Any subject</option>'+SUBJ.filter(function(s){return s[1]!=="PGP"&&s[1]!=="WORK"&&s[0]!=="Newspaper"}).map(function(s){return "<option>"+s[0]+"</option>"}).join("");
 $("pr-type").onchange=function(){$("pr-ok").hidden=this.value!=="mcq"};
 $("pracform").onsubmit=function(e){e.preventDefault();var n=Math.round(+$("pr-n").value);if(!ok()||!(n>0))return;n=Math.min(n,500);
   var x={id:uid(),type:$("pr-type").value==="mcq"?"mcq":"ans",n:n,subject:$("pr-subj").value,at:new Date().toISOString()},c=$("pr-ok").value;
@@ -969,6 +1028,7 @@ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceW
 try{sb=window.supabase.createClient(CFG.url,CFG.key)}catch(e){sb=null}
 if(!sb)note("Sync could not start, so nothing can be saved. Check your connection and reload.");
 else{drawAuth();sb.auth.onAuthStateChange(function(ev,s){setTimeout(function(){onSession(s)},0)})}
+loadFit();
 })();
 </script>
 </body>
