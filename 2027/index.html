@@ -312,6 +312,8 @@ var MAGS=[["mag-2026-12","December 2026",1],["mag-2027-01","January 2027",2],["m
 /* ---------- the mission (targets set by the user) ---------- */
 /* UPSC targets removed 21 Dec 2026 at the user's request; Study shows counts only until new targets are set. */
 var MISSION={from:"2026-12-22",to:"2027-03-31"};
+/* Easy start, set by the user 21 Dec 2026 (vacation till 5 Jan): everything done still counts, but no pace lines and nothing shown as behind until 6 Jan; pace lines run from 6 Jan to each deadline. */
+var EASY={to:"2027-01-05"};
 var AAC={"Art and culture":1,"Ancient and medieval history":1,"Modern history":1},POL={"Polity":1,"Governance":1};
 /* body targets, set 21 Dec 2026; the start weight is the first weigh-in on or after the mission start */
 var FITT={weight:59,run:500,cal:1800,calBand:[1700,1900],pro:100};
@@ -416,8 +418,11 @@ function renderBody(){var el=$("bodyl");
 /* ---------- Mission ---------- */
 function renderMission(){
   var M=MISSION,t=today(),n=mday(t),dn=Math.max(0,Math.min(N,n)),frac=dn/N,on=n>=1&&n<=N,end=t<M.to?t:M.to;
+  var ps0=add(EASY.to,1),easy=t<=EASY.to;
+  function pf(from,to){var a=from>ps0?from:ps0,len=diff(a,to)+1,k=Math.max(0,Math.min(len,diff(a,t)+1));return {on:t>=a&&t<=to,f:k/len,a:a}}
+  var bp=pf(M.from,M.to);on=bp.on;
   $("mrange").textContent=nice(M.from)+" to "+nice(M.to);
-  $("mday").textContent=n<1?(n===0?"Starts tomorrow":"Starts in "+(1-n)+" days"):n>N?"Complete":"Day "+n+" of "+N+", "+(N-n)+" to go after today";
+  $("mday").textContent=n<1?(n===0?"Starts tomorrow":"Starts in "+(1-n)+" days"):n>N?"Complete":"Day "+n+" of "+N+", "+(N-n)+" to go after today"+(t<=EASY.to?". Easy start till "+nice(EASY.to)+": no pace lines yet":"");
   $("mstrip").innerHTML=stripHTML(false,false);
   var h=0,a={psir1b:0,pol:0,geo:0,aac:0,other:0},q={geo:{n:0,att:0,ok:0},aac:{n:0,att:0,ok:0},pol:{n:0,att:0,ok:0}},mk=0,om=0,od=0;
   for(var d=M.from;d<=end;d=add(d,1)){var x=day(d);h+=study(d);var o=office(d);if(o){om+=o;od++}
@@ -438,11 +443,11 @@ function renderMission(){
   function c(name,v,unit,note){return row(name,f1(v,unit==="h"?1:0),unit||"",null,null,note||"")}
   function pq(name,x){return c(name,x.n,"solved",x.att?Math.round(x.ok/x.att*100)+"% right where you entered it":"")}
   /* newspaper: every day */
-  var nEnd=t<M.to?t:M.to,nd=0,nn=0,miss=[];for(var d=M.from;d<=nEnd;d=add(d,1)){nn++;if(sessOf(d).some(function(x){return x.subject==="Newspaper"}))nd++;else if(d<t)miss.push(d)}
+  var nEnd=t<M.to?t:M.to,nd=0,nn=0,miss=[];for(var d=M.from;d<=nEnd;d=add(d,1)){nn++;if(sessOf(d).some(function(x){return x.subject==="Newspaper"}))nd++;else if(d<t&&d>EASY.to)miss.push(d)}
   var gh='<section class="grp"><h2>Targets</h2>'+
     '<div class="goal"><h3>Newspaper every day</h3>'+row("Days read",nd,nn?"of "+nn:"",null,null,miss.length?miss.length+(miss.length===1?" day":" days")+" missed"+(miss.length<=4?": "+miss.map(function(x){return nice(x)}).join(", "):", last "+nice(miss[miss.length-1])):"",miss.length>0)+"</div>";
   var by="";
-  GOALS.forEach(function(g,gi){var gn=diff(g.from,g.to)+1,gd=Math.max(0,Math.min(gn,diff(g.from,t)+1)),gon=t>=g.from&&t<=g.to,gf=gd/gn,gend=t<g.to?t:g.to,an=0;
+  GOALS.forEach(function(g,gi){var gn=diff(g.from,g.to)+1,gd=Math.max(0,Math.min(gn,diff(g.from,t)+1)),pp=pf(g.from,g.to),gon=pp.on,gf=pp.f,gend=t<g.to?t:g.to,an=0;
     if(g.ans)for(var d=M.from;d<=gend;d=add(d,1))(day(d).practice||[]).forEach(function(p){if(p.type==="ans"&&g.subj.indexOf(p.subject)>=0)an+=+p.n||0});
     var tl=g.topics.filter(function(id){return topics[id]}),dn_=tl.filter(function(id){return topics[id].read}).length,T=tl.length||g.topics.length;
     function bar(v,of,lbl){var exp=of*gf,behind=gon&&v<exp-0.05,late=t>g.to&&v<of;return '<div class="row"><div class="a"><span>'+lbl+'</span><span class="v"><b>'+v+"</b> <span>of "+of+"</span></span></div>"+
@@ -462,14 +467,14 @@ function renderMission(){
   else{var fd=Object.keys(fit).filter(function(d){return d>=M.from&&d<=end}).sort(),run=0,cs=[],ps=[],ws=[];
     fd.forEach(function(d){var x=fit[d];if(x.run)run+=x.run;if(x.cal!=null)cs.push(x.cal);if(x.pro!=null)ps.push(x.pro);if(x.w!=null)ws.push([d,x.w])});
     var avg=function(l){return l.length?l.reduce(function(p,c){return p+c},0)/l.length:null};
-    if(ws.length){var s0=ws[0],last=ws[ws.length-1],a7=avg(ws.filter(function(w){return w[0]>add(last[0],-7)}).map(function(w){return w[1]})),tot=s0[1]-FITT.weight,span=diff(s0[0],M.to),
-      exp=span>0?s0[1]-tot*Math.max(0,diff(s0[0],t<M.to?t:M.to))/span:s0[1],ahead=a7<=exp+0.05,mark=tot>0?(s0[1]-exp)/tot*100:0;
+    if(ws.length){var s0=ws[0],last=ws[ws.length-1],a7=avg(ws.filter(function(w){return w[0]>add(last[0],-7)}).map(function(w){return w[1]})),tot=s0[1]-FITT.weight,wa=s0[0]>ps0?s0[0]:ps0,span=diff(wa,M.to),
+      exp=span>0?s0[1]-tot*Math.max(0,Math.min(span,diff(wa,t)))/span:s0[1],ahead=easy||a7<=exp+0.05,mark=tot>0?(s0[1]-exp)/tot*100:0;
       B+=row("Weight, 7-day average",f1(a7,2),"to "+FITT.weight+" kg",tot>0?(s0[1]-a7)/tot*100:0,on?mark:null,(ahead?"":f1(a7-exp,2)+" kg above the line · ")+"started "+f1(s0[1],2)+" on "+nice(s0[0]),!ahead)}
     else B+=row("Weight","–","to "+FITT.weight+" kg",null,null,"The first weigh-in from "+nice(M.from)+" sets the start");
-    B+=cnt("Running",run,FITT.run,frac," km");
+    B+=cnt("Running",run,FITT.run,bp.f," km");
     var ca=avg(cs),pa=avg(ps);
-    B+=row("Calories",cs.length?f1(ca):"–","a day · "+f1(FITT.cal),null,null,cs.length?(ca>FITT.calBand[1]?"above":ca<FITT.calBand[0]?"below":"in")+" the "+f1(FITT.calBand[0])+" to "+f1(FITT.calBand[1])+" band":"",cs.length&&(ca>FITT.calBand[1]||ca<FITT.calBand[0]));
-    B+=row("Protein",ps.length?f1(pa):"–","g a day · "+FITT.pro,null,null,ps.length&&pa<FITT.pro-0.5?f1(FITT.pro-pa)+" g short":"",ps.length&&pa<FITT.pro-0.5)}
+    B+=row("Calories",cs.length?f1(ca):"–","a day · "+f1(FITT.cal),null,null,cs.length?(ca>FITT.calBand[1]?"above":ca<FITT.calBand[0]?"below":"in")+" the "+f1(FITT.calBand[0])+" to "+f1(FITT.calBand[1])+" band":"",!easy&&cs.length&&(ca>FITT.calBand[1]||ca<FITT.calBand[0]));
+    B+=row("Protein",ps.length?f1(pa):"–","g a day · "+FITT.pro,null,null,ps.length&&pa<FITT.pro-0.5?f1(FITT.pro-pa)+" g short":"",!easy&&ps.length&&pa<FITT.pro-0.5)}
   B+="</section>";
   var O='<section class="grp"><h2>Office</h2>'+row("Hours",f1(om/60,1),"in "+od+(od===1?" day":" days"),null,null,od?dur(om/od)+" a day on average":"")+"</section>";
   $("mgroups").innerHTML=S+B+O;
