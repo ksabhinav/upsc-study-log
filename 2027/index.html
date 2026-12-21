@@ -49,11 +49,6 @@ h1 small{font-size:24px;color:var(--mute);font-weight:400}
 .strip button{all:unset;cursor:pointer;display:block;padding:7px 0}
 #strip{row-gap:0}
 .stack{display:flex;flex-direction:column;gap:10px;margin:22px 0 0}
-.qlinks{display:flex;justify-content:space-between;margin:2px 0 0}
-.qlinks .lnk{min-height:44px;padding:0 2px;border:0;background:none;font-size:15px;color:var(--ink2);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
-.qlinks .lnk:disabled{color:var(--mute);text-decoration:none}
-.bline{padding:12px 0;font-size:15px;color:var(--ink2)}
-.bline b{font:500 18px var(--serif);color:var(--ink)}
 .big{height:56px;border:0;border-radius:14px;background:var(--ink);color:var(--paper);font-size:17px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
 .big:disabled{opacity:.4}
 .big.live{background:var(--blue);color:var(--paper)}
@@ -225,6 +220,8 @@ button:not(:disabled):active,summary:active,.bh a:active{opacity:.6}
       </span>
     </div>
     <h1 id="dayh"></h1>
+    <div class="strip" id="strip" aria-hidden="true"></div>
+    <div class="skey" aria-hidden="true"><span><i style="background:var(--ink2);opacity:.45"></i>under 1½ h</span><span><i style="background:var(--ink2);opacity:.75"></i>1½–3 h</span><span><i style="background:var(--ink)"></i>3 h+</span><span><i style="box-shadow:inset 0 0 0 1px var(--line)"></i>none</span><span><i style="background:var(--blue)"></i>today</span></div>
 
     <div class="card" id="signin" hidden>
       <p class="serif" style="font-size:20px">Sign in to load your log</p>
@@ -234,8 +231,8 @@ button:not(:disabled):active,summary:active,.bh a:active{opacity:.6}
 
     <div class="stack">
       <button class="big" id="startbtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span id="startlbl">Start a session</span></button>
+      <button class="ghost" id="logbtn">Log time by hand</button>
     </div>
-    <div class="qlinks"><button class="lnk" id="logbtn">Log by hand</button><button class="lnk" id="shareday">Share this day</button></div>
 
     <section class="blk" aria-labelledby="h-study">
       <div class="bh"><h2 id="h-study">Study</h2><span class="t" id="studyt">0m</span></div>
@@ -253,6 +250,7 @@ button:not(:disabled):active,summary:active,.bh a:active{opacity:.6}
       <div id="bodyl"></div>
     </section>
 
+    <button class="ghost" id="shareday" style="margin-top:28px">Share this day</button>
 
     <p class="keys mh" style="margin-top:28px">Keys: S start · L log · ← → day · T today</p>
     <div class="foot"><span id="who"></span><button id="signout" hidden>Sign out</button></div>
@@ -276,8 +274,6 @@ button:not(:disabled):active,summary:active,.bh a:active{opacity:.6}
     <div class="mhead"><h1 class="mtitle">The mission</h1><button class="lnk2" id="openrv">Week and month<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
     <div class="mh" id="mday" style="margin-top:4px"></div>
     
-    <div class="strip" style="margin-top:14px" id="mstrip" aria-hidden="true"></div>
-    <div class="skey" aria-hidden="true"><span><i style="background:var(--ink2);opacity:.45"></i>under 1½ h</span><span><i style="background:var(--ink2);opacity:.75"></i>1½–3 h</span><span><i style="background:var(--ink)"></i>3 h+</span><span><i style="box-shadow:inset 0 0 0 1px var(--line)"></i>none</span><span><i style="background:var(--blue)"></i>today</span></div>
     <div id="mgroups"></div>
     <p class="mh" style="margin-top:22px">On Body lines the blue tick marks where today should be. Body numbers come from Fifty-Six, which you log in chat.</p>
   </main>
@@ -482,6 +478,7 @@ function renderToday(){
   $("dlabel").textContent=sel===t?nice(sel,{weekday:"long",day:"numeric",month:"long"}):nice(sel,{weekday:"short",day:"numeric",month:"short"})+(sel===add(t,-1)?" (yesterday)":"");
   $("dnext").disabled=sel>=t;
   $("dayh").innerHTML=n<1?(n===0?"Starts tomorrow":"Starts in "+(1-n)+" days"):n>N?"After the 100 days":"Day "+n+" <small>of "+N+"</small>";
+  $("strip").innerHTML=stripHTML(true,true);
   var ss=sessOf(sel),st=ss.filter(function(s){return grp(s)!=="WORK"}),of=ss.filter(function(s){return grp(s)==="WORK"});
   $("studyt").textContent=dur(study(sel));$("officet").textContent=dur(office(sel));
   function line(s){var sub=[s.topic,s.note].filter(Boolean).join(" · ");var pgp=grp(s)==="PGP";
@@ -500,12 +497,14 @@ function renderBody(){var el=$("bodyl");
   if(fitState==="loading"){el.innerHTML='<div class="empty">Loading…</div>';return}
   if(fitState==="err"){el.innerHTML='<div class="empty">Couldn’t load Fifty-Six.</div>';return}
   var x=fit[sel];if(!x){el.innerHTML='<div class="empty">Nothing logged yet. Food, weight and runs are logged in chat.</div>';return}
-  var c=[];if(x.w!=null)c.push([f1(x.w,2),"kg"]);if(x.cal!=null)c.push([f1(x.cal),"cal"]);if(x.pro!=null)c.push([f1(x.pro),"g protein"]);
-  if(x.run!=null)c.push([f1(x.run,1),"km run"]);
-  el.innerHTML=c.length?'<div class="bline">'+c.map(function(v){return "<b>"+v[0]+"</b> "+v[1]}).join(" · ")+"</div>":'<div class="empty">Nothing logged yet.</div>'}
+  var c=[];if(x.w!=null)c.push([f1(x.w,2),"kg"]);if(x.cal!=null)c.push([f1(x.cal),"cal of "+f1(FITT.cal)]);if(x.pro!=null)c.push([f1(x.pro),"g protein of "+FITT.pro]);
+  if(x.run!=null)c.push([f1(x.run,1),"km run"]);if(x.walk!=null)c.push([f1(x.walk,1),"km walked"]);
+  var k=[];[["am","Eggs AM"],["pm","Eggs PM"],["whey","Whey"]].forEach(function(a){if(x[a[0]]!=null)k.push(a[1]+(x[a[0]]?" ✓":" –"))});
+  if(x.out===1)k.push("outside food");if(x.des===1)k.push("dessert");if(x.trav===1)k.push("travel day");
+  el.innerHTML=(c.length?'<div class="grid3">'+c.map(function(v){return "<div><b>"+v[0]+"</b><span>"+v[1]+"</span></div>"}).join("")+"</div>":"")+(k.length?'<div class="empty" style="padding-top:12px">'+esc(k.join(" · "))+"</div>":"")}
 
 /* ---------- Mission ---------- */
-function renderMission(){$("mstrip").innerHTML=stripHTML(false,false);
+function renderMission(){
   var M=MISSION,t=today(),n=mday(t),dn=Math.max(0,Math.min(N,n)),frac=dn/N,on=n>=1&&n<=N,end=t<M.to?t:M.to;
   var ps0=add(EASY.to,1),easy=t<=EASY.to;
   function pf(from,to){var a=from>ps0?from:ps0,len=diff(a,to)+1,k=Math.max(0,Math.min(len,diff(a,t)+1));return {on:t>=a&&t<=to,f:k/len,a:a}}
@@ -608,7 +607,7 @@ document.addEventListener("keydown",function(e){if(e.metaKey||e.ctrlKey||e.altKe
 document.querySelector(".tabs").onclick=function(e){var b=e.target.closest("button");if(b)setTab(b.dataset.tab)};
 function go(d){if(d>today())return;sel=d;renderToday()}
 $("dprev").onclick=function(){go(add(sel,-1))};$("dnext").onclick=function(){go(add(sel,1))};
-
+$("strip").onclick=function(e){var b=e.target.closest("button[data-d]");if(b)go(b.dataset.d)};
 $("dlabel").onclick=function(){go(today())};
 
 /* removing is one tap, with Undo for a few seconds */
