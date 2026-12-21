@@ -16,13 +16,13 @@
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#F6F1E7;--card:#FFFCF6;--ink:#1F1D1A;--ink2:#3D3A35;--mute:#6B655B;--rule:#E3DACA;--line:#D9CFBC;--chip:#ECE4D4;--blue:#1F3A68;--warn:#8A3324;--empty:#DDD3C1;--dark:#1F1D1A;--darkink:#F6F1E7;--darkmute:#BDB4A4;--serif:Newsreader,Georgia,"Times New Roman",serif;--ui:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+:root{--paper:#F6F1E7;--card:#FFFCF6;--ink:#1F1D1A;--ink2:#3D3A35;--mute:#6B655B;--rule:#E3DACA;--line:#D9CFBC;--chip:#ECE4D4;--blue:#1F3A68;--warn:#8A3324;--empty:#DDD3C1;--dark:#1F1D1A;--darkink:#F6F1E7;--darkmute:#BDB4A4;--serif:Newsreader,Georgia,"Times New Roman",serif;--ui:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
 @media (prefers-color-scheme:dark){:root{--paper:#1C1B19;--card:#242320;--ink:#EDE7DA;--ink2:#D6CFC1;--mute:#A39C8F;--rule:#34322D;--line:#45423B;--chip:#2D2B27;--blue:#9DB6E0;--warn:#E39A86;--empty:#3A3732;--dark:#0F0E0D;--darkink:#EDE7DA;--darkmute:#A39C8F}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 var(--ui);-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 var(--ui);font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 [hidden]{display:none!important}
@@ -819,10 +819,10 @@ $("rvnext").onclick=function(){var n=stepAt(rv.mode,rv.at,1);if(period(rv.mode,n
 $("rv").onclick=function(e){var b=e.target.closest(".bc");if(!b||b.disabled)return;rv.pick=b.dataset.d;renderReview()};
 
 /* ---------- share cards: a 1080 x 1350 PNG in the paper palette ---------- */
-function fontsReady(){if(!document.fonts||!document.fonts.load)return Promise.resolve();return Promise.all(["600 48px Newsreader","500 76px Newsreader","400 170px Newsreader","400 34px Inter","500 34px Inter"].map(function(f){return document.fonts.load(f)})).catch(function(){})}
+function fontsReady(){if(!document.fonts||!document.fonts.load)return Promise.resolve();return Promise.all(["600 48px Newsreader","500 76px Newsreader","400 170px Newsreader","400 34px 'Instrument Sans'","500 34px 'Instrument Sans'"].map(function(f){return document.fonts.load(f)})).catch(function(){})}
 function drawCard(c){
   var W=1080,H=1350,P=90,cv=document.createElement("canvas"),x=cv.getContext("2d"),o=c.o;cv.width=W;cv.height=H;
-  var C={bg:"#F6F1E7",ink:"#1F1D1A",mute:"#6B655B",rule:"#D9CFBC",blue:"#1F3A68"},SF="Newsreader, Georgia, serif",SA="Inter, system-ui, sans-serif";
+  var C={bg:"#F6F1E7",ink:"#1F1D1A",mute:"#6B655B",rule:"#D9CFBC",blue:"#1F3A68"},SF="Newsreader, Georgia, serif",SA="Instrument Sans, system-ui, sans-serif";
   function fit_(s,maxW){s=String(s);if(!maxW||x.measureText(s).width<=maxW)return s;while(s.length>1&&x.measureText(s+"…").width>maxW)s=s.slice(0,-1);return s.replace(/\s+$/,"")+"…"}
   function txt(s,X,Y,font,col,align,maxW){x.font=font;x.fillStyle=col;x.textAlign=align||"left";x.textBaseline="alphabetic";s=fit_(s,maxW);x.fillText(s,X,Y);return x.measureText(s).width}
   function rule(Y){x.fillStyle=C.rule;x.fillRect(P,Y,W-2*P,2)}
