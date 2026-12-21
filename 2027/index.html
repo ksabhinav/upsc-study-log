@@ -92,6 +92,10 @@ section.blk.quiet .bh h2,section.blk.quiet .bh .t{font-size:18px;color:var(--mut
 .banner button{border:0;background:none;color:var(--blue);font-weight:500;padding:4px 6px}
 /* mission */
 .mh{font-size:13px;color:var(--mute)}
+.mhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.lnk2,.back{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 2px;border:0;background:none;font-size:15px;color:var(--ink2)}
+.back{margin-left:-6px}
+.lnk2{white-space:nowrap;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
 .mtitle{margin:4px 0 0;font:500 34px/1.1 var(--serif);letter-spacing:0}
 .grp{margin:26px 0 0}
 .grp h2{margin:0 0 4px;font:500 22px var(--serif);border-bottom:1px solid var(--ink);padding-bottom:6px}
@@ -126,7 +130,7 @@ section.blk.quiet .bh h2,section.blk.quiet .bh .t{font-size:18px;color:var(--mut
 .tk input{width:20px;height:20px;accent-color:var(--blue);flex:none}
 /* tabs */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--paper);border-top:1px solid var(--line);padding:4px 0 max(10px,env(safe-area-inset-bottom))}
-.tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1fr;padding:0 22px}
+.tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;padding:0 22px}
 .tabs button{height:48px;border:0;background:none;font-size:15px;color:var(--mute)}
 .tabs button[aria-current="page"]{color:var(--ink);font-weight:600}
 /* sheets */
@@ -168,7 +172,6 @@ select.inp{appearance:none;-webkit-appearance:none}
 .timer .fin{height:56px;border:0;border-radius:14px;background:var(--darkink);color:var(--dark);font-size:17px;font-weight:500}
 .timer .pz{height:48px;border:1px solid #5A554D;border-radius:12px;background:transparent;color:var(--darkink);font-size:15px}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.dtabs{display:none}
 .fab{position:fixed;right:18px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:5;height:48px;padding:0 18px;border:0;border-radius:999px;background:var(--ink);color:var(--paper);font-size:15px;font-weight:500;display:flex;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
 .fab.live{background:var(--blue);color:var(--paper)}
 .keys{display:none}
@@ -176,10 +179,8 @@ select.inp{appearance:none;-webkit-appearance:none}
   .wrap{max-width:1160px;display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);column-gap:64px;padding-bottom:48px}
   #v-today{display:block!important;position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;padding:0 4px 32px;scrollbar-width:thin}
   .side{min-width:0;max-width:620px}
-  .side .top{display:none}
-  .dtabs{display:flex;gap:4px;position:sticky;top:0;z-index:3;background:var(--paper);padding:max(22px,env(safe-area-inset-top)) 0 10px;margin-bottom:8px;border-bottom:1px solid var(--line)}
-  .dtabs button{height:44px;padding:0 16px;border:0;border-radius:10px;background:transparent;font-size:15px;color:var(--mute)}
-  .dtabs button[aria-current="page"]{background:var(--chip);color:var(--ink);font-weight:600}
+  .side .top:not(.rvtop){display:none}
+  .rvtop{padding-top:max(22px,env(safe-area-inset-top))}
   .tabs,.fab{display:none!important}
   .keys{display:block}
   .sheet{background:rgba(20,19,17,.42)}
@@ -258,9 +259,8 @@ button:not(:disabled):active,summary:active,.bh a:active{opacity:.6}
   </main>
 
   <div class="side">
-  <nav class="dtabs" aria-label="Views"><button data-tab="review">Review</button><button data-tab="mission">Mission</button></nav>
   <main id="v-review" hidden>
-    <div class="top"><span class="mark">2027</span></div>
+    <div class="top rvtop"><button class="back" id="rvback"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Mission</button></div>
     <div class="seg" id="rv-mode" style="margin-top:6px"><button data-m="week">Week</button><button data-m="month">Month</button></div>
     <div class="rvnav">
       <button class="icon" id="rvprev" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -273,7 +273,7 @@ button:not(:disabled):active,summary:active,.bh a:active{opacity:.6}
 
   <main id="v-mission" hidden>
     <div class="mh" id="mrange"></div>
-    <h1 class="mtitle">The mission</h1>
+    <div class="mhead"><h1 class="mtitle">The mission</h1><button class="lnk2" id="openrv">Week and month<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
     <div class="mh" id="mday" style="margin-top:4px"></div>
     
     <div class="strip" style="margin-top:14px" id="mstrip" aria-hidden="true"></div>
@@ -288,7 +288,6 @@ button:not(:disabled):active,summary:active,.bh a:active{opacity:.6}
 <button class="fab" id="fab" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span id="fablbl">Start</span></button>
 <nav class="tabs" aria-label="Sections"><div>
   <button data-tab="today" aria-current="page">Today</button>
-  <button data-tab="review">Review</button>
   <button data-tab="mission">Mission</button>
 </div></nav>
 
@@ -589,13 +588,13 @@ function parseFit(txt){var L=txt.replace(/\r/g,"").split("\n").filter(function(x
 function loadFit(){fetch(FIT_URL+"?"+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){fit=parseFit(t);fitState="ok";render()}).catch(function(){if(fitState!=="ok")fitState="err";render()})}
 
 var WIDE=window.matchMedia("(min-width: 900px)");
-function render(){var w=WIDE.matches;if(w&&tab==="today")tab="review";if(tab==="today"||w)renderToday();if(tab==="review")renderReview();else if(tab==="mission")renderMission();fabDraw()}
+function render(){var w=WIDE.matches;if(w&&tab==="today")tab="mission";if(tab==="today"||w)renderToday();if(tab==="review")renderReview();else if(tab==="mission")renderMission();fabDraw()}
 
 /* ---------- navigation ---------- */
-function setTab(t){if(WIDE.matches&&t==="today")t=tab==="today"?"review":tab;tab=t;["today","review","mission"].forEach(function(v){$("v-"+v).hidden=t!==v&&!(v==="today"&&WIDE.matches)});
-  [].forEach.call(document.querySelectorAll(".tabs button,.dtabs button"),function(b){if(b.dataset.tab===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});render();window.scrollTo(0,0)}
-document.querySelector(".dtabs").onclick=function(e){var b=e.target.closest("button");if(b)setTab(b.dataset.tab)};
-WIDE.addEventListener("change",function(){setTab(WIDE.matches?(tab==="today"?"review":tab):tab)});
+function setTab(t){if(WIDE.matches&&t==="today")t=tab==="today"?"mission":tab;tab=t;["today","review","mission"].forEach(function(v){$("v-"+v).hidden=t!==v&&!(v==="today"&&WIDE.matches)});
+  [].forEach.call(document.querySelectorAll(".tabs button"),function(b){if(b.dataset.tab===(t==="review"?"mission":t))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});render();window.scrollTo(0,0)}
+WIDE.addEventListener("change",function(){setTab(WIDE.matches?(tab==="today"?"mission":tab):tab)});
+$("openrv").onclick=function(){setTab("review")};$("rvback").onclick=function(){setTab("mission")};
 /* phones: a start button within thumb reach once the main one scrolls away */
 var startSeen=true;
 try{new IntersectionObserver(function(es){startSeen=es[0].isIntersecting;fabDraw()}).observe($("startbtn"))}catch(e){}
