@@ -138,6 +138,7 @@ select.inp{appearance:none;-webkit-appearance:none}
 .grow{flex:1 1 auto}
 .row2{display:flex;gap:10px}
 .row2>*{flex:1}
+.ferr{margin:-10px 0 0;font-size:14px;color:var(--warn)}
 .msg{font-size:14px;color:var(--warn);min-height:1em}
 .danger{color:var(--warn)}
 /* timer */
@@ -222,7 +223,7 @@ button:not(:disabled):active,summary:active,.bh a:active{opacity:.6}
   </main>
 
   <main id="v-review" hidden>
-    <div class="top"><span class="mark">2027</span><span class="mh">Review</span></div>
+    <div class="top"><span class="mark">2027</span></div>
     <div class="seg" id="rv-mode" style="margin-top:6px"><button data-m="week">Week</button><button data-m="month">Month</button></div>
     <div class="rvnav">
       <button class="icon" id="rvprev" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -504,12 +505,12 @@ function renderMission(){
     function bar(v,of,lbl){var exp=of*gf,late=t>g.to&&v<of,st=gon?paceNote(v,exp,of,""):null;return '<div class="row"><div class="a"><span>'+lbl+'</span><span class="v"><b>'+v+"</b> <span>of "+of+"</span></span></div>"+
       '<div class="bar" role="img" aria-label="'+esc(g.name+", "+lbl+": "+v+" of "+of+(st?", "+st.t:""))+'"><i style="width:'+Math.min(100,v/of*100)+'%"></i>'+(gon?'<u style="left:'+gf*100+'%"></u>':"")+"</div>"+(st?'<span class="n '+(st.w?"w":"ok")+'">'+st.t+"</span>":late?'<span class="n w">'+(of-v)+" short at the deadline</span>":"")+"</div>"}
     var when=t<g.from?"from "+nice(g.from)+" to "+nice(g.to):t>g.to?"ended "+nice(g.to):"by "+nice(g.to)+", "+(diff(t,g.to))+(diff(t,g.to)===1?" day":" days")+" left";
-    var full='<div class="goal">'+(t>=g.from&&t<=g.to?'<h3>'+esc(g.name)+(T&&dn_===T?' <span class="ok">Done</span>':"")+'</h3><p class="mh" style="margin:2px 0 0">'+when+"</p>":"")+bar(dn_,T,g.unit||"Chapters done")+(g.ans?bar(an,g.ans,"Answers written"):"")+
+    var full='<div class="goal">'+(t>=g.from&&t<=g.to?'<h3>'+esc(g.name)+(T&&dn_===T&&(!g.ans||an>=g.ans)?' <span class="ok">Done</span>':"")+'</h3><p class="mh" style="margin:2px 0 0">'+when+"</p>":"")+bar(dn_,T,g.unit||"Chapters done")+(g.ans?bar(an,g.ans,"Answers written"):"")+
       '<details class="chap"'+(openGoal[gi]?" open":"")+' data-g="'+gi+'"><summary>Tick '+(g.unit?"magazines":"chapters")+"</summary>"+
       (topicsReady?tl.map(function(id){var x=topics[id];return '<label class="tk"><input type="checkbox" data-topic="'+esc(id)+'"'+(x.read?" checked":"")+(ok()?"":" disabled")+"><span>"+esc(x.name)+"</span></label>"}).join("")||'<p class="mh">Not found.</p>':'<p class="mh">Loading…</p>')+"</details></div>";
     var unitW=(g.unit||"chapters").toLowerCase().replace(" done","");
     if(t>=g.from&&t<=g.to)now.push([g.to,full]);
-    else if(t<g.from)soon.push([g.from,'<details class="later" data-l="'+gi+'"'+(openLater[gi]?" open":"")+'><summary><b>'+esc(g.name)+'</b><span>'+nice(g.from)+" to "+nice(g.to)+"<br>"+T+" "+unitW+(g.ans?", "+g.ans+" answers":"")+(dn_||an?" · "+dn_+(g.ans?"/"+an:"")+" so far":"")+"</span></summary>"+full+"</details>"]);
+    else if(t<g.from)soon.push([g.from,'<details class="later" data-l="'+gi+'"'+(openLater[gi]?" open":"")+'><summary><b>'+esc(g.name)+'</b><span>'+nice(g.from)+" to "+nice(g.to)+"<br>"+T+" "+unitW+(g.ans?", "+g.ans+" answers":"")+(dn_||an?"<br>so far "+[dn_?dn_+" ticked":"",an?an+" answers":""].filter(Boolean).join(", "):"")+"</span></summary>"+full+"</details>"]);
     else {var okDone=dn_>=T&&(!g.ans||an>=g.ans);past.push([g.to,'<details class="later" data-l="'+gi+'"'+(openLater[gi]?" open":"")+'><summary><b>'+esc(g.name)+'</b><span'+(okDone?"":' class="w"')+'>ended '+nice(g.to)+"<br>"+dn_+"/"+T+" "+unitW+(g.ans?", "+an+"/"+g.ans+" answers":"")+"</span></summary>"+full+"</details>"])}});
   function srt(l){return l.sort(function(x,y){return x[0]<y[0]?-1:x[0]>y[0]?1:0}).map(function(x){return x[1]}).join("")}
   gh+=srt(now)+(soon.length?'<p class="subh">Coming up</p>'+srt(soon):"")+(past.length?'<p class="subh">Ended</p>'+srt(past):"");
@@ -643,7 +644,7 @@ function fillFinish(){if(!tm)return;var e=tel(),s=tm.subject;
 function tclear(){tdone(tm.start);tm=null;tkeep();tpush();$("fin-topic").value="";$("fin-topic").dataset.auto="";$("fin-note").value="";tdraw()}
 $("fin-back").onclick=function(){if(!tm)return;tm.fin=false;if(tm.finPause){tm.pausedMs=(tm.pausedMs||0)+Date.now()-tm.pausedAt;tm.pausedAt=null;tm.finPause=false}showSheet(null);tchange();showTimer()};
 $("fin-save").onclick=function(){if(!tm)return;var m=Math.round(+$("fin-min").value);
-  if(!(m>0)){$("fin-msg").textContent="Enter the minutes.";return}
+  clearErr();if(!(m>0)){ferr($("fin-min").parentNode,"Enter the minutes.",$("fin-min"));return}
   if(!ok()){$("fin-msg").textContent="Sign in and let your log load first. The timer is kept until you save.";return}
   var d=ds(new Date(tm.start)),s={id:uid(),subject:tm.subject,topic:$("fin-topic").value.trim().slice(0,200),kind:"Reading",min:Math.min(m,600),note:$("fin-note").value.trim().slice(0,1000),at:new Date(tm.start).toISOString(),focus:1};
   saveDay(d,function(x){x.sessions=(x.sessions||[]).concat([s]);x.rest=false});tclear();showSheet(null);sel=d;setTab("today")};
@@ -653,7 +654,7 @@ $("fin-drop").onclick=function(){if(!tm)return;if(!this.dataset.sure){this.datas
 /* ---------- log by hand ---------- */
 var lg={kind:"study",subj:"",min:0,ptype:"ans",psubj:""};
 function openLog(k){lg.kind=k||"study";lg.min=0;lg.subj=lastStudy();$("lg-topic").value="";$("lg-topic").dataset.auto="";$("lg-note").value="";$("lg-min").value="";$("pr-n").value="";$("pr-ok").value="";$("lg-msg").textContent="";drawLog();showSheet("s-log")}
-function drawLog(){
+function drawLog(){clearErr();
   var t=today();$("log-for").textContent="For "+(sel===t?"today":nice(sel,{weekday:"long",day:"numeric",month:"short"}));
   [].forEach.call($("lg-kind").children,function(b){b.setAttribute("aria-pressed",b.dataset.k===lg.kind)});
   var p=lg.kind==="practice";$("lg-time").hidden=p;$("lg-prac").hidden=!p;
@@ -676,15 +677,20 @@ $("lg-min").oninput=function(){lg.min=0;[].forEach.call($("lg-mins").children,fu
 $("pr-type").onclick=function(e){var b=e.target.closest("button");if(b){lg.ptype=b.dataset.t;drawLog()}};
 $("pr-subj").onclick=function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.more){var m=$("pr-more");m.hidden=false;m.value="";m.focus();try{m.showPicker()}catch(x){}return}lg.psubj=b.dataset.s;drawLog()};
 $("pr-more").onchange=function(){if(this.value){lg.psubj=this.value;this.hidden=true;drawLog()}};
-$("lg-save").onclick=function(){var msg=$("lg-msg");
+/* errors sit under the field they are about */
+function ferr(after,txt,focusEl){clearErr();var e=document.createElement("p");e.className="ferr";e.id="ferr";e.setAttribute("role","alert");e.textContent=txt;after.insertAdjacentElement("afterend",e);
+  if(focusEl){focusEl.setAttribute("aria-invalid","true");focusEl.setAttribute("aria-describedby","ferr");try{focusEl.focus({preventScroll:true})}catch(x){}}e.scrollIntoView({block:"nearest"})}
+function clearErr(){var e=$("ferr");if(e)e.remove();[].forEach.call(document.querySelectorAll("[aria-invalid]"),function(x){x.removeAttribute("aria-invalid");x.removeAttribute("aria-describedby")})}
+document.addEventListener("input",function(e){if(e.target.getAttribute&&e.target.getAttribute("aria-invalid"))clearErr()});
+$("lg-save").onclick=function(){var msg=$("lg-msg");msg.textContent="";clearErr();
   if(!ok()){msg.textContent="Sign in and let your log load first.";return}
-  if(lg.kind==="practice"){var n=Math.round(+$("pr-n").value);if(!(n>0)){msg.textContent="Enter how many.";return}n=Math.min(n,500);
-    if(lg.ptype!=="mock"&&!lg.psubj){msg.textContent="Pick a subject.";return}
+  if(lg.kind==="practice"){var n=Math.round(+$("pr-n").value);if(!(n>0)){ferr($("pr-nums"),"Enter how many.",$("pr-n"));return}n=Math.min(n,500);
+    if(lg.ptype!=="mock"&&!lg.psubj){ferr($("pr-subj"),"Pick a subject.");return}
     var x={id:uid(),type:lg.ptype,n:n,subject:lg.ptype==="mock"?"":lg.psubj,at:new Date().toISOString()},c=$("pr-ok").value;
     if(lg.ptype==="mcq"&&c!=="")x.ok=Math.max(0,Math.min(n,Math.round(+c||0)));
     saveDay(sel,function(d){d.practice=(d.practice||[]).concat([x])});showSheet(null);return}
   var office=lg.kind==="office",s=office?"Office work":lg.subj,m=lg.min||Math.round(+$("lg-min").value);
-  if(!s){msg.textContent="Pick a subject.";return}if(!(m>0)){msg.textContent="Pick or enter the time.";return}
+  if(!s){ferr($("lg-subj"),"Pick a subject.");return}if(!(m>0)){ferr($("lg-min"),"Pick a time or type the minutes.",$("lg-min"));return}
   rememberStudy(s);
   var y={id:uid(),subject:s,topic:$("lg-topic").value.trim().slice(0,200),kind:"Reading",min:Math.min(m,600),note:$("lg-note").value.trim().slice(0,1000),at:new Date().toISOString()};
   saveDay(sel,function(d){d.sessions=(d.sessions||[]).concat([y]);d.rest=false});showSheet(null)};
@@ -728,7 +734,7 @@ function renderReview(){
     '<div class="chart'+(wk?"":" mo")+'">'+o.daysArr.map(function(x){return '<button class="bc'+(x.d===pick?" on":"")+'" data-d="'+x.d+'"'+(x.fut?" disabled":"")+' aria-label="'+esc(nice(x.d,{weekday:"short",day:"numeric",month:"short"})+": "+dur(x.m)+" study")+'"><i style="height:'+(x.m/mx*100)+'%"></i></button>'}).join("")+"</div>"+
     '<div class="xl" aria-hidden="true">'+o.daysArr.map(function(x,i){var dd=pd(x.d).getDate();return "<span>"+(wk?"MTWTFSS"[i]:[1,8,15,22,29].indexOf(dd)>=0?dd:"")+"</span>"}).join("")+"</div></section>";
   var sl=subjList(o),sm=sl.length?o.subj[sl[0]]:1;
-  h+='<section class="grp"><h2>By subject</h2>'+(sl.length?sl.map(function(k){return rrow(k,dur(o.subj[k]),"",null,o.subj[k]/sm*100)}).join(""):'<div class="empty">Nothing yet.</div>')+(o.pgp?rrow("PGP (not counted)",dur(o.pgp),""):"")+"</section>";
+  h+='<section class="grp"><h2>By subject</h2>'+(sl.length?sl.map(function(k){return rrow(k,dur(o.subj[k]),"",null,o.subj[k]/sm*100)}).join(""):'<div class="empty">Nothing yet.</div>')+(o.pgp?rrow("PGP (not counted)",dur(o.pgp),""):"")+'<p class="mh" style="margin:8px 0 0">Study time leaves out office work and PGP.</p></section>';
   var ak=Object.keys(o.ans).sort(function(x,y){return o.ans[y]-o.ans[x]});
   h+='<section class="grp"><h2>Practice</h2>'+rrow("Answers written",o.ansT,"",ak.map(function(k){return esc(k)+" "+o.ans[k]}).join(" · "))+
     rrow("Prelims PYQs",f1(o.pyq.n),"",o.pyq.att?Math.round(o.pyq.ok/o.pyq.att*100)+"% right where you entered it":"")+rrow("Mocks",o.mocks,"")+rrow("Newspaper",o.news,"of "+o.n+" days")+"</section>";
