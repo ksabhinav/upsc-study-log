@@ -720,7 +720,7 @@ function renderReview(){
     B+=rrow("Running",f1(f.run,1),"km")+rrow("Walking",f1(f.walk,1),"km")+(f.cs.length?rrow("Calories",f1(f.cal),"a day",f.cs.length+" days logged"):"")+(f.ps.length?rrow("Protein",f1(f.pro),"g a day"):"")+rrow("Days logged",f.days,"of "+o.n)}
   $("rv").innerHTML=h+B+"</section>";
 }
-$("rv-mode").onclick=function(e){var b=e.target.closest("button");if(!b)return;rv.mode=b.dataset.m;rv.pick=null;renderReview()};
+$("rv-mode").onclick=function(e){var b=e.target.closest("button");if(!b)return;var cur=period(rv.mode,rv.at),t=today();if(t>=cur.a&&t<=cur.b)rv.at=t;rv.mode=b.dataset.m;rv.pick=null;renderReview()};
 $("rvprev").onclick=function(){rv.at=stepAt(rv.mode,rv.at,-1);rv.pick=null;renderReview()};
 $("rvnext").onclick=function(){var n=stepAt(rv.mode,rv.at,1);if(period(rv.mode,n).a>today())return;rv.at=n;rv.pick=null;renderReview()};
 $("rv").onclick=function(e){var b=e.target.closest(".bc");if(!b||b.disabled)return;rv.pick=b.dataset.d;renderReview()};
@@ -743,16 +743,18 @@ function drawCard(c){
   if(c.kind!=="day"){var n=o.daysArr.length,g=c.kind==="week"?10:4,bwid=(W-2*P-g*(n-1))/n,ch=150,mx=Math.max(60,Math.max.apply(null,o.daysArr.map(function(d){return d.m})));
     o.daysArr.forEach(function(d,i){if(d.fut||!d.m)return;var hgt=Math.max(4,d.m/mx*ch),X=P+i*(bwid+g),Y=y+ch-hgt,r=Math.min(8,bwid/2);x.fillStyle=C.ink;x.beginPath();x.moveTo(X,y+ch);x.lineTo(X,Y+r);x.quadraticCurveTo(X,Y,X+r,Y);x.lineTo(X+bwid-r,Y);x.quadraticCurveTo(X+bwid,Y,X+bwid,Y+r);x.lineTo(X+bwid,y+ch);x.closePath();x.fill()});
     rule(y+ch);o.daysArr.forEach(function(d,i){var dd=pd(d.d).getDate(),l=c.kind==="week"?"MTWTFSS"[i]:[1,8,15,22,29].indexOf(dd)>=0?String(dd):"";if(l)txt(l,P+i*(bwid+g)+bwid/2,y+ch+40,"400 26px "+SA,C.mute,"center")});
-    y+=ch+80}
+    y+=ch+70}
   else y+=10;
-  var sl=subjList(o).slice(0,c.kind==="day"?4:3),RH=52;
-  if(sl.length){rule(y);y+=RH-6;sl.forEach(function(k){txt(k,P,y,"400 34px "+SA,C.ink,"left",W-2*P-240);txt(dur(o.subj[k]),W-P,y,"500 34px "+SA,C.ink,"right");y+=RH});y-=RH-6}
-  var rows=[],pr=[];if(o.ansT)pr.push(o.ansT+(o.ansT===1?" answer":" answers"));if(o.pyq.n)pr.push(f1(o.pyq.n)+" PYQs"+(o.pyq.att?" ("+Math.round(o.pyq.ok/o.pyq.att*100)+"%)":""));if(o.mocks)pr.push(o.mocks+(o.mocks===1?" mock":" mocks"));
+  var RH=52,sl=subjList(o),rows=[],pr=[];
+  if(o.ansT)pr.push(o.ansT+(o.ansT===1?" answer":" answers"));if(o.pyq.n)pr.push(f1(o.pyq.n)+" PYQs"+(o.pyq.att?" ("+Math.round(o.pyq.ok/o.pyq.att*100)+"%)":""));if(o.mocks)pr.push(o.mocks+(o.mocks===1?" mock":" mocks"));
   if(pr.length)rows.push(["Practice",pr.join(" · ")]);
   rows.push(["Newspaper",c.kind==="day"?(o.news?"Read":"Not logged"):o.news+" of "+o.n+" days"]);
   if(o.off)rows.push(["Office",c.kind==="day"?dur(o.off):f1(o.off/60,1)+" h"]);
   var f=o.fit;if(f){var b=[];if(f.ws.length)b.push(f1(f.ws[f.ws.length-1][1],1)+" kg");if(f.run)b.push(f1(f.run,1)+" km run");if(b.length)rows.push(["Body",b.join(" · ")]);
     var fo=[];if(f.cs.length)fo.push(f1(f.cal)+" cal");if(f.ps.length)fo.push(f1(f.pro)+" g protein");if(fo.length)rows.push([c.kind==="day"?"Food":"Food, a day",fo.join(" · ")])}
+  /* fit subjects and rows into the space above the footer */
+  var slots=Math.floor((H-150-y-24)/RH),subN=Math.max(0,Math.min(sl.length,c.kind==="day"?4:3,slots-rows.length));if(sl.length&&!subN)subN=Math.min(sl.length,1);sl=sl.slice(0,subN);
+  if(sl.length){rule(y);y+=RH-6;sl.forEach(function(k){txt(k,P,y,"400 34px "+SA,C.ink,"left",W-2*P-240);txt(dur(o.subj[k]),W-P,y,"500 34px "+SA,C.ink,"right");y+=RH});y-=RH-6}
   y+=24;rule(y);y+=RH-6;
   rows.forEach(function(r){if(y>H-150)return;txt(r[0],P,y,"400 34px "+SA,C.mute);txt(r[1],W-P,y,"500 34px "+SA,C.ink,"right",W-2*P-260);y+=RH});
   rule(H-130);txt("100 days, "+nice(MISSION.from)+" to "+nice(MISSION.to),P,H-78,"400 30px "+SA,C.mute);
