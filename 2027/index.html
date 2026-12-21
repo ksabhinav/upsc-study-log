@@ -88,6 +88,15 @@ section.blk{margin:28px 0 0}
 .bar u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--blue);border-radius:1px}
 .row .n{font-size:13px;color:var(--mute)}
 .row .n.w{color:var(--warn)}
+.goal{padding:14px 0 6px;border-bottom:1px solid var(--line)}
+.goal h3{margin:0;font:500 18px var(--serif);display:flex;gap:8px;align-items:baseline}
+.goal h3 .ok{font:500 12px var(--ui);color:var(--blue);letter-spacing:.04em;text-transform:uppercase}
+.goal .row{border-bottom:0;padding:8px 0}
+.chap summary{cursor:pointer;font-size:14px;color:var(--blue);padding:8px 0;min-height:36px;list-style:none}
+.chap summary::-webkit-details-marker{display:none}
+.chap summary::before{content:"+ "}.chap[open] summary::before{content:"– "}
+.tk{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--rule);font-size:14px}
+.tk input{width:20px;height:20px;accent-color:var(--blue);flex:none}
 /* tabs */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--paper);border-top:1px solid var(--line);padding:4px 0 max(10px,env(safe-area-inset-bottom))}
 .tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;padding:0 22px}
@@ -279,7 +288,12 @@ var SUBJ=[["Geography","GS"],["Environment","GS"],["Modern history","GS"],["Anci
 var GROUPS={GS:"General Studies",PSIR:"PSIR optional",CA:"Current affairs",PRE:"Prelims practice",PGP:"PGP (not counted as study)"};
 var GOF={};SUBJ.forEach(function(s){GOF[s[0]]=s[1]});
 var STUDY=SUBJ.filter(function(s){return s[1]!=="WORK"});
-var PRAC=["PSIR 1B","Polity","Governance","Geography","Ancient and medieval history","Modern history","Art and culture"];
+var PRAC=["PSIR 2B","Geography","Ancient and medieval history","Art and culture","PSIR 1B","Polity","Governance","Modern history"];
+/* Targets set by the user on 21 Dec 2026, to be met by 31 Jan 2027. "Done" = every listed syllabus chapter ticked. */
+var GOALS={from:"2026-12-22",to:"2027-01-31",list:[
+  {name:"Ancient, medieval, art and culture",subj:["Ancient and medieval history","Art and culture"],topics:["anc-01","anc-02","anc-03","anc-04","anc-05","anc-06","art-01","art-02","art-03","art-04","art-05"],ans:30},
+  {name:"Geography NCERTs, Class 11 and 12",subj:["Geography"],topics:["geo-01","geo-02","geo-03","geo-04"],ans:30},
+  {name:"PSIR 2B",subj:["PSIR 2B"],topics:["p2b-01","p2b-02","p2b-03","p2b-04","p2b-05","p2b-06","p2b-07","p2b-08"],ans:60}]};
 
 /* ---------- the mission (targets set by the user) ---------- */
 /* UPSC targets removed 21 Dec 2026 at the user's request; Study shows counts only until new targets are set. */
@@ -303,7 +317,7 @@ function mday(d){return diff(MISSION.from,d)+1}
 var N=diff(MISSION.from,MISSION.to)+1;
 
 /* ---------- state ---------- */
-var sb=null,user=null,db=null,days={},daysReady=false,sel=today(),tab="today",chain={};
+var sb=null,user=null,db=null,days={},topics={},topicsReady=false,daysReady=false,sel=today(),tab="today",chain={};
 function day(d){return days[d]||{date:d,sessions:[],rest:false,note:"",todos:[],practice:[]}}
 function sessOf(d){var x=day(d),a=x.sessions||[];if(x.news&&x.news.done&&x.news.min>0)a=a.concat([{id:"news",subject:"Newspaper",min:x.news.min,news:1}]);return a}
 function grp(s){return GOF[s.subject]||"GS"}
@@ -345,7 +359,7 @@ function moreOptions(list,skip){var h='<option value="">More subjects…</option
 function subjPick(el,more,cur,base){var list=base.slice();if(cur&&list.indexOf(cur)<0)list.unshift(cur);
   el.innerHTML=list.map(function(s){return '<button type="button" data-s="'+esc(s)+'" aria-pressed="'+(s===cur)+'">'+esc(s)+"</button>"}).join("")+'<button type="button" data-more="1" aria-pressed="false">More…</button>';
   more.innerHTML=moreOptions(STUDY,list);}
-function studyBase(){var r=recentStudy().slice(0,6);if(r.indexOf("Newspaper")<0)r.push("Newspaper");if(r.length<4)["Polity","Geography","PSIR 1B","Modern history"].forEach(function(s){if(r.indexOf(s)<0&&r.length<6)r.push(s)});return r}
+function studyBase(){var r=recentStudy().slice(0,6);if(r.indexOf("Newspaper")<0)r.push("Newspaper");if(r.length<4)["PSIR 2B","Geography","Ancient and medieval history","Art and culture"].forEach(function(s){if(r.indexOf(s)<0&&r.length<6)r.push(s)});return r}
 function sugg(el,inp,subj){var p=pastTopics(subj).slice(0,4);el.innerHTML=p.map(function(t){return '<button type="button" data-t="'+esc(t)+'">'+esc(t)+"</button>"}).join("");
   el.onclick=function(e){var b=e.target.closest("button");if(b){inp.value=b.dataset.t;inp.dataset.auto=""}};
   if(!inp.value||inp.dataset.auto){inp.value=p[0]||"";inp.dataset.auto=p[0]?"1":""}}
@@ -391,13 +405,13 @@ function renderMission(){
   $("mrange").textContent=nice(M.from)+" to "+nice(M.to);
   $("mday").textContent=n<1?(n===0?"Starts tomorrow":"Starts in "+(1-n)+" days"):n>N?"Complete":"Day "+n+" of "+N+", "+(N-n)+" to go after today";
   $("mstrip").innerHTML=stripHTML(false,false);
-  var h=0,a={psir1b:0,pol:0,geo:0,aac:0},q={geo:{n:0,att:0,ok:0},aac:{n:0,att:0,ok:0},pol:{n:0,att:0,ok:0}},mk=0,om=0,od=0;
+  var h=0,a={psir1b:0,pol:0,geo:0,aac:0,other:0},q={geo:{n:0,att:0,ok:0},aac:{n:0,att:0,ok:0},pol:{n:0,att:0,ok:0}},mk=0,om=0,od=0;
   for(var d=M.from;d<=end;d=add(d,1)){var x=day(d);h+=study(d);var o=office(d);if(o){om+=o;od++}
     (x.sessions||[]).forEach(function(s){if(s.kind==="Test")mk++});
     (x.practice||[]).forEach(function(p){var c=+p.n||0,sj=p.subject||"";
       if(p.type==="mock"){mk+=c;return}
       if(p.type==="mcq"){var k=sj==="Geography"?"geo":AAC[sj]?"aac":POL[sj]?"pol":null;if(k){q[k].n+=c;if(p.ok!=null){q[k].att+=c;q[k].ok+=+p.ok||0}}return}
-      if(sj==="PSIR 1B")a.psir1b+=c;else if(POL[sj])a.pol+=c;else if(sj==="Geography")a.geo+=c;else if(AAC[sj])a.aac+=c})}
+      if(sj==="PSIR 1B")a.psir1b+=c;else if(POL[sj])a.pol+=c;else if(sj==="Geography")a.geo+=c;else if(AAC[sj])a.aac+=c;else a.other+=c})}
   h=h/60;
   function row(name,val,of,pct,pace,note,warn){return '<div class="row"><div class="a"><span>'+name+'</span><span class="v"><b>'+val+"</b> <span>"+of+"</span></span></div>"+
     (pct!=null?'<div class="bar" role="img" aria-label="'+esc(name+": "+val+" "+of)+'"><i style="width:'+Math.max(0,Math.min(100,pct))+'%"></i>'+(on&&pace!=null?'<u style="left:'+Math.max(0,Math.min(100,pace))+'%"></u>':"")+"</div>":"")+
@@ -406,12 +420,22 @@ function renderMission(){
   function pyq(name,x,target){var acc=x.att?Math.round(x.ok/x.att*100)+"% right where you entered it":"";
     if(!target)return row(name,f1(x.n),"solved",null,null,acc);var exp=target*frac,behind=on&&x.n<exp-0.05;
     return row(name,f1(x.n),"of "+f1(target),x.n/target*100,frac*100,[behind?Math.ceil(exp-x.n)+" behind the line":"",acc].filter(Boolean).join(" · "),behind)}
-  var ansN=a.psir1b+a.pol+a.geo+a.aac;
+  var ansN=a.psir1b+a.pol+a.geo+a.aac+a.other;
   function c(name,v,unit,note){return row(name,f1(v,unit==="h"?1:0),unit||"",null,null,note||"")}
   function pq(name,x){return c(name,x.n,"solved",x.att?Math.round(x.ok/x.att*100)+"% right where you entered it":"")}
-  var S='<section class="grp"><h2>Study</h2>'+
+  var G=GOALS,gn=diff(G.from,G.to)+1,gd=Math.max(0,Math.min(gn,diff(G.from,t)+1)),gon=gd>=1&&t<=G.to,gf=gd/gn,gend=t<G.to?t:G.to;
+  var gh='<section class="grp"><h2>Till '+nice(G.to)+'</h2><p class="mh" style="margin:6px 0 0">'+(t>G.to?"Ended "+nice(G.to,{day:"numeric",month:"long"}):gon?"Day "+gd+" of "+gn+", "+(gn-gd)+" to go after today":"Starts "+nice(G.from))+"</p>";
+  G.list.forEach(function(g,gi){var an=0;for(var d=G.from;d<=gend;d=add(d,1))(day(d).practice||[]).forEach(function(p){if(p.type==="ans"&&g.subj.indexOf(p.subject)>=0)an+=+p.n||0});
+    var tl=g.topics.filter(function(id){return topics[id]}),dn_=tl.filter(function(id){return topics[id].read}).length,T=tl.length||g.topics.length;
+    function bar(v,of,lbl){var exp=of*gf,behind=gon&&v<exp-0.05;return '<div class="row"><div class="a"><span>'+lbl+'</span><span class="v"><b>'+v+"</b> <span>of "+of+"</span></span></div>"+
+      '<div class="bar" role="img" aria-label="'+esc(g.name+", "+lbl+": "+v+" of "+of)+'"><i style="width:'+Math.min(100,v/of*100)+'%"></i>'+(gon?'<u style="left:'+gf*100+'%"></u>':"")+"</div>"+(behind?'<span class="n w">'+Math.ceil(exp-v)+" behind the line</span>":"")+"</div>"}
+    gh+='<div class="goal"><h3>'+esc(g.name)+(T&&dn_===T?' <span class="ok">Done</span>':"")+"</h3>"+bar(dn_,T,"Chapters done")+bar(an,g.ans,"Answers written")+
+      '<details class="chap"'+(openGoal[gi]?" open":"")+' data-g="'+gi+'"><summary>Tick chapters</summary>'+
+      (topicsReady?tl.map(function(id){var x=topics[id];return '<label class="tk"><input type="checkbox" data-topic="'+esc(id)+'"'+(x.read?" checked":"")+(ok()?"":" disabled")+"><span>"+esc(x.name)+"</span></label>"}).join("")||'<p class="mh">Chapters not found.</p>':'<p class="mh">Loading…</p>')+"</details></div>"});
+  gh+="</section>";
+  var S=gh+'<section class="grp"><h2>Study</h2>'+
     c("Hours",h,"h",dn?f1(h/dn,1)+" h a day on average":"")+
-    c("PSIR 1B answers",a.psir1b)+c("Polity & governance answers",a.pol)+c("Geography answers",a.geo)+c("History & culture answers",a.aac)+c("All answers",ansN)+
+    c("All answers",ansN)+
     pq("Geography PYQs",q.geo)+pq("History & culture PYQs",q.aac)+pq("Polity & governance PYQs",q.pol)+
     c("Prelims mocks",mk)+"</section>";
   var B='<section class="grp"><h2>Body</h2>';
@@ -589,6 +613,8 @@ function makeDb(){var me=user.id;
   return {
     load:function(){return sb.from("upsc_days").select("day,data,updated_at").then(chk).then(function(r){cput(r.data);return r.data},function(e){var c=cget();if(c)return c;throw e})},
     remote:function(d){return sb.from("upsc_days").select("data,updated_at").eq("user_id",me).eq("day",d).maybeSingle().then(chk).then(function(r){return r.data?{data:r.data.data,u:r.data.updated_at}:null})},
+    topics:function(){return sb.from("upsc_topics").select("id,subject,name,ord,read").then(chk).then(function(r){return r.data})},
+    tick:function(id,v){return sb.from("upsc_topics").update({read:v}).eq("user_id",me).eq("id",id).then(chk)},
     set:function(d,v){var ts=new Date().toISOString();return sb.from("upsc_days").upsert({user_id:me,day:d,data:v,updated_at:ts}).then(chk).then(function(){baseU[d]=ts})}
   }}
 function refresh(){if(!db)return;var from=db;from.load().then(function(rows){if(db!==from)return;
@@ -597,9 +623,16 @@ function refresh(){if(!db)return;var from=db;from.load().then(function(rows){if(
     Object.keys(baseU).forEach(function(d){if(busy[d]>0&&!(d in bu))bu[d]=baseU[d]});baseU=bu;
     days=n;if(!daysReady&&banner.kind==="load"){banner("");banner.kind=""}daysReady=true;render();flush();handleStart()},
   function(e){if(!daysReady){banner.kind="load";banner("Your log couldn’t be loaded"+(e&&e.code?" ("+esc(e.code)+")":"")+". Check your connection and reopen.")}})}
+function loadTopics(){if(!db)return;var from=db;from.topics().then(function(rows){if(db!==from)return;var n={};rows.forEach(function(x){n[x.id]=x});
+  Object.keys(tickBusy).forEach(function(id){if(n[id])n[id].read=tickBusy[id]});topics=n;topicsReady=true;render()},function(){})}
+var tickBusy={},openGoal={};
+$("mgroups").addEventListener("toggle",function(e){var dl=e.target;if(dl.dataset&&dl.dataset.g!=null)openGoal[dl.dataset.g]=dl.open},true);
+$("mgroups").addEventListener("change",function(e){var c=e.target,id=c.dataset&&c.dataset.topic;if(!id||!topics[id]||!ok())return;var v=c.checked,from=db;
+  topics[id].read=v;tickBusy[id]=v;render();
+  from.tick(id,v).then(function(){if(tickBusy[id]===v)delete tickBusy[id]},function(){if(tickBusy[id]===v){delete tickBusy[id];if(topics[id])topics[id].read=!v}banner("That tick couldn’t be saved. Check your connection and try again.");render()})});
 function onSession(s){var u=(s&&s.user)||null;if(u&&user&&u.id===user.id)return;
-  user=u;db=null;daysReady=false;days={};local={};busy={};failed={};baseU={};pend={};chain={};banner("");
-  if(user){db=makeDb();try{var o=JSON.parse(localStorage.getItem(pkey())||"{}");Object.keys(o).forEach(function(d){local[d]=o[d].data;pend[d]={base:o[d].base||null};failed[d]=1})}catch(e){}failNote();refresh();tpull()}
+  user=u;db=null;daysReady=false;days={};topics={};topicsReady=false;local={};busy={};failed={};baseU={};pend={};chain={};banner("");
+  if(user){db=makeDb();try{var o=JSON.parse(localStorage.getItem(pkey())||"{}");Object.keys(o).forEach(function(d){local[d]=o[d].data;pend[d]={base:o[d].base||null};failed[d]=1})}catch(e){}failNote();refresh();loadTopics();tpull()}
   render();handleStart()}
 $("gsign").onclick=function(){if(!sb)return;sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}}).then(function(r){if(r.error)banner("Sign-in couldn’t start: "+esc(r.error.message))})};
 $("signout").onclick=function(){if(sb)sb.auth.signOut()};
@@ -613,7 +646,7 @@ function handleStart(){if(!startWanted||startDone)return;
   var s=lastStudy();if(!s&&!daysReady&&user)return;startDone=true;
   if(s)startTimer(s,0);else{su.kind="study";openSetup()}}
 
-document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"){tdraw();tpull();loadFit();refresh();render()}});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"){tdraw();tpull();loadFit();refresh();loadTopics();render()}});
 window.addEventListener("online",function(){refresh();tpull()});
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});
 
