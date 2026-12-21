@@ -89,7 +89,7 @@ input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px}
 .fitchk{display:flex;flex-wrap:wrap;gap:6px}.fitchk span{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:2px 10px}
 .fitchk .y{border-color:var(--good);color:var(--good)}.fitchk .n{color:var(--muted);text-decoration:line-through}.fitchk .w{border-color:var(--crit);color:var(--crit)}
 .msec{margin-top:18px}
-.mrow.plainrow{grid-template-columns:minmax(120px,28%) minmax(0,1fr) auto}
+.mrow.plainrow{grid-template-columns:minmax(0,1fr) auto}.mrow.plainrow .sub{grid-column:1/-1}
 </style>
 <script src="vendor/supabase.min.js"></script>
 </head>
@@ -686,7 +686,7 @@ function renderFitDay(){var el=$("dayfit");if(!el)return;$("fitsrc").innerHTML='
   var k=[];[["am","Breakfast eggs"],["pm","Evening eggs"],["whey","Whey"]].forEach(function(a){if(x[a[0]]!=null)k.push('<span class="'+(x[a[0]]?"y":"n")+'">'+a[1]+"</span>")});
   if(x.out===1)k.push('<span class="w">Outside food</span>');if(x.des===1)k.push('<span class="w">Dessert</span>');if(x.trav===1)k.push("<span>Travel day</span>");
   el.innerHTML=(n.length?'<div class="fitnums">'+n.join("")+"</div>":"")+(k.length?'<div class="fitchk">'+k.join("")+"</div>":"")}
-function plainRow(name,val,extra){return '<div class="mrow plainrow"><span>'+name+'</span><span class="sub" style="grid-column:auto">'+(extra||"")+'</span><span class="v num">'+val+"</span></div>"}
+function plainRow(name,val,extra){return '<div class="mrow plainrow"><span>'+name+'</span><span class="v num">'+val+"</span>"+(extra?'<span class="sub">'+extra+"</span>":"")+"</div>"}
 function renderFitMission(M,t){var el=$("mfit");if(!el)return;
   if(fitState!=="ok"){el.innerHTML=plainRow("Fifty-Six data",fitState==="err"?"not loaded":"loading");return}
   var end=t<M.to?t:M.to,ds=Object.keys(fit).filter(function(d){return d>=M.from&&d<=end}).sort();
