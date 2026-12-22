@@ -503,6 +503,8 @@ var N=diff(MISSION.from,MISSION.to)+1;
 /* ---------- state ---------- */
 var sb=null,user=null,db=null,days={},topics={},topicsReady=false,daysReady=false,sel=today(),tab="today",chain={};
 function day(d){return days[d]||{date:d,sessions:[],rest:false,note:"",todos:[],practice:[]}}
+/* newspaper read that day: a Newspaper session, or a ticked Newspaper task (The Hindu) */
+function newsDay(d){return sessOf(d).some(function(x){return x.subject==="Newspaper"})||(typeof tlist==="function"&&tlist(function(t){return t.day===d&&t.done&&t.subject==="Newspaper"}).length>0)}
 function sessOf(d){var x=day(d),a=x.sessions||[];if(x.news&&x.news.done&&x.news.min>0)a=a.concat([{id:"news",subject:"Newspaper",min:x.news.min,news:1}]);return a}
 function grp(s){return GOF[s.subject]||"GS"}
 function isStudy(g){return g!=="PGP"&&g!=="WORK"}
@@ -609,7 +611,7 @@ function renderMission(){$("mstrip").innerHTML=stripHTML(false,false);
   function c(name,v,unit,note){return row(name,f1(v,unit==="h"?1:0),unit||"",null,null,note||"")}
   function pq(name,x){return c(name,x.n,"solved",x.att?Math.round(x.ok/x.att*100)+"% right where you entered it":"")}
   /* newspaper: every day */
-  var nEnd=t<M.to?t:M.to,nd=0,nn=0,miss=[];for(var d=M.from;d<=nEnd;d=add(d,1)){nn++;if(sessOf(d).some(function(x){return x.subject==="Newspaper"}))nd++;else if(d<t&&d>EASY.to)miss.push(d)}
+  var nEnd=t<M.to?t:M.to,nd=0,nn=0,miss=[];for(var d=M.from;d<=nEnd;d=add(d,1)){nn++;if(newsDay(d))nd++;else if(d<t&&d>EASY.to)miss.push(d)}
   var gh='<section class="grp"><h2>Targets</h2><p class="mh" style="margin:6px 0 0">Answers count from '+nice(M.from)+' to each deadline.</p>'+
     '<div class="goal"><h3>Newspaper every day</h3>'+row("Days read",nd,nn?"of "+nn:"",null,null,miss.length?miss.length+(miss.length===1?" day":" days")+" missed"+(miss.length<=4?": "+miss.map(function(x){return nice(x)}).join(", "):", last "+nice(miss[miss.length-1])):"",miss.length>0)+"</div>";
   var now=[],soon=[],past=[];
@@ -854,7 +856,7 @@ function stats(a,b){var t=today(),e=b<t?b:t,o={a:a,b:b,e:e,n:0,daysArr:[],study:
   for(var d=a;d<=b;d=add(d,1)){var fut=d>t,m=fut?0:study(d),of=fut?0:office(d);o.daysArr.push({d:d,m:m,of:of,fut:fut});if(fut)continue;o.n++;
     o.study+=m;if(m>0)o.studyDays++;o.off+=of;if(of>0)o.offDays++;var ss=sessOf(d);
     ss.forEach(function(s){var g=grp(s),mn=+s.min||0;if(g==="WORK")return;if(g==="PGP"){o.pgp+=mn;return}o.subj[s.subject]=(o.subj[s.subject]||0)+mn;if(s.kind==="Test")o.mocks++});
-    if(ss.some(function(s){return s.subject==="Newspaper"}))o.news++;
+    if(newsDay(d))o.news++;
     (day(d).practice||[]).forEach(function(p){var c=+p.n||0;if(p.type==="mock")o.mocks+=c;else if(p.type==="mcq"){o.pyq.n+=c;if(p.ok!=null){o.pyq.att+=c;o.pyq.ok+=+p.ok||0}}else{var k=p.subject||"No subject";o.ans[k]=(o.ans[k]||0)+c;o.ansT+=c}})}
   if(fitState==="ok"){var fd=Object.keys(fit).filter(function(d){return d>=a&&d<=e}).sort();
     if(fd.length){var f={days:fd.length,run:0,walk:0,cs:[],ps:[],ws:[]};fd.forEach(function(d){var x=fit[d];if(x.run)f.run+=x.run;if(x.walk)f.walk+=x.walk;if(x.cal!=null)f.cs.push(x.cal);if(x.pro!=null)f.ps.push(x.pro);if(x.w!=null)f.ws.push([d,x.w])});
