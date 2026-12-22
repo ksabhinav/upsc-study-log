@@ -18,8 +18,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#F6F1E7;--card:#FFFCF6;--ink:#1F1D1A;--ink2:#3D3A35;--mute:#6B655B;--rule:#E3DACA;--line:#D9CFBC;--chip:#ECE4D4;--blue:#1F3A68;--warn:#8A3324;--empty:#DDD3C1;--dark:#1F1D1A;--darkink:#F6F1E7;--darkmute:#BDB4A4;--serif:Newsreader,Georgia,"Times New Roman",serif;--ui:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
-@media (prefers-color-scheme:dark){:root{--paper:#1C1B19;--card:#242320;--ink:#EDE7DA;--ink2:#D6CFC1;--mute:#A39C8F;--rule:#34322D;--line:#45423B;--chip:#2D2B27;--blue:#9DB6E0;--warn:#E39A86;--empty:#3A3732;--dark:#0F0E0D;--darkink:#EDE7DA;--darkmute:#A39C8F}}
+:root{--paper:#F6F1E7;--card:#FFFCF6;--ink:#1F1D1A;--ink2:#3D3A35;--mute:#6B655B;--rule:#E3DACA;--line:#D9CFBC;--chip:#ECE4D4;--blue:#1F3A68;--st:#4A6A9B;--of:#B07A3A;--warn:#8A3324;--empty:#DDD3C1;--dark:#1F1D1A;--darkink:#F6F1E7;--darkmute:#BDB4A4;--serif:Newsreader,Georgia,"Times New Roman",serif;--ui:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root{--paper:#1C1B19;--card:#242320;--ink:#EDE7DA;--ink2:#D6CFC1;--mute:#A39C8F;--rule:#34322D;--line:#45423B;--chip:#2D2B27;--blue:#9DB6E0;--st:#8EA8D4;--of:#D2A469;--warn:#E39A86;--empty:#3A3732;--dark:#0F0E0D;--darkink:#EDE7DA;--darkmute:#A39C8F}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 var(--ui);font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}
@@ -58,7 +58,13 @@ h1 small{font-size:24px;color:var(--mute);font-weight:400}
 .uday .a{display:flex;justify-content:space-between;gap:10px}
 .uday b{font:500 16px var(--serif)}
 .uday .s{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
-.task{display:flex;align-items:center;gap:2px;border-bottom:1px solid var(--rule);min-height:52px}
+.task{display:flex;align-items:center;gap:2px;border-bottom:1px solid var(--rule);min-height:52px;border-left:3px solid var(--st);padding-left:10px}
+.task.of,.prow.of{border-left-color:var(--of)}
+.prow.st,.prow.of{border-left:3px solid var(--st);padding-left:10px}
+.prow.of{border-left-color:var(--of)}
+.task.done{border-left-color:var(--empty)}
+#h-study::before,#h-office::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--st);margin-right:8px;vertical-align:middle;position:relative;top:-2px}
+#h-office::before{background:var(--of)}
 .task input[type=checkbox]{width:22px;height:22px;margin:11px 10px 11px 0;accent-color:var(--ink);flex:none}
 .tb{all:unset;box-sizing:border-box;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:8px 0;min-height:44px;cursor:pointer;border-radius:6px}
 button.tb:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
@@ -995,7 +1001,7 @@ function gcapture(s){var p=null;try{p=localStorage.getItem("y27-gcal-pending")}c
 /* Today: the plan for the selected day */
 function taskRow(t,A){var a=A[t.id]||0,b=[],lab=t.lane==="office"?"Office":(t.subject||"");if(lab)b.push(esc(lab));
   if(t.start_min!=null)b.push(hm(t.start_min)+(t.est?"–"+hm(Math.min(1439,t.start_min+t.est)):""));if(t.est)b.push("plan "+dur(t.est));if(a)b.push("actual "+dur(a));if(t.moved)b.push('<span class="mv">moved '+t.moved+"×</span>");
-  return '<div class="task'+(t.done?" done":"")+'"><input type="checkbox" data-done="'+esc(t.id)+'"'+(t.done?" checked":"")+(user?"":" disabled")+' aria-label="Done: '+esc(t.title)+'">'+
+  return '<div class="task'+(t.lane==="office"?" of":"")+(t.done?" done":"")+'"><input type="checkbox" data-done="'+esc(t.id)+'"'+(t.done?" checked":"")+(user?"":" disabled")+' aria-label="Done: '+esc(t.title)+'">'+
     '<button type="button" class="tb" data-task="'+esc(t.id)+'"><span>'+esc(t.title)+"</span>"+(b.length?'<span class="s">'+b.join(" · ")+"</span>":"")+"</button>"+
     (t.done?"":'<button type="button" class="tplay" data-play="'+esc(t.id)+'" aria-label="Start the timer for '+esc(t.title)+'">'+PLAY+"</button>")+"</div>"}
 function renderPlan(){var L=dayTasks(sel),A=actual(),est=L.reduce(function(s,t){return s+(+t.est||0)},0),lo=sel===today()?leftover(sel).length:0;
@@ -1049,7 +1055,7 @@ $("tk-del").onclick=function(){if(!tk.id)return;if(!this.dataset.sure){this.data
 
 /* Inbox */
 function drawInbox(){var L=inboxTasks(),t=today();
-  $("ib-l").innerHTML=L.length?L.map(function(x){return '<div class="prow"><button type="button" class="tb" data-task="'+esc(x.id)+'"><span>'+esc(x.title)+"</span>"+(x.lane==="office"||x.subject?'<span class="s">'+esc(x.lane==="office"?"Office":x.subject)+"</span>":"")+'</button><button type="button" class="mini" data-to="'+esc(x.id)+'">Today</button></div>'}).join(""):'<div class="empty">Inbox is empty.</div>';
+  $("ib-l").innerHTML=L.length?L.map(function(x){return '<div class="prow '+(x.lane==="office"?"of":"st")+'"><button type="button" class="tb" data-task="'+esc(x.id)+'"><span>'+esc(x.title)+"</span>"+(x.lane==="office"||x.subject?'<span class="s">'+esc(x.lane==="office"?"Office":x.subject)+"</span>":"")+'</button><button type="button" class="mini" data-to="'+esc(x.id)+'">Today</button></div>'}).join(""):'<div class="empty">Inbox is empty.</div>';
   $("ib-t").disabled=!user}
 quickAdd($("ib-add"),$("ib-t"),null);
 $("s-inbox").addEventListener("click",function(e){var b=e.target.closest("[data-to]");if(b&&tasks[b.dataset.to]){tmove(tasks[b.dataset.to],today());toast("Added to today");return}b=e.target.closest("[data-task]");if(b)openTask(b.dataset.task)});
@@ -1059,9 +1065,9 @@ function openPlan(){showSheet("s-plan");drawPlan()}
 function estOpts(v){var h='<option value="">Time</option>';ESTS.concat(v&&ESTS.indexOf(v)<0?[v]:[]).sort(function(a,b){return a-b}).forEach(function(m){h+='<option value="'+m+'"'+(v===m?" selected":"")+">"+dur(m)+"</option>"});return h}
 function drawPlan(){var d=sel,L=dayTasks(d).filter(function(t){return !t.done}),lo=leftover(d<today()?d:today()),ib=inboxTasks(),est=L.reduce(function(s,t){return s+(+t.est||0)},0),h="";
   $("pl-for").textContent=nice(d,{weekday:"long",day:"numeric",month:"long"});
-  var lbl=d===today()?"Today":"Add";if(lo.length)h+='<h3 class="ph">Left from earlier</h3>'+lo.map(function(t){return '<div class="prow"><button type="button" class="tb" data-task="'+esc(t.id)+'"><span>'+esc(t.title)+'</span><span class="s">'+nice(t.day)+(t.moved?' · <span class="mv">moved '+t.moved+"×</span>":"")+'</span></button><button type="button" class="mini" data-mv="'+esc(t.id)+'" data-d="day">'+lbl+'</button><button type="button" class="mini" data-mv="'+esc(t.id)+'" data-d="inbox">Inbox</button><button type="button" class="mini x2" data-drop="'+esc(t.id)+'" aria-label="Delete '+esc(t.title)+'">'+XI+"</button></div>"}).join("");
-  if(ib.length)h+='<h3 class="ph">From the Inbox</h3>'+ib.map(function(t){return '<div class="prow"><button type="button" class="tb" data-task="'+esc(t.id)+'"><span>'+esc(t.title)+'</span></button><button type="button" class="mini" data-mv="'+esc(t.id)+'" data-d="day">Add</button></div>'}).join("");
-  h+='<h3 class="ph">'+(d===today()?"Today":nice(d,{weekday:"short",day:"numeric",month:"short"}))+(est?" · "+dur(est)+" planned":"")+"</h3>"+(L.length?L.map(function(t){return '<div class="prow"><button type="button" class="tb" data-task="'+esc(t.id)+'"><span>'+esc(t.title)+'</span>'+(t.lane==="office"||t.subject?'<span class="s">'+esc(t.lane==="office"?"Office":t.subject)+"</span>":"")+'</button><input class="inp sm" type="time" step="300" data-st="'+esc(t.id)+'" value="'+toTime(t.start_min)+'" aria-label="Start time for '+esc(t.title)+'"><select class="inp sm" data-est="'+esc(t.id)+'" aria-label="Time it should take">'+estOpts(t.est||0)+"</select></div>"}).join(""):'<div class="empty">Nothing planned yet.</div>');
+  var lbl=d===today()?"Today":"Add";if(lo.length)h+='<h3 class="ph">Left from earlier</h3>'+lo.map(function(t){return '<div class="prow '+(t.lane==="office"?"of":"st")+'"><button type="button" class="tb" data-task="'+esc(t.id)+'"><span>'+esc(t.title)+'</span><span class="s">'+nice(t.day)+(t.moved?' · <span class="mv">moved '+t.moved+"×</span>":"")+'</span></button><button type="button" class="mini" data-mv="'+esc(t.id)+'" data-d="day">'+lbl+'</button><button type="button" class="mini" data-mv="'+esc(t.id)+'" data-d="inbox">Inbox</button><button type="button" class="mini x2" data-drop="'+esc(t.id)+'" aria-label="Delete '+esc(t.title)+'">'+XI+"</button></div>"}).join("");
+  if(ib.length)h+='<h3 class="ph">From the Inbox</h3>'+ib.map(function(t){return '<div class="prow '+(t.lane==="office"?"of":"st")+'"><button type="button" class="tb" data-task="'+esc(t.id)+'"><span>'+esc(t.title)+'</span></button><button type="button" class="mini" data-mv="'+esc(t.id)+'" data-d="day">Add</button></div>'}).join("");
+  h+='<h3 class="ph">'+(d===today()?"Today":nice(d,{weekday:"short",day:"numeric",month:"short"}))+(est?" · "+dur(est)+" planned":"")+"</h3>"+(L.length?L.map(function(t){return '<div class="prow '+(t.lane==="office"?"of":"st")+'"><button type="button" class="tb" data-task="'+esc(t.id)+'"><span>'+esc(t.title)+'</span>'+(t.lane==="office"||t.subject?'<span class="s">'+esc(t.lane==="office"?"Office":t.subject)+"</span>":"")+'</button><input class="inp sm" type="time" step="300" data-st="'+esc(t.id)+'" value="'+toTime(t.start_min)+'" aria-label="Start time for '+esc(t.title)+'"><select class="inp sm" data-est="'+esc(t.id)+'" aria-label="Time it should take">'+estOpts(t.est||0)+"</select></div>"}).join(""):'<div class="empty">Nothing planned yet.</div>');
   $("pl-b").innerHTML=h;$("pl-t").disabled=!user;
   $("pl-cal").textContent=gcal.on?"Tasks with a start time go to your “2027” Google Calendar.":"Tasks with a start time become time blocks. Connect Google Calendar at the bottom of Today to see them there."}
 quickAdd($("pl-add"),$("pl-t"),function(){return sel});
@@ -1079,9 +1085,9 @@ function drawClose(){var d=sel,L=dayTasks(d),A=actual(),open=L.filter(function(t
   $("cl-for").textContent=nice(d,{weekday:"long",day:"numeric",month:"long"});
   var h='<div class="grid3"><div><b>'+dn+"/"+L.length+"</b><span>tasks done</span></div><div><b>"+dur(est)+"</b><span>planned</span></div><div><b>"+dur(act)+"</b><span>actual on tasks</span></div></div>"+
     '<p class="mh" style="margin:8px 0 0">Logged this day: '+dur(study(d))+" study"+(office(d)?" · "+dur(office(d))+" office":"")+"</p>";
-  if(open.length)h+='<h3 class="ph">Not done</h3>'+open.map(function(t){return '<div class="prow"><button type="button" class="tb" data-task="'+esc(t.id)+'"><span>'+esc(t.title)+'</span>'+(t.moved?'<span class="s mv">moved '+t.moved+"×</span>":"")+'</button><button type="button" class="mini" data-mv="'+esc(t.id)+'" data-d="next">Tomorrow</button><button type="button" class="mini" data-mv="'+esc(t.id)+'" data-d="inbox">Inbox</button><button type="button" class="mini x2" data-drop="'+esc(t.id)+'" aria-label="Delete '+esc(t.title)+'">'+XI+"</button></div>"}).join("");
+  if(open.length)h+='<h3 class="ph">Not done</h3>'+open.map(function(t){return '<div class="prow '+(t.lane==="office"?"of":"st")+'"><button type="button" class="tb" data-task="'+esc(t.id)+'"><span>'+esc(t.title)+'</span>'+(t.moved?'<span class="s mv">moved '+t.moved+"×</span>":"")+'</button><button type="button" class="mini" data-mv="'+esc(t.id)+'" data-d="next">Tomorrow</button><button type="button" class="mini" data-mv="'+esc(t.id)+'" data-d="inbox">Inbox</button><button type="button" class="mini x2" data-drop="'+esc(t.id)+'" aria-label="Delete '+esc(t.title)+'">'+XI+"</button></div>"}).join("");
   var done=L.filter(function(t){return t.done});
-  if(done.length)h+='<h3 class="ph">Done</h3>'+done.map(function(t){var a=A[t.id]||0;return '<div class="prow"><span class="tb"><span>'+esc(t.title)+'</span><span class="s">'+[t.est?"plan "+dur(t.est):"",a?"actual "+dur(a):""].filter(Boolean).join(" · ")+"</span></span></div>"}).join("");
+  if(done.length)h+='<h3 class="ph">Done</h3>'+done.map(function(t){var a=A[t.id]||0;return '<div class="prow '+(t.lane==="office"?"of":"st")+'"><span class="tb"><span>'+esc(t.title)+'</span><span class="s">'+[t.est?"plan "+dur(t.est):"",a?"actual "+dur(a):""].filter(Boolean).join(" · ")+"</span></span></div>"}).join("");
   if(!L.length)h+='<div class="empty" style="margin-top:14px">Nothing was planned for this day.</div>';
   $("cl-b").innerHTML=h;$("cl-go").textContent=open.length?"Move the rest to tomorrow":"Close the day"}
 $("cl-b").addEventListener("click",function(e){var b=e.target.closest("[data-mv]");if(b&&tasks[b.dataset.mv]){tmove(tasks[b.dataset.mv],b.dataset.d==="next"?add(sel,1):null);return}
