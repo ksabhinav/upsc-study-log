@@ -1,5 +1,5 @@
 /* 2027: network first for this site, cached copy when offline. Supabase and Fifty-Six data are never cached here. */
-var C="y27-v3";
+var C="y27-v4";
 self.addEventListener("install",function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(["./","index.html","manifest.webmanifest","icon-192.png","../vendor/supabase.min.js"])}).then(function(){return self.skipWaiting()}))});
 self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n.indexOf("y27-")===0&&n!==C}).map(function(n){return caches.delete(n)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener("fetch",function(e){var r=e.request,u=new URL(r.url);
