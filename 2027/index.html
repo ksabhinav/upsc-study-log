@@ -474,9 +474,9 @@ var GOALS=[
   {name:"PSIR 1B",from:"2026-12-22",to:"2027-02-15",subj:["PSIR 1B"],done:"goal-p1b",ans:60},
   {name:"Modern Indian history",from:"2027-02-01",to:"2027-02-28",subj:["Modern history"],done:"goal-mod",ans:30},
   {name:"PSIR 2A",from:"2027-02-16",to:"2027-03-31",subj:["PSIR 2A"],done:"goal-p2a",ans:60},
-  {name:"Monthly magazines",from:"2026-12-22",to:"2027-03-31",topics:["mag-2026-12","mag-2027-01","mag-2027-02"],unit:"Magazines done"}];
+  {name:"Monthly magazines",from:"2026-12-22",to:"2027-03-31",topics:["mag-2027-01","mag-2027-02"],unit:"Magazines done"}];
 /* rows this app creates if they are missing */
-var MAGS=[["mag-2026-12","December 2026",1],["mag-2027-01","January 2027",2],["mag-2027-02","February 2027",3]].concat(GOALS.filter(function(g){return g.done}).map(function(g,i){return [g.done,g.name,i+1,"Target"]}));
+var MAGS=[["mag-2027-01","January 2027",1],["mag-2027-02","February 2027",2]].concat(GOALS.filter(function(g){return g.done}).map(function(g,i){return [g.done,g.name,i+1,"Target"]}));
 
 /* ---------- the mission (targets set by the user) ---------- */
 /* UPSC targets removed 21 Dec 2026 at the user's request; Study shows counts only until new targets are set. */
